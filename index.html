@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
 <meta name="theme-color" content="#061529">
+<script>/* النسخة التجريبية للمحرّرين (2026-11-28): /demo أو ?demo=1 — demo.js يُحمَّل قبل أي سكربت آخر (كل الكتابة على الجهاز فقط) */
+(function(){ try{ var q=location.search, on=/[?&]demo(=1)?\b/.test(q) || /^\/demo\/?$/.test(location.pathname) || (sessionStorage.getItem("mf_demo")==="1" && !/[?&]demo=0\b/.test(q));
+  if(/[?&]demo=0\b/.test(q)) sessionStorage.removeItem("mf_demo");
+  if(on) document.write('<script src="/demo.js?v=1"><\/script>'); }catch(e){} })();
+</script>
 <script>
 /* وضع التطبيق (منصور 2026-11-14): داخل تطبيق iOS (PWAShell / app-platform) أو أندرويد أو التطبيق المثبّت، أو معاينة ?app=1
    يضيف html.mfa قبل الرسم — app-shell.css/js لا يعملان بدونه، فالموقع في المتصفح يبقى كما هو. ?app=0 يلغي المعاينة */
@@ -5277,6 +5282,7 @@ let fbDb=null, fbAuth=null, FBUSER=null, FBSTATE="لم يُهيّأ", SYNCMSG=""
 
 function fbInit(){
   if(typeof firebase==="undefined"){ FBSTATE="مكتبة السحابة غير متاحة"; return false; }
+  if(window.MF_DEMO) MF_DEMO.patchFirebase();   /* النسخة التجريبية: قاعدة بيانات محلية ودخول وهمي */
   try{
     firebase.initializeApp(FB_CONFIG);
     fbAuth=firebase.auth(); fbDb=firebase.firestore();

@@ -4,6 +4,12 @@
 
 # ——— لقطة البيانات من CDN (netlify/functions/doc.js) ———
 # الصفحة ترسم منها فوراً بدل انتظار قناة Firestore (ثوانٍ في تطبيق iOS)
+# النسخة التجريبية للمحرّرين: mfsoccer.com/demo = الصفحة نفسها، وdemo.js يحوّل كل الكتابة إلى الجهاز
+[[redirects]]
+  from = "/demo"
+  to = "/index.html"
+  status = 200
+
 [[redirects]]
   from = "/api/doc/*"
   to = "/.netlify/functions/doc/:splat"
