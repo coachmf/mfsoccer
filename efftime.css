@@ -110,7 +110,8 @@ html.eff-open{overflow:hidden}
 .eff-pkc button{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid #2a4467;background:#0f1b2e;color:#8ea3bf;font:inherit;font-weight:700;font-size:.8rem;cursor:pointer}
 .eff-pkc button[aria-pressed="true"]{background:#1d3a5f;border-color:#4ade80;color:#fff}
 
-/* ===== وضع «لعب فعلي + استحواذ» (2026-11-28) — صاحب الأرض ذهبي، الضيف أزرق، الصراع برتقالي ===== */
+/* ===== وضع «لعب فعلي + استحواذ» (2026-11-28) — لون كل نادٍ من CLUB_COLORS: --ch صاحب الأرض، --ca الضيف؛ الصراع --cc رمادي ===== */
+.eff-wrap,.effp-pos{--cc:#8b95a7}
 .eff-mq{margin:22px 0 12px;text-align:center;font-size:1.05rem;font-weight:800}
 .eff-modes{display:grid;gap:10px}
 .eff-mode{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:right;padding:18px 16px;border-radius:16px;border:1px solid #2a4467;background:#0f1b2e;color:#e6eef8;font-family:inherit;cursor:pointer}
@@ -121,40 +122,36 @@ html.eff-open{overflow:hidden}
 .eff-mode:active{transform:scale(.99)}
 .eff-pq{margin:0;text-align:center;font-weight:700;font-size:.85rem;color:#cbd5e1}
 .eff-pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.eff-tm{position:relative;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 8px;border-radius:18px;border:2px solid #2a4467;background:#0f1b2e;color:#e6eef8;font-family:inherit;cursor:pointer;transition:background .12s,border-color .12s,box-shadow .12s}
+.eff-tm{--k:var(--cc);position:relative;overflow:hidden;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 8px;border-radius:18px;border:2px solid color-mix(in srgb,var(--k) 40%,#1f3350);background:#0f1b2e;color:#e6eef8;font-family:inherit;cursor:pointer;transition:background .12s,border-color .12s,box-shadow .12s}
+.eff-tm.h{--k:var(--ch)} .eff-tm.a{--k:var(--ca)}
+.eff-tm::before{content:"";position:absolute;top:0;inset-inline:22%;height:4px;border-radius:0 0 4px 4px;background:var(--k)}
 .eff-tm b{font-size:1.15rem;font-weight:800;line-height:1.3;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .eff-tm span{font-size:.82rem;color:#8ea3bf;font-variant-numeric:tabular-nums;font-weight:700}
-.eff-tm.h{border-color:#E7C46A55}
-.eff-tm.a{border-color:#3b82f655}
-.eff-tm.c{grid-column:1/-1;min-height:62px;flex-direction:row;gap:12px;border-color:#f5a52455}
+.eff-tm.c{grid-column:1/-1;min-height:62px;flex-direction:row;gap:12px}
 .eff-tm.c b{font-size:1rem}
-.eff-tm.h.on{background:linear-gradient(180deg,#3a3015,#1d1a10);border-color:#E7C46A;box-shadow:0 0 0 3px #E7C46A33,0 8px 22px rgba(231,196,106,.18)}
-.eff-tm.h.on b,.eff-tm.h.on span{color:#F7E2A3}
-.eff-tm.a.on{background:linear-gradient(180deg,#14284d,#0f1b2e);border-color:#3b82f6;box-shadow:0 0 0 3px #3b82f633,0 8px 22px rgba(59,130,246,.2)}
-.eff-tm.a.on b,.eff-tm.a.on span{color:#bfdbfe}
-.eff-tm.c.on{background:linear-gradient(180deg,#3a2a0c,#1f170a);border-color:#f5a524;box-shadow:0 0 0 3px #f5a52433}
-.eff-tm.c.on b,.eff-tm.c.on span{color:#fde68a}
-.eff-tm.on::after{content:"";position:absolute;top:10px;inset-inline-start:10px;width:9px;height:9px;border-radius:50%;background:currentColor;color:#4ade80;box-shadow:0 0 10px #4ade80}
+.eff-tm.on{background:linear-gradient(180deg,color-mix(in srgb,var(--k) 34%,#0f1b2e),color-mix(in srgb,var(--k) 12%,#0b1424));border-color:var(--k);box-shadow:0 0 0 3px color-mix(in srgb,var(--k) 25%,transparent),0 8px 22px color-mix(in srgb,var(--k) 22%,transparent)}
+.eff-tm.on b{color:#fff} .eff-tm.on span{color:color-mix(in srgb,var(--k) 45%,#fff)}
+.eff-tm.on::after{content:"";position:absolute;top:12px;inset-inline-start:12px;width:9px;height:9px;border-radius:50%;background:#4ade80;box-shadow:0 0 10px #4ade80}
 .eff-tm:active{transform:scale(.985)}
 .eff-stp{grid-column:1/-1;min-height:64px;border-radius:16px;border:0;background:#dc2626;color:#fff;font-weight:800;font-size:1.2rem;font-family:inherit;cursor:pointer;box-shadow:0 6px 20px rgba(220,38,38,.3)}
 .eff-stp:disabled{background:#2a1215;color:#fca5a5;box-shadow:none;border:1px solid #ef444466;cursor:default}
 .eff-stp:not(:disabled):active{transform:scale(.985)}
-.eff-status.t-h{color:#F0D58A;border-color:#E7C46A66}
-.eff-status.t-a{color:#93c5fd;border-color:#3b82f666}
-.eff-status.t-c{color:#fbbf24;border-color:#f5a52466}
+.eff-status.t-h{color:color-mix(in srgb,var(--ch) 70%,#fff);border-color:color-mix(in srgb,var(--ch) 55%,transparent)}
+.eff-status.t-a{color:color-mix(in srgb,var(--ca) 70%,#fff);border-color:color-mix(in srgb,var(--ca) 55%,transparent)}
+.eff-status.t-c{color:#cbd5e1;border-color:#8b95a766}
 .eff-pos{margin:0 0 12px;padding:10px 12px;border-radius:14px;background:#0f1b2e;border:1px solid #1f3350}
 .eff-card .eff-pos{margin:12px 0 0;background:#0b1424}
 .eff-pos-l{font-size:.7rem;color:#8ea3bf;text-align:center;margin-bottom:6px;font-weight:700}
 .eff-pos-v{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px}
 .eff-pos-v em{font-style:normal;font-weight:800;font-size:.95rem;font-variant-numeric:tabular-nums;text-align:center}
-.eff-pos-v em.h{color:#F0D58A} .eff-pos-v em.a{color:#93c5fd}
+.eff-pos-v em.h{color:color-mix(in srgb,var(--ch) 70%,#fff)} .eff-pos-v em.a{color:color-mix(in srgb,var(--ca) 70%,#fff)}
 .eff-pbar{display:flex;gap:3px;height:10px;border-radius:6px;overflow:hidden;background:#1a2a42}
 .eff-pbar i{display:block;min-width:0;border-radius:6px;transition:flex .3s}
-.eff-pbar i.h{background:#E7C46A} .eff-pbar i.c{background:#f5a524} .eff-pbar i.a{background:#3b82f6}
+.eff-pbar i.h{background:var(--ch)} .eff-pbar i.c{background:var(--cc)} .eff-pbar i.a{background:var(--ca)}
 .eff-pos-n{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;margin-top:6px;font-size:.72rem;color:#8ea3bf}
 .eff-pos-n span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .eff-pos-n span:last-child{text-align:left}
-.eff-pos-n b{color:#fbbf24;font-variant-numeric:tabular-nums}
+.eff-pos-n b{color:#cbd5e1;font-variant-numeric:tabular-nums}
 
 /* صفحة المباراة: الاستحواذ */
 .effp-pos{margin-top:14px;padding-top:12px;border-top:1px solid var(--border-card,rgba(143,166,196,.18))}
@@ -165,13 +162,13 @@ html.eff-open{overflow:hidden}
 .effp-pv{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;align-items:center;gap:8px}
 .effp-pv b{font-weight:800;font-size:.85rem;font-variant-numeric:tabular-nums;text-align:center}
 .effp-pv.big b{font-size:1.15rem}
-.effp-pv b.h{color:#D9B45A} .effp-pv b.a{color:#3b82f6}
+.effp-pv b.h{color:color-mix(in srgb,var(--ch) 75%,var(--text-primary,#fff))} .effp-pv b.a{color:color-mix(in srgb,var(--ca) 75%,var(--text-primary,#fff))}
 .effp-pbar{display:flex;gap:3px;height:8px;border-radius:5px;overflow:hidden;background:rgba(143,166,196,.18)}
 .effp-pv.big .effp-pbar{height:12px;border-radius:7px}
 .effp-pbar i{display:block;min-width:0;border-radius:5px}
-.effp-pbar i.h{background:#D9B45A} .effp-pbar i.c{background:#f5a524} .effp-pbar i.a{background:#3b82f6}
+.effp-pbar i.h{background:var(--ch)} .effp-pbar i.c{background:var(--cc)} .effp-pbar i.a{background:var(--ca)}
 .effp-pc{margin:8px 0 0;text-align:center;font-size:.76rem;color:var(--text-muted,#8ea3bf)}
-.effp-pc b{color:#f5a524;font-variant-numeric:tabular-nums}
+.effp-pc b{color:var(--text-primary,#fff);font-variant-numeric:tabular-nums}
 .effp-phs{display:grid;gap:10px;margin-top:12px}
 .effp-ph{display:grid;grid-template-columns:78px minmax(0,1fr) 62px;align-items:center;gap:8px}
 .effp-ph>span{font-size:.72rem;color:var(--text-muted,#8ea3bf)}

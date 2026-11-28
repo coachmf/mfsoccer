@@ -481,6 +481,22 @@ function act(a, arg){
   }
 }
 
+/* ألوان الأندية (منصور 2026-11-28: «كاظمة ليش مو نفس لونه») — من CLUB_COLORS بالموقع؛ النادي الأبيض يأخذ لونه الثاني،
+   وإن تقارب لونا الفريقين (القادسية × الساحل) يأخذ الضيف لونه الثاني أو لوناً محايداً. الصراع رمادي ثابت لا يشبه أي نادٍ */
+const hex2 = h => { const c = String(h||"").replace("#",""); return c.length===6 ? [0,2,4].map(i=>parseInt(c.slice(i,i+2),16)) : null; };
+const near = (x, y, t) => { const a = hex2(x), b = hex2(y); return !a || !b || Math.hypot(a[0]-b[0], a[1]-b[1], a[2]-b[2]) < (t || 40); };   /* 40 = نفس اللون تقريباً (القادسية × الساحل)؛ الأصفر × البرتقالي (القادسية × كاظمة) يبقى */
+const light = h => { const a = hex2(h); return !!a && (.2126*a[0] + .7152*a[1] + .0722*a[2]) / 255 > .85; };
+function teamCols(d){
+  const M = window.CLUB_COLORS || {};
+  const pick = n => { const c = M[String(n||"").trim()]; if(!c) return null; return light(c[0]) ? c[1] : c[0]; };
+  const h = pick(d.home) || "#E7C46A";
+  let a = pick(d.away) || "#3b82f6";
+  if(near(h, a)){ const c = M[String(d.away||"").trim()], alt = c && c[1];
+    a = alt && !light(alt) && !near(h, alt, 110) ? alt : (near(h, "#3b82f6", 110) ? "#E6EEF8" : "#3b82f6"); }
+  return {h, a};
+}
+EFF.teamCols = teamCols;
+const colVars = d => { const c = teamCols(d); return ` style="--ch:${c.h};--ca:${c.a}"`; };
 const posNames = d => ({h:d.home || "صاحب الأرض", a:d.away || "الضيف", c:"صراع"});
 function posStrip(r, pre, nm, label){
   const q = posPct(r) || {h:0, a:0, c:0};
@@ -559,7 +575,7 @@ function paint(){
   const stTxt = state==="pre" ? "لم يبدأ" : state==="done" ? "انتهى"
     : state==="stop" ? `متوقف${PS ? "" : " — "+H(RN[open.r]||open.r)} <span dir="ltr" data-effc="open">${fmt(vnow(S.doc)-open.s)}</span>`
     : PS ? (curT==="c" ? "صراع على الكرة" : curT ? `الكرة مع ${H(NM[curT])}` : "الكرة في اللعب") : "الكرة في اللعب";
-  S.root.innerHTML = `<div class="eff-wrap">
+  S.root.innerHTML = `<div class="eff-wrap"${PS ? colVars(d) : ""}>
     <header class="eff-top">
       <button type="button" class="eff-close" data-eff="close">إغلاق</button>
       ${ttl}
@@ -646,7 +662,7 @@ function possHTML(d){
   const bar = (x, big) => `<div class="effp-pv${big ? " big" : ""}"><b class="h">${x.h}%</b><div class="effp-pbar"><i class="h" style="flex:${x.h}"></i><i class="c" style="flex:${x.c}"></i><i class="a" style="flex:${x.a}"></i></div><b class="a">${x.a}%</b></div>`;
   const hs = PHS.filter(([k])=>P.ph[k] && posPct(P.ph[k])).map(([k,t])=>{ const x = posPct(P.ph[k]);
     return `<div class="effp-ph"><span>${t}</span>${bar(x)}<small>${x.c}% صراع</small></div>`; }).join("");
-  return `<div class="effp-pos">
+  return `<div class="effp-pos"${colVars(d)}>
     <div class="effp-pn"><span>${H(d.home)}</span><b>الاستحواذ</b><span>${H(d.away)}</span></div>
     ${bar(q, 1)}<p class="effp-pc"><b>${q.c}%</b> صراع على الكرة</p>
     ${hs ? `<div class="effp-phs">${hs}</div>` : ""}
