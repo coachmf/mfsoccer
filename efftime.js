@@ -614,6 +614,8 @@ function paintClock(){
     paintStrip("p", r); paintStrip("q", P.tot); }
 }
 document.addEventListener("click", e=>{
+  const pe = e.target.closest && e.target.closest("[data-effper]");
+  if(pe){ PPER = pe.dataset.effper; mpPaint(); return; }
   const o = e.target.closest && e.target.closest("[data-eff-open]");
   if(o){ e.preventDefault(); EFF.open(o.dataset.effOpen); return; }
   const t = e.target.closest && e.target.closest("[data-eff-tool]");
@@ -655,17 +657,21 @@ function cardHTML(d, live){
   </div>`;
 }
 EFF.cardHTML = cardHTML;
-/* الاستحواذ للجمهور (وضع poss): شريط فيفا — صاحب الأرض | صراع | الضيف، للمباراة ثم لكل شوط */
+/* الاستحواذ للجمهور (وضع poss) — بشكل سوفاسكور (منصور 2026-11-28): أزرار الفترة (المباراة / الشوط الأول / الثاني…)،
+   ثم «الاستحواذ» وشريط واحد عريض بلوني الفريقين والنسبة داخل كل جزء؛ الصراع جزء رمادي بالنص ورقمه تحت الشريط */
+let PPER = "all";
+const onCol = h => { const a = hex2(h); return a && (.2126*a[0] + .7152*a[1] + .0722*a[2]) / 255 > .6 ? "#0b1424" : "#ffffff"; };
 function possHTML(d){
   if(!isPoss(d)) return "";
-  const P = posCalc(d), q = posPct(P.tot); if(!q) return "";
-  const bar = (x, big) => `<div class="effp-pv${big ? " big" : ""}"><b class="h">${x.h}%</b><div class="effp-pbar"><i class="h" style="flex:${x.h}"></i><i class="c" style="flex:${x.c}"></i><i class="a" style="flex:${x.a}"></i></div><b class="a">${x.a}%</b></div>`;
-  const hs = PHS.filter(([k])=>P.ph[k] && posPct(P.ph[k])).map(([k,t])=>{ const x = posPct(P.ph[k]);
-    return `<div class="effp-ph"><span>${t}</span>${bar(x)}<small>${x.c}% صراع</small></div>`; }).join("");
-  return `<div class="effp-pos"${colVars(d)}>
-    <div class="effp-pn"><span>${H(d.home)}</span><b>الاستحواذ</b><span>${H(d.away)}</span></div>
-    ${bar(q, 1)}<p class="effp-pc"><b>${q.c}%</b> صراع على الكرة</p>
-    ${hs ? `<div class="effp-phs">${hs}</div>` : ""}
+  const P = posCalc(d); if(!posPct(P.tot)) return "";
+  const pers = [["all","المباراة"]].concat(PHS.filter(([k])=>P.ph[k] && posPct(P.ph[k])));
+  if(!pers.some(([k])=>k===PPER)) PPER = "all";
+  const q = posPct(PPER==="all" ? P.tot : P.ph[PPER]), c = teamCols(d);
+  return `<div class="effp-pos" style="--ch:${c.h};--ca:${c.a};--th:${onCol(c.h)};--ta:${onCol(c.a)}">
+    ${pers.length > 2 ? `<div class="effp-per" role="tablist">${pers.map(([k,t])=>`<button type="button" role="tab" data-effper="${k}" aria-selected="${k===PPER}">${t}</button>`).join("")}</div>` : ""}
+    <div class="effp-lbl">الاستحواذ</div>
+    <div class="effp-sbar"><i class="h" style="flex:${q.h}"><b dir="ltr">${q.h}%</b></i>${q.c ? `<i class="c" style="flex:${q.c}"></i>` : ""}<i class="a" style="flex:${q.a}"><b dir="ltr">${q.a}%</b></i></div>
+    ${q.c ? `<div class="effp-cnt">صراع على الكرة <b dir="ltr">${q.c}%</b></div>` : ""}
   </div>`;
 }
 /* تبويب «اللعب الفعلي» في صفحة المباراة: يظهر إذا كانت المباراة مرصودة (زمن مسجّل أو شوط جارٍ) */

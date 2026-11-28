@@ -153,23 +153,17 @@ html.eff-open{overflow:hidden}
 .eff-pos-n span:last-child{text-align:left}
 .eff-pos-n b{color:#cbd5e1;font-variant-numeric:tabular-nums}
 
-/* صفحة المباراة: الاستحواذ */
-.effp-pos{margin-top:14px;padding-top:12px;border-top:1px solid var(--border-card,rgba(143,166,196,.18))}
-.effp-pn{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;font-size:.78rem;color:var(--text-muted,#8ea3bf);margin-bottom:8px}
-.effp-pn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;color:var(--text-primary,#fff)}
-.effp-pn span:last-child{text-align:left}
-.effp-pn b{font-size:.82rem;font-weight:800;color:var(--text-primary,#fff)}
-.effp-pv{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;align-items:center;gap:8px}
-.effp-pv b{font-weight:800;font-size:.85rem;font-variant-numeric:tabular-nums;text-align:center}
-.effp-pv.big b{font-size:1.15rem}
-.effp-pv b.h{color:color-mix(in srgb,var(--ch) 75%,var(--text-primary,#fff))} .effp-pv b.a{color:color-mix(in srgb,var(--ca) 75%,var(--text-primary,#fff))}
-.effp-pbar{display:flex;gap:3px;height:8px;border-radius:5px;overflow:hidden;background:rgba(143,166,196,.18)}
-.effp-pv.big .effp-pbar{height:12px;border-radius:7px}
-.effp-pbar i{display:block;min-width:0;border-radius:5px}
-.effp-pbar i.h{background:var(--ch)} .effp-pbar i.c{background:var(--cc)} .effp-pbar i.a{background:var(--ca)}
-.effp-pc{margin:8px 0 0;text-align:center;font-size:.76rem;color:var(--text-muted,#8ea3bf)}
-.effp-pc b{color:var(--text-primary,#fff);font-variant-numeric:tabular-nums}
-.effp-phs{display:grid;gap:10px;margin-top:12px}
-.effp-ph{display:grid;grid-template-columns:78px minmax(0,1fr) 62px;align-items:center;gap:8px}
-.effp-ph>span{font-size:.72rem;color:var(--text-muted,#8ea3bf)}
-.effp-ph>small{font-size:.68rem;color:var(--text-muted,#8ea3bf);text-align:left;white-space:nowrap}
+/* صفحة المباراة: الاستحواذ بشكل سوفاسكور */
+.effp-pos{margin-top:14px;padding-top:14px;border-top:1px solid var(--border-card,rgba(143,166,196,.18))}
+.effp-per{display:flex;gap:6px;justify-content:center;margin-bottom:14px}
+.effp-per button{min-height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--border-card,rgba(143,166,196,.25));background:transparent;color:var(--text-muted,#8ea3bf);font:inherit;font-size:.76rem;font-weight:700;cursor:pointer}
+.effp-per button[aria-selected="true"]{background:var(--text-primary,#fff);border-color:var(--text-primary,#fff);color:var(--bg-card,#0b1424)}
+.effp-lbl{text-align:center;font-size:.84rem;font-weight:700;color:var(--text-primary,#fff);margin-bottom:8px}
+.effp-sbar{display:flex;gap:2px;height:28px;border-radius:14px;overflow:hidden}
+.effp-sbar i{display:flex;align-items:center;min-width:0;font-style:normal}
+.effp-sbar i.h{background:var(--ch);color:var(--th);justify-content:flex-start;padding-inline:12px;min-width:52px}
+.effp-sbar i.a{background:var(--ca);color:var(--ta);justify-content:flex-end;padding-inline:12px;min-width:52px}
+.effp-sbar i.c{background:var(--cc)}
+.effp-sbar b{font-size:.86rem;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.effp-cnt{margin-top:8px;text-align:center;font-size:.74rem;color:var(--text-muted,#8ea3bf)}
+.effp-cnt b{unicode-bidi:isolate;color:var(--text-primary,#fff);font-variant-numeric:tabular-nums}
