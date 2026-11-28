@@ -39,7 +39,16 @@ const REASONS = [
   ["goal","هدف"], ["sub","تبديل"], ["injury","إصابة"], ["offside","تسلل"], ["water","استراحة ماء"], ["other","أخرى"]
 ];
 const RN = Object.fromEntries(REASONS);
+RN.stop = "توقف";   /* وضع الاستحواذ: زر توقف واحد بلا أسباب */
+/* وضع «لعب فعلي + استحواذ» (منصور 2026-11-28): d.mode = "poss"، وd.pos = [{id, ph, t:"h"|"a"|"c", s, e}]
+   h = صاحب الأرض، a = الضيف، c = صراع على الكرة (in contest كما في أرقام فيفا). مقطع مفتوح واحد على الأكثر.
+   الضغط على فريق يشغّل اللعب ويبدأ استحواذه (حتى بعد توقف — لا زر استئناف)، و«توقف» = stops بسبب "stop"،
+   فيبقى حساب اللعب الفعلي calc() كما هو، والاستحواذ يُحسب من المقاطع داخل حدود كل شوط. */
+const isPoss = d => !!(d && d.mode==="poss");
+const anyHalf = d => !!(d && d.halves && PHS0.some(p=>d.halves[p] && d.halves[p].s));
+const needMode = d => !!d && !d.mode && !d.manual && !anyHalf(d);
 const PHS = [["h1","الشوط الأول"],["h2","الشوط الثاني"],["e1","الإضافي الأول"],["e2","الإضافي الثاني"]];
+const PHS0 = PHS.map(x=>x[0]);
 const PHN = Object.fromEntries(PHS);
 EFF.REASONS = REASONS;
 
@@ -97,6 +106,27 @@ function calc(d, now){
   return out;
 }
 EFF.calc = calc;
+function posCalc(d, now){
+  now = now==null ? vnow(d) : now;
+  const z = () => ({h:0, a:0, c:0}), out = {ph:{}, tot:z(), cur:null};
+  if(!isPoss(d)) return out;
+  const segs = d.pos || [];
+  for(const [p] of PHS){
+    const h = d.halves && d.halves[p]; if(!h || !h.s) continue;
+    if(!h.e && now - h.s > STALE) continue;
+    const end = h.e || now, r = out.ph[p] = z();
+    for(const x of segs){ if(x.ph!==p || !(x.t in r)) continue;
+      const a = Math.max(x.s, h.s), b = Math.min(x.e || end, end); if(b <= a) continue;
+      r[x.t] += b - a; out.tot[x.t] += b - a;
+      if(!x.e && !h.e) out.cur = x.t; }
+  }
+  return out;
+}
+EFF.posCalc = posCalc;
+/* نسب فيفا: كل طرف من زمن اللعب الفعلي، والمجموع 100 (الصراع يأخذ الباقي) */
+const posPct = r => { const t = r ? r.h + r.a + r.c : 0; if(!t) return null;
+  const h = Math.round(r.h/t*100), a = Math.round(r.a/t*100); return {h, a, c:Math.max(0, 100-h-a)}; };
+EFF.posPct = posPct;
 
 /* ───────────── التخزين ───────────── */
 const store = {
@@ -152,7 +182,9 @@ EFF.idx = () => IDX;
 EFF.onIdx = f => { idxCbs.add(f); return ()=>idxCbs.delete(f); };
 function summary(d){
   const c = calc(d);
-  return {eff:Math.round(c.eff/1000), dur:Math.round(c.dur/1000), n:c.n, live:c.live, h:d.home, a:d.away, c:d.comp||"", r:d.round, d:d.date||"", upd:new Date().toISOString()};
+  const o = {eff:Math.round(c.eff/1000), dur:Math.round(c.dur/1000), n:c.n, live:c.live, h:d.home, a:d.away, c:d.comp||"", r:d.round, d:d.date||"", upd:new Date().toISOString()};
+  if(isPoss(d)){ const P = posCalc(d).tot; o.ps = ["h","a","c"].map(k=>Math.round(P[k]/1000)); }   /* ثوانٍ: [صاحب الأرض، الضيف، صراع] */
+  return o;
 }
 
 /* ───────────── مطابقة المباراة ───────────── */
@@ -271,6 +303,8 @@ async function saveToMatch(k){
     : `حفظ الوقت الفعلي على مباراة ${m.home} × ${m.away}؟`;
   if(!confirm(msg)) return;
   const d = Object.assign(blank(m, k), {halves:clone(S.doc.halves||{}), stops:clone(S.doc.stops||[]), from:"tool"});
+  if(isPoss(S.doc)){ d.mode = "poss"; d.pos = clone(S.doc.pos||[]); }   /* «صاحب الأرض/الضيف» بالأداة = المضيف/الضيف بالمباراة */
+  else if(S.doc.mode) d.mode = S.doc.mode;
   if(hit && hit.gulf) d.gulf = true;
   S.saving = (S.saving||0) + 1;
   try{
@@ -319,14 +353,18 @@ async function save(d){
    الصفحة تُرسم HTML (العربية سليمة) ثم html2canvas → jsPDF، تُحمَّلان من cdnjs عند أول ضغطة فقط */
 const loadJs = src => new Promise((ok, no)=>{ if(document.querySelector(`script[src="${src}"]`)) return ok(); const x = document.createElement("script"); x.src = src; x.onload = ok; x.onerror = no; document.head.appendChild(x); });
 function reportHTML(d){
-  const c = calc(d), rs = Object.entries(c.reasons).sort((a,b)=>b[1].t-a[1].t);
+  const c = calc(d), PS = isPoss(d), rs = PS ? [] : Object.entries(c.reasons).sort((a,b)=>b[1].t-a[1].t);
   const title = S.tool && !d.home ? "أداة الوقت الفعلي" : `${H(d.home)} × ${H(d.away)}`;
   const sub = [d.comp, d.home ? rndLbl(d) : "", d.date].filter(Boolean).map(H).join(" · ");
   const card = (k,v,big) => `<div style="flex:1;border:1px solid #E3E6EE;border-radius:12px;padding:12px 10px;text-align:center${big?";background:#0B1530;color:#fff;border-color:#0B1530":""}"><div style="font-size:12px;opacity:.75">${k}</div><div dir="ltr" style="font-size:${big?30:24}px;font-weight:800;margin-top:4px">${v}</div></div>`;
   const th = t => `<th style="padding:7px 8px;border-bottom:2px solid #0B1530;text-align:right;font-size:12px">${t}</th>`;
   const td = (t, ltr) => `<td${ltr?' dir="ltr"':""} style="padding:6px 8px;border-bottom:1px solid #EEF0F5;font-size:12.5px;text-align:right">${t}</td>`;
   const phRows = PHS.filter(([k])=>c.ph[k]).map(([k,t])=>{ const x = c.ph[k]; return `<tr>${td(t)}${td(fmt(x.dur),1)}${td(fmt(x.eff),1)}${td(fmt(x.stop),1)}${td(pct(x.eff,x.dur)+"%",1)}${td(x.n)}</tr>`; }).join("");
-  const stopRows = PHS.map(([k,t])=>{ const h = (d.halves||{})[k]; if(!h || !h.s) return "";
+  const PC = PS ? posCalc(d) : null, NM = posNames(d);
+  const posRows = PS ? PHS.filter(([k])=>PC.ph[k] && posPct(PC.ph[k])).map(([k,t])=>{ const x = PC.ph[k], q = posPct(x);
+      return `<tr>${td(t)}${td(q.h+"% · "+fmt(x.h),1)}${td(q.c+"% · "+fmt(x.c),1)}${td(q.a+"% · "+fmt(x.a),1)}</tr>`; }).join("") +
+    (posPct(PC.tot) ? (q => `<tr style="font-weight:800">${td("المباراة")}${td(q.h+"% · "+fmt(PC.tot.h),1)}${td(q.c+"% · "+fmt(PC.tot.c),1)}${td(q.a+"% · "+fmt(PC.tot.a),1)}</tr>`)(posPct(PC.tot)) : "") : "";
+  const stopRows = PS ? "" : PHS.map(([k,t])=>{ const h = (d.halves||{})[k]; if(!h || !h.s) return "";
     const L = (d.stops||[]).filter(x=>x.ph===k).sort((a,b)=>a.s-b.s); if(!L.length) return "";
     return `<tr><td colspan="4" style="padding:9px 8px 5px;font-weight:800;font-size:13px;color:#0B1530">${t} (${L.length})</td></tr>` +
       L.map((x,i)=>`<tr>${td(i+1)}${td(H(RN[x.r]||x.r))}${td(fmt(x.s-h.s)+" – "+(x.e?fmt(x.e-h.s):"…"),1)}${td(x.e?fmt(x.e-x.s):"جارٍ",1)}</tr>`).join(""); }).join("");
@@ -336,8 +374,9 @@ function reportHTML(d){
       <div style="font-weight:900;letter-spacing:1px;font-size:18px;color:#C9A45C" dir="ltr">MF SOCCER</div>
     </div>
     <div style="display:flex;gap:10px;margin:18px 0">${card("اللعب الفعلي", fmt(c.eff), 1)}${card("الزمن الكلي", fmt(c.dur))}${card("النسبة", (c.pct||pct(c.eff,c.dur))+"%")}${card("التوقفات", c.manual ? "—" : c.n)}</div>
-    ${c.longest ? `<div style="font-size:12.5px;color:#5B6478;margin-bottom:14px">أطول توقف: <b style="color:#0B1530">${H(RN[c.longest.r]||c.longest.r)}</b> · <bdi dir="ltr">${fmt(c.longest.t)}</bdi> · ${PHN[c.longest.ph]}</div>` : ""}
+    ${c.longest && !PS ? `<div style="font-size:12.5px;color:#5B6478;margin-bottom:14px">أطول توقف: <b style="color:#0B1530">${H(RN[c.longest.r]||c.longest.r)}</b> · <bdi dir="ltr">${fmt(c.longest.t)}</bdi> · ${PHN[c.longest.ph]}</div>` : ""}
     <table style="width:100%;border-collapse:collapse;margin-bottom:18px"><tr>${th("الشوط")}${th("الزمن")}${th("اللعب الفعلي")}${th("التوقفات")}${th("النسبة")}${th("عدد التوقفات")}</tr>${phRows}</table>
+    ${posRows ? `<table style="width:100%;border-collapse:collapse;margin-bottom:18px"><tr>${th("الاستحواذ")}${th(H(NM.h))}${th("صراع")}${th(H(NM.a))}</tr>${posRows}</table>` : ""}
     ${rs.length ? `<table style="width:100%;border-collapse:collapse;margin-bottom:18px"><tr>${th("سبب التوقف")}${th("المرات")}${th("المجموع")}${th("من التوقفات")}</tr>${rs.map(([k,v])=>`<tr>${td(H(RN[k]||k))}${td(v.n)}${td(fmt(v.t),1)}${td(pct(v.t,c.stop)+"%",1)}</tr>`).join("")}</table>` : ""}
     ${stopRows ? `<table style="width:100%;border-collapse:collapse"><tr>${th("#")}${th("السبب")}${th("من – إلى (دقيقة الشوط)")}${th("المدة")}</tr>${stopRows}</table>` : ""}
     <div style="margin-top:20px;font-size:11px;color:#8A93A6;display:flex;justify-content:space-between"><span>mfsoccer.com</span><span dir="ltr">${new Date().toLocaleString("en-GB")}</span></div>
@@ -378,6 +417,24 @@ function act(a, arg){
   if(a==="pdf"){ downloadPdf(); return; }
   const now = vnow(S.doc), p = S.ph, hs = S.doc.halves || {}, h = hs[p];
   const open = (S.doc.stops||[]).find(x=>x.ph===p && !x.e);
+  if(a==="mode"){ if(!["eff","poss"].includes(arg) || anyHalf(S.doc)) return; commit(d=>{ d.mode = arg; if(arg!=="poss") delete d.pos; }); return; }
+  if(a==="modex"){ if(anyHalf(S.doc)) return; commit(d=>{ delete d.mode; delete d.pos; }); return; }
+  if(a==="team"){
+    if(!isPoss(S.doc) || !["h","a","c"].includes(arg) || (h && h.e)) return;
+    const cur = (S.doc.pos||[]).find(x=>x.ph===p && !x.e);
+    if(cur && cur.t===arg && !open) return;
+    if(!h || !h.s){ if(arg==="c") return;   /* ركلة البداية = بداية الشوط واستحواذ الفريق نفسه بضغطة واحدة */
+      commit(d=>{ (d.halves ||= {})[p] = {s:now}; (d.pos ||= []).push({id:uid(), ph:p, t:arg, s:now}); }); return; }
+    commit(d=>{ const st = open && d.stops.find(y=>y.id===open.id); if(st) st.e = now;
+      const c = cur && (d.pos||[]).find(y=>y.id===cur.id); if(c) c.e = now;
+      (d.pos ||= []).push({id:uid(), ph:p, t:arg, s:now}); });
+    return;
+  }
+  if(a==="pstop"){
+    if(!isPoss(S.doc) || !h || !h.s || h.e || open) return;
+    commit(d=>{ const c = (d.pos||[]).find(y=>y.ph===p && !y.e); if(c) c.e = now; (d.stops ||= []).push({id:uid(), ph:p, r:"stop", s:now}); });
+    return;
+  }
   if(a==="speed"){ const x = +arg; if(!SPEEDS.includes(x) || x===spd(S.doc)) return; commit(d=>{ d.vc = {w:Date.now(), v:vnow(d), x}; }); return; }
   if(a==="start"){ if(h && h.s) return; commit(d=>{ (d.halves ||= {})[p] = {s:now}; }); return; }
   if(a==="stop"){
@@ -392,7 +449,7 @@ function act(a, arg){
   if(a==="end"){
     if(!h || !h.s || h.e) return;
     if(!confirm(`إنهاء ${PHN[p]}؟`)) return;
-    commit(d=>{ const x = open && d.stops.find(y=>y.id===open.id); if(x) x.e = now; d.halves[p].e = now; });
+    commit(d=>{ const x = open && d.stops.find(y=>y.id===open.id); if(x) x.e = now; const ps = (d.pos||[]).find(y=>y.ph===p && !y.e); if(ps) ps.e = now; d.halves[p].e = now; });
     const nx = {h1:"h2", h2:"h2", e1:"e2", e2:"e2"}[p];
     if(nx!==p) S.ph = nx;
     return;
@@ -409,20 +466,33 @@ function act(a, arg){
   if(a==="reset"){
     if(!h) return;
     if(!confirm(`مسح ${PHN[p]} بالكامل (بدايته ونهايته وكل توقفاته)؟`)) return;
-    commit(d=>{ delete d.halves[p]; d.stops = (d.stops||[]).filter(y=>y.ph!==p); }); return;
+    commit(d=>{ delete d.halves[p]; d.stops = (d.stops||[]).filter(y=>y.ph!==p); if(d.pos) d.pos = d.pos.filter(y=>y.ph!==p); }); return;
   }
   if(a==="newsess"){
     if(!S.tool) return;
     if(!confirm("مسح تسجيل الأداة بالكامل والبدء من جديد؟")) return;
-    commit(d=>{ d.halves = {}; d.stops = []; }); S.ph = "h1"; return;
+    commit(d=>{ d.halves = {}; d.stops = []; delete d.pos; delete d.mode; }); S.ph = "h1"; return;
   }
   if(a==="reopen"){
     if(!h || !h.e) return;
     if(!confirm(`إعادة فتح ${PHN[p]}؟ (نهايته تُلغى والساعة تكمل من الآن)`)) return;
-    commit(d=>{ delete d.halves[p].e; }); return;
+    /* وضع الاستحواذ: يعود الشوط متوقفاً منذ نهايته، والضغط على فريق يكمل */
+    commit(d=>{ const e0 = d.halves[p].e; delete d.halves[p].e; if(isPoss(d)) (d.stops ||= []).push({id:uid(), ph:p, r:"stop", s:e0}); }); return;
   }
 }
 
+const posNames = d => ({h:d.home || "صاحب الأرض", a:d.away || "الضيف", c:"صراع"});
+function posStrip(r, pre, nm, label){
+  const q = posPct(r) || {h:0, a:0, c:0};
+  return `<div class="eff-pos" data-effpos="${pre}"><div class="eff-pos-l">${label}</div>
+    <div class="eff-pos-v"><em class="h" data-effc="${pre}h">${q.h}%</em><div class="eff-pbar"><i class="h" style="flex:${q.h}"></i><i class="c" style="flex:${q.c}"></i><i class="a" style="flex:${q.a}"></i></div><em class="a" data-effc="${pre}a">${q.a}%</em></div>
+    <div class="eff-pos-n"><span>${H(nm.h)}</span><small><b data-effc="${pre}c">${q.c}%</b> صراع</small><span>${H(nm.a)}</span></div></div>`;
+}
+function paintStrip(pre, r){
+  const el = S.root.querySelector(`[data-effpos="${pre}"]`); if(!el) return;
+  const q = posPct(r) || {h:0, a:0, c:0};
+  for(const k of ["h","a","c"]){ const t = el.querySelector(`[data-effc="${pre}${k}"]`); if(t) t.textContent = q[k]+"%"; const b = el.querySelector(`.eff-pbar i.${k}`); if(b) b.style.flex = q[k]; }
+}
 function paint(){
   if(!S || !S.root) return;
   const d = S.doc; if(!d){ return; }
@@ -441,13 +511,37 @@ function paint(){
     q.oninput = () => { lst.innerHTML = pickRows(q.value); };
     return;
   }
+  const ttl = S.tool
+    ? `<div class="eff-ttl"><b>أداة الوقت الفعلي</b><small>بدون مباراة — احفظها على أي مباراة متى ما خلصت</small></div>`
+    : `<div class="eff-ttl"><b>${H(d.home)} × ${H(d.away)}</b><small>الوقت الفعلي للعب · ${H(d.comp||"")} · ${H(rndLbl(d))}</small></div>`;
+  if(needMode(d)){
+    S.root.innerHTML = `<div class="eff-wrap">
+      <header class="eff-top"><button type="button" class="eff-close" data-eff="close">إغلاق</button>${ttl}<span></span></header>
+      <h3 class="eff-mq">نوع الرصد</h3>
+      <div class="eff-modes">
+        <button type="button" class="eff-mode" data-eff="mode" data-v="eff"><b>لعب فعلي فقط</b><span>توقف بسبب (خطأ، ركنية، رمية…) ثم استئناف</span></button>
+        <button type="button" class="eff-mode poss" data-eff="mode" data-v="poss"><b>لعب فعلي + استحواذ</b><span>زر لكل فريق + صراع + توقف</span></button>
+      </div>
+    </div>`;
+    return;
+  }
   const p = S.ph, h = (d.halves||{})[p], c = calc(d), ph = c.ph[p];
   const open = (d.stops||[]).find(x=>x.ph===p && !x.e);
+  const PS = isPoss(d), PC = PS ? posCalc(d) : null, pp = PS ? (PC.ph[p] || {h:0, a:0, c:0}) : null;
+  const curT = PS ? ((d.pos||[]).find(x=>x.ph===p && !x.e) || {}).t : null;
+  const NM = posNames(d);
   const state = !h || !h.s ? "pre" : h.e ? "done" : open ? "stop" : "play";
   const seg = PHS.map(([k,t])=>{ const hh = (d.halves||{})[k]; const st = hh && hh.s ? (hh.e ? " · انتهى" : " · جارٍ") : "";
     return `<button type="button" data-eff="ph" data-v="${k}" aria-pressed="${k===p}">${t}<small>${st}</small></button>`; }).join("");
   const reasons = REASONS.map(([k,t])=>`<button type="button" class="eff-r${open && open.r===k ? " on" : ""}" data-eff="stop" data-v="${k}">${t}</button>`).join("");
-  const main =
+  const tb = t => `<button type="button" class="eff-tm ${t}${curT===t ? " on" : ""}" data-eff="team" data-v="${t}"><b>${H(NM[t])}</b><span dir="ltr" data-effc="t${t}">${fmt(pp[t])}</span></button>`;
+  const main = PS ? (
+    state==="pre"  ? `<p class="eff-pq">مين يبدأ بركلة البداية؟ اضغطه مع الصافرة</p><div class="eff-pgrid">${tb("h")}${tb("a")}</div>` :
+    state==="done" ? `<div class="eff-done">انتهى ${PHN[p]} — اللعب الفعلي <b dir="ltr">${fmt(ph.eff)}</b> من <bdi dir="ltr">${fmt(ph.dur)}</bdi> · <bdi dir="ltr">${pct(ph.eff, ph.dur)}%</bdi></div>
+                      ${p==="h1" ? `<button type="button" class="eff-big go" data-eff="ph" data-v="h2">إلى الشوط الثاني</button>` : ""}` :
+                     `<div class="eff-pgrid">${tb("h")}${tb("a")}${tb("c")}<button type="button" class="eff-stp" data-eff="pstop"${state==="stop" ? " disabled" : ""}>توقف</button></div>
+                      ${state==="stop" ? `<p class="eff-hint">اضغط الفريق اللي بيلعب الكرة — اللعب يرجع بنفس الضغطة.</p>` : ""}`
+  ) :
     state==="pre"  ? `<button type="button" class="eff-big go" data-eff="start">بداية ${PHN[p]}</button>
                       <p class="eff-hint">اضغط عند صافرة البداية. بعدها كل توقف للعب = زر سببه، والاستئناف = الزر الأخضر.</p>` :
     state==="done" ? `<div class="eff-done">انتهى ${PHN[p]} — اللعب الفعلي <b dir="ltr">${fmt(ph.eff)}</b> من <bdi dir="ltr">${fmt(ph.dur)}</bdi> · <bdi dir="ltr">${pct(ph.eff, ph.dur)}%</bdi></div>
@@ -457,17 +551,18 @@ function paint(){
                       <p class="eff-hint">سبب خاطئ؟ اضغط الصحيح خلال 4 ثوانٍ ليُصحَّح. بعدها أي سبب جديد (مثل شرب ماء بعد رمية تماس) يُسجَّل توقفاً ثانياً متصلاً.</p>` :
                      `<div class="eff-rgrid">${reasons}</div>
                       <p class="eff-hint">توقف اللعب؟ اضغط سببه — الساعة الفعلية تتوقف فوراً.</p>`;
-  const list = (d.stops||[]).filter(x=>x.ph===p).sort((a,b)=>b.s-a.s);
+  const list = PS ? [] : (d.stops||[]).filter(x=>x.ph===p).sort((a,b)=>b.s-a.s);
   const rel = t => h && h.s ? fmt(t - h.s) : "";
   const rows = list.map(x=>`<li${x.e ? "" : ` class="open"`}><b>${H(RN[x.r]||x.r)}</b><span dir="ltr">${rel(x.s)}${x.e ? " – "+rel(x.e) : " – …"}</span><em dir="ltr">${x.e ? fmt(x.e - x.s) : "جارٍ"}</em>
       <button type="button" class="eff-x" data-eff="del" data-v="${x.id}" aria-label="حذف">حذف</button></li>`).join("");
-  const rs = Object.entries(c.reasons).sort((a,b)=>b[1].t-a[1].t);
+  const rs = PS ? [] : Object.entries(c.reasons).sort((a,b)=>b[1].t-a[1].t);
+  const stTxt = state==="pre" ? "لم يبدأ" : state==="done" ? "انتهى"
+    : state==="stop" ? `متوقف${PS ? "" : " — "+H(RN[open.r]||open.r)} <span dir="ltr" data-effc="open">${fmt(vnow(S.doc)-open.s)}</span>`
+    : PS ? (curT==="c" ? "صراع على الكرة" : curT ? `الكرة مع ${H(NM[curT])}` : "الكرة في اللعب") : "الكرة في اللعب";
   S.root.innerHTML = `<div class="eff-wrap">
     <header class="eff-top">
       <button type="button" class="eff-close" data-eff="close">إغلاق</button>
-      ${S.tool
-        ? `<div class="eff-ttl"><b>أداة الوقت الفعلي</b><small>بدون مباراة — احفظها على أي مباراة متى ما خلصت</small></div>`
-        : `<div class="eff-ttl"><b>${H(d.home)} × ${H(d.away)}</b><small>الوقت الفعلي للعب · ${H(d.comp||"")} · ${H(rndLbl(d))}</small></div>`}
+      ${ttl}
       <button type="button" class="eff-undo" data-eff="undo"${S.undo.length ? "" : " disabled"}>تراجع</button>
     </header>
     ${S.tool && c.started ? `<div class="eff-row"><button type="button" class="eff-save" data-eff="pick">حفظ على مباراة</button></div>` : ""}
@@ -478,14 +573,16 @@ function paint(){
       <div class="eff-main"><span>اللعب الفعلي</span><b data-effc="eff" dir="ltr">${fmt(ph ? ph.eff : 0)}</b><i data-effc="pct">${ph ? pct(ph.eff, ph.dur) : 0}%</i></div>
       <div><span>التوقفات</span><b data-effc="stop" dir="ltr">${fmt(ph ? ph.stop : 0)}</b></div>
     </section>
-    <div class="eff-status st-${state}">${state==="pre" ? "لم يبدأ" : state==="done" ? "انتهى" : state==="stop" ? `متوقف — ${H(RN[open.r]||open.r)} <span dir="ltr" data-effc="open">${fmt(vnow(S.doc)-open.s)}</span>` : "الكرة في اللعب"}</div>
+    <div class="eff-status st-${state}${PS && curT ? " t-"+curT : ""}">${stTxt}</div>
+    ${PS && state!=="pre" ? posStrip(pp, "p", NM, `استحواذ ${PHN[p]}`) : ""}
     <section class="eff-act">${main}</section>
     ${state==="play" || state==="stop" ? `<div class="eff-row"><button type="button" class="eff-end" data-eff="end">نهاية ${PHN[p]}</button></div>` : ""}
     ${list.length ? `<section class="eff-card"><h4>توقفات ${PHN[p]} (${list.length})</h4><ul class="eff-list">${rows}</ul></section>` : ""}
     ${c.started ? `<section class="eff-card"><h4>المباراة كلها</h4>
       <div class="eff-sum"><div><span>اللعب الفعلي</span><b dir="ltr" data-effc="teff">${fmt(c.eff)}</b></div><div><span>الزمن الكلي</span><b dir="ltr" data-effc="tdur">${fmt(c.dur)}</b></div><div><span>النسبة</span><b data-effc="tpct">${pct(c.eff, c.dur)}%</b></div><div><span>عدد التوقفات</span><b>${c.n}</b></div></div>
+      ${PS ? posStrip(PC.tot, "q", NM, "استحواذ المباراة") : ""}
       ${rs.length ? `<ul class="eff-rs">${rs.map(([k,v])=>`<li><b>${H(RN[k]||k)}</b><span>${v.n} مرة</span><em dir="ltr">${fmt(v.t)}</em></li>`).join("")}</ul>` : ""}</section>` : ""}
-    <div class="eff-row tools">${h ? (h.e ? `<button type="button" class="eff-ghost" data-eff="reopen">إعادة فتح ${PHN[p]}</button>` : "") + `<button type="button" class="eff-ghost danger" data-eff="reset">مسح ${PHN[p]}</button>` : ""}${c.started ? `<button type="button" class="eff-ghost" data-eff="pdf">تنزيل PDF</button>` : ""}${S.tool && c.started ? `<button type="button" class="eff-ghost danger" data-eff="newsess">تسجيل جديد</button>` : ""}</div>
+    <div class="eff-row tools">${h ? (h.e ? `<button type="button" class="eff-ghost" data-eff="reopen">إعادة فتح ${PHN[p]}</button>` : "") + `<button type="button" class="eff-ghost danger" data-eff="reset">مسح ${PHN[p]}</button>` : ""}${c.started ? `<button type="button" class="eff-ghost" data-eff="pdf">تنزيل PDF</button>` : ""}${S.tool && c.started ? `<button type="button" class="eff-ghost danger" data-eff="newsess">تسجيل جديد</button>` : ""}${!anyHalf(d) && d.mode ? `<button type="button" class="eff-ghost" data-eff="modex">تغيير نوع الرصد (${PS ? "لعب فعلي + استحواذ" : "لعب فعلي فقط"})</button>` : ""}</div>
     <p class="eff-foot">مستقلة عن أحداث المباراة: لا تُسجَّل هنا أهداف ولا بطاقات، ولا تدخل في الإحصاءات أو الترتيب أو الفانتسي.</p>
   </div>`;
 }
@@ -496,6 +593,9 @@ function paintClock(){
   set("dur", fmt(ph.dur)); set("eff", fmt(ph.eff)); set("stop", fmt(ph.stop)); set("pct", pct(ph.eff, ph.dur)+"%");
   set("teff", fmt(c.eff)); set("tdur", fmt(c.dur)); set("tpct", pct(c.eff, c.dur)+"%");
   const open = (S.doc.stops||[]).find(x=>x.ph===S.ph && !x.e); if(open) set("open", fmt(vnow(S.doc)-open.s));
+  if(isPoss(S.doc)){ const P = posCalc(S.doc), r = P.ph[S.ph] || {h:0, a:0, c:0};
+    for(const k of ["h","a","c"]) set("t"+k, fmt(r[k]));
+    paintStrip("p", r); paintStrip("q", P.tot); }
 }
 document.addEventListener("click", e=>{
   const o = e.target.closest && e.target.closest("[data-eff-open]");
@@ -518,6 +618,7 @@ document.addEventListener("click", e=>{
 document.addEventListener("keydown", e=>{
   if(!S || !S.doc) return;
   if(e.target.closest("input,textarea,select")){ if(e.key==="Escape" && S.pick){ S.pick = false; paint(); } return; }
+  if(e.key===" " && isPoss(S.doc)){ e.preventDefault(); act("pstop"); return; }
   if(e.key===" "){ const open = (S.doc.stops||[]).find(x=>x.ph===S.ph && !x.e); if(open){ e.preventDefault(); act("go"); } }
   if(e.key==="Escape"){ if(S.pick){ S.pick = false; paint(); } else EFF.close(); }
 });
@@ -534,10 +635,23 @@ function cardHTML(d, live){
     <div class="mp-hd"><h3>الوقت الفعلي للعب</h3><span class="mp-sub">${c.live ? "يُحدَّث مباشرة" : "زمن الكرة في اللعب"}</span></div>
     <div class="effp-top"><b dir="ltr" data-effpc="eff">${fmt(c.eff)}</b>${c.dur ? `<span>من زمن المباراة <span dir="ltr" data-effpc="dur">${fmt(c.dur)}</span></span>` : ""}
       ${c.dur || c.pct!=null ? `<div class="effp-bar"><i style="width:${Math.min(100, P)}%"></i></div><em data-effpc="pct">${P}%</em>` : ""}</div>
-    <div class="effp-hs">${halves}</div>
+    <div class="effp-hs">${halves}</div>${possHTML(d)}
   </div>`;
 }
 EFF.cardHTML = cardHTML;
+/* الاستحواذ للجمهور (وضع poss): شريط فيفا — صاحب الأرض | صراع | الضيف، للمباراة ثم لكل شوط */
+function possHTML(d){
+  if(!isPoss(d)) return "";
+  const P = posCalc(d), q = posPct(P.tot); if(!q) return "";
+  const bar = (x, big) => `<div class="effp-pv${big ? " big" : ""}"><b class="h">${x.h}%</b><div class="effp-pbar"><i class="h" style="flex:${x.h}"></i><i class="c" style="flex:${x.c}"></i><i class="a" style="flex:${x.a}"></i></div><b class="a">${x.a}%</b></div>`;
+  const hs = PHS.filter(([k])=>P.ph[k] && posPct(P.ph[k])).map(([k,t])=>{ const x = posPct(P.ph[k]);
+    return `<div class="effp-ph"><span>${t}</span>${bar(x)}<small>${x.c}% صراع</small></div>`; }).join("");
+  return `<div class="effp-pos">
+    <div class="effp-pn"><span>${H(d.home)}</span><b>الاستحواذ</b><span>${H(d.away)}</span></div>
+    ${bar(q, 1)}<p class="effp-pc"><b>${q.c}%</b> صراع على الكرة</p>
+    ${hs ? `<div class="effp-phs">${hs}</div>` : ""}
+  </div>`;
+}
 /* تبويب «اللعب الفعلي» في صفحة المباراة: يظهر إذا كانت المباراة مرصودة (زمن مسجّل أو شوط جارٍ) */
 EFF.has = m => { const s = m && IDX.m[keyOf(m)]; if(!s) return false;
   const live = s.live && !(Date.now() - (Date.parse(s.upd) || 0) > STALE);   /* فهرس «جارٍ» لم يُحدَّث منذ ساعات = شوط منسي */
