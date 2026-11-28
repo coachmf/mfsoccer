@@ -153,17 +153,18 @@ html.eff-open{overflow:hidden}
 .eff-pos-n span:last-child{text-align:left}
 .eff-pos-n b{color:#cbd5e1;font-variant-numeric:tabular-nums}
 
-/* صفحة المباراة: الاستحواذ بشكل سوفاسكور */
+/* صفحة المباراة: الاستحواذ بشكل سوفاسكور — شريط فترات بعرض الصف، النسبتان في كبسولتين بلون الفريقين حول العنوان، وتحتها شريط واحد */
 .effp-pos{margin-top:14px;padding-top:14px;border-top:1px solid var(--border-card,rgba(143,166,196,.18))}
-.effp-per{display:flex;gap:6px;justify-content:center;margin-bottom:14px}
-.effp-per button{min-height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--border-card,rgba(143,166,196,.25));background:transparent;color:var(--text-muted,#8ea3bf);font:inherit;font-size:.76rem;font-weight:700;cursor:pointer}
-.effp-per button[aria-selected="true"]{background:var(--text-primary,#fff);border-color:var(--text-primary,#fff);color:var(--bg-card,#0b1424)}
-.effp-lbl{text-align:center;font-size:.84rem;font-weight:700;color:var(--text-primary,#fff);margin-bottom:8px}
-.effp-sbar{display:flex;gap:2px;height:28px;border-radius:14px;overflow:hidden}
-.effp-sbar i{display:flex;align-items:center;min-width:0;font-style:normal}
-.effp-sbar i.h{background:var(--ch);color:var(--th);justify-content:flex-start;padding-inline:12px;min-width:52px}
-.effp-sbar i.a{background:var(--ca);color:var(--ta);justify-content:flex-end;padding-inline:12px;min-width:52px}
-.effp-sbar i.c{background:var(--cc)}
-.effp-sbar b{font-size:.86rem;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
-.effp-cnt{margin-top:8px;text-align:center;font-size:.74rem;color:var(--text-muted,#8ea3bf)}
+.effp-per{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px;margin-bottom:18px;border-radius:999px;background:rgba(143,166,196,.12)}
+.effp-per button{min-height:36px;border:0;border-radius:999px;background:transparent;color:var(--text-primary,#fff);font:inherit;font-size:.8rem;font-weight:800;cursor:pointer}
+.effp-per button[aria-selected="true"]{background:#F2F3F5;color:#0b1424}
+.effp-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin-bottom:10px}
+.effp-row span{text-align:center;font-size:.9rem;font-weight:600;color:var(--text-primary,#fff)}
+.effp-row b{min-width:52px;padding:3px 10px;border-radius:999px;text-align:center;font-size:.86rem;font-weight:800;font-variant-numeric:tabular-nums}
+.effp-row b.h{background:var(--ch);color:var(--th)}
+.effp-row b.a{background:var(--ca);color:var(--ta)}
+.effp-sbar{display:flex;height:14px;border-radius:999px;overflow:hidden;background:rgba(143,166,196,.14)}
+.effp-sbar i{display:block;min-width:0}
+.effp-sbar i.h{background:var(--ch)} .effp-sbar i.a{background:var(--ca)} .effp-sbar i.c{background:var(--cc)}
+.effp-cnt{margin-top:10px;text-align:center;font-size:.74rem;color:var(--text-muted,#8ea3bf)}
 .effp-cnt b{unicode-bidi:isolate;color:var(--text-primary,#fff);font-variant-numeric:tabular-nums}

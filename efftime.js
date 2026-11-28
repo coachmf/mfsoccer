@@ -669,8 +669,8 @@ function possHTML(d){
   const q = posPct(PPER==="all" ? P.tot : P.ph[PPER]), c = teamCols(d);
   return `<div class="effp-pos" style="--ch:${c.h};--ca:${c.a};--th:${onCol(c.h)};--ta:${onCol(c.a)}">
     ${pers.length > 2 ? `<div class="effp-per" role="tablist">${pers.map(([k,t])=>`<button type="button" role="tab" data-effper="${k}" aria-selected="${k===PPER}">${t}</button>`).join("")}</div>` : ""}
-    <div class="effp-lbl">الاستحواذ</div>
-    <div class="effp-sbar"><i class="h" style="flex:${q.h}"><b dir="ltr">${q.h}%</b></i>${q.c ? `<i class="c" style="flex:${q.c}"></i>` : ""}<i class="a" style="flex:${q.a}"><b dir="ltr">${q.a}%</b></i></div>
+    <div class="effp-row"><b class="h" dir="ltr">${q.h}%</b><span>الاستحواذ</span><b class="a" dir="ltr">${q.a}%</b></div>
+    <div class="effp-sbar"><i class="h" style="flex:${q.h}"></i>${q.c ? `<i class="c" style="flex:${q.c}"></i>` : ""}<i class="a" style="flex:${q.a}"></i></div>
     ${q.c ? `<div class="effp-cnt">صراع على الكرة <b dir="ltr">${q.c}%</b></div>` : ""}
   </div>`;
 }
