@@ -297,8 +297,8 @@ const MFSYNC = {
       if(!h||!a){ rep.notes.push(`نادٍ غير معروف: ${m.home} × ${m.away}`); return; }
       const gw=this.gwOf(m, win, st);
       if(gw!==+m.round) rep.notes.push(`مؤجلة: ${m.home} × ${m.away} (ج${m.round}) تُحسب في الجولة ${gw} حسب موعدها`);
-      const date = m.date ? (m.date+'T'+(m.time||'18:00')) : null;
       let f=st.fixtures.find(x=>x.gw===gw && !seen.has(x.id) && ((x.h===h&&x.a===a)||(x.h===a&&x.a===h)));
+      const date = this.kickoff(m, f);
       if(!f){
         f={ id:fixtureId(gw,h,a), gw, h, a, hs:null, as:null, goals:[], cards:[], pens:[], subs:[], lineups:null,
             venue:DB.club(h).stadium, date, status:'U', est:false, live:null };
@@ -332,10 +332,21 @@ const MFSYNC = {
   CACHE:'kwf_fx_cache',
   /* آخر جدول مسحوب من الموقع يُطبَّق فوراً (بلا شبكة) بعد كل تحميل/مزامنة من السحابة —
      حتى لا يعود جدول قديم مولَّد من نشر سابق ولو للحظات */
+  /* موعد المباراة من الموقع (منصور 2026-11-28 «ليش الديدلاين مكتوب غلط»: ظهر إغلاق الجولة 9 «٦:٠٠ م» بدل 5:20):
+     مباراة بلا ساعة على الموقع كانت تأخذ 18:00 افتراضياً، فنسخة قديمة من جدول الموقع (قبل إضافة الساعات) تغلب
+     الموعد الصحيح المنشور. الآن: بلا ساعة → نُبقي ساعة مباراتنا إن كانت في اليوم نفسه، و18:00 فقط لمباراة جديدة. */
+  kickoff(m, f){
+    if(!m || !m.date) return null;
+    if(m.time) return m.date+'T'+m.time;
+    if(f && f.date && String(f.date).slice(0,10)===m.date) return f.date;
+    return m.date+'T18:00';
+  },
   applyCached(){
     try{
       const c=JSON.parse(localStorage.getItem(this.CACHE)||'null');
       if(!c || !Array.isArray(c.matches)) return null;
+      /* نسخة أقدم من 6 ساعات لا تُطبَّق: كانت تبقى أياماً إن تعثّر السحب وتعيد مواعيد قديمة فوق المنشورة */
+      if(!c.at || Date.now()-c.at > 6*3600e3) return null;
       const rep=this.syncFixtures({matches:c.matches}, DB.state, {removeMissing:true});
       if(rep.created||rep.updated||rep.removed){ try{ localStorage.setItem(DB.KEY, JSON.stringify(DB.state)); }catch(e){} }
       return rep;
@@ -422,7 +433,7 @@ const MFSYNC = {
       f.stats=null;
 
       f.h=h; f.a=a; f.venue=DB.club(h).stadium;
-      if(m.date) f.date=m.date+'T'+(m.time||'18:00');
+      if(m.date) f.date=this.kickoff(m, f);
       const played = this.isPlayed(m, data);
       if(played){ f.hs=+m.hg; f.as=+m.ag; f.status='F'; f.est=false; f.over=this.isOver(m, data);
                   if(f.over) delete f.liveMin; else f.liveMin=this.liveMinute(m); }
