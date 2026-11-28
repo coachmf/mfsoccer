@@ -525,51 +525,56 @@ function pitchView(o){
   const {d, p, h, c, ph, open, state, PC, pp, curT, NM, stTxt} = o;
   const live = state==="play" || state==="stop";
   const sw = on => `<em class="pz-sw${on ? " on" : ""}"><i></i>${on ? "ON" : "OFF"}</em>`;
-  const tmBtn = t => { const cr = crestUrl(d[t==="h" ? "home" : "away"]);
+  const tmBtn = t => { const cr = t==="c" ? "" : crestUrl(d[t==="h" ? "home" : "away"]);
     const dis = state==="done" || (state==="pre" && t==="c");
     return `<button type="button" class="pz-b ${t}${curT===t ? " on" : ""}" data-eff="team" data-v="${t}"${dis ? " disabled" : ""}>
-      ${t==="c" ? "" : cr ? `<img src="${H(cr)}" alt="">` : ""}
-      <b>${t==="c" ? "صراع" : state==="pre" ? `ركلة البداية<br>${H(NM[t])}` : `استحواذ<br>${H(NM[t])}`}</b>
+      ${cr ? `<img src="${H(cr)}" alt="">` : ""}<b>${t==="c" ? "صراع" : H(NM[t])}</b>
       <span dir="ltr" data-effc="t${t}">${fmt(pp[t])}</span>${state==="pre" ? "" : sw(curT===t)}</button>`; };
   const side = t => { const cr = crestUrl(d[t==="h" ? "home" : "away"]);
     return `<div class="pz-tm ${t}">${cr ? `<img src="${H(cr)}" alt="">` : ""}<b>${H(NM[t])}</b></div>`; };
-  const seg = PHS.map(([k,t])=>{ const hh = (d.halves||{})[k]; const st = hh && hh.s ? (hh.e ? " ✓" : " ·") : "";
-    return `<button type="button" data-eff="ph" data-v="${k}" aria-pressed="${k===p}">${t}${hh && hh.s && !hh.e ? `<i class="pz-dot"></i>` : ""}</button>`; }).join("");
+  const phSel = `<select class="pz-sel" data-effsel="ph" aria-label="الشوط">${PHS.map(([k,t])=>{ const hh = (d.halves||{})[k];
+    return `<option value="${k}"${k===p ? " selected" : ""}>${t}${hh && hh.s ? (hh.e ? " ✓" : " ●") : ""}</option>`; }).join("")}</select>`;
+  const spSel = `<select class="pz-sel sp" data-effsel="speed" aria-label="سرعة الفيديو">${SPEEDS.map(x=>`<option value="${x}"${x===spd(d) ? " selected" : ""}>${x}x</option>`).join("")}</select>`;
+  const hint = state==="pre" ? "اضغط الفريق اللي يبدأ مع الصافرة" : stTxt;
   return `<div class="eff-wrap pz st-${state}"${colVars(d)}>
-    <header class="pz-top">
-      <button type="button" class="eff-close" data-eff="close">إغلاق</button>
-      <div class="pz-ttl"><b>لوحة الاستحواذ واللعب الفعلي</b><small dir="ltr">Possession & Actual Playing Time</small></div>
-      <button type="button" class="eff-undo" data-eff="undo"${S.undo.length ? "" : " disabled"}>تراجع</button>
-    </header>
-    <section class="pz-sb">
-      ${side("h")}
-      <div class="pz-mid"><b data-effc="dur" dir="ltr">${fmt(ph ? ph.dur : 0)}</b><small>${PHN[p]}</small></div>
-      ${side("a")}
-    </section>
-    <div class="pz-eff"><span>الفعلي</span><b data-effc="eff" dir="ltr">${fmt(ph ? ph.eff : 0)}</b><i data-effc="pct">${ph ? pct(ph.eff, ph.dur) : 0}%</i></div>
-    <div class="pz-ctl"><nav class="pz-seg">${seg}</nav>
-      <div class="pz-spd">${SPEEDS.map(x=>`<button type="button" data-eff="speed" data-v="${x}" aria-pressed="${x===spd(d)}" dir="ltr">${x}x</button>`).join("")}</div></div>
+    <div class="pz-main">
+      <header class="pz-top">
+        <button type="button" class="eff-close" data-eff="close">إغلاق</button>
+        <div class="pz-sels">${phSel}${spSel}</div>
+        <button type="button" class="eff-undo" data-eff="undo"${S.undo.length ? "" : " disabled"}>تراجع</button>
+      </header>
+      <section class="pz-sb">
+        ${side("h")}
+        <div class="pz-mid"><b data-effc="dur" dir="ltr">${fmt(ph ? ph.dur : 0)}</b><small>الفعلي <span data-effc="eff" dir="ltr">${fmt(ph ? ph.eff : 0)}</span> · <span data-effc="pct" dir="ltr">${ph ? pct(ph.eff, ph.dur) : 0}%</span></small></div>
+        ${side("a")}
+      </section>
+      <section class="pz-pitch">
+        ${PITCH_H}${PITCH_V}
+        <div class="pz-status st-${state}${curT ? " t-"+curT : ""}">${hint}</div>
+        ${tmBtn("h")}${tmBtn("a")}${state==="pre" ? "" : tmBtn("c")}
+        ${state==="done" ? `<div class="pz-done">انتهى ${PHN[p]} · الفعلي <b dir="ltr">${fmt(ph.eff)}</b> (<bdi dir="ltr">${pct(ph.eff, ph.dur)}%</bdi>)
+          ${p==="h1" ? `<button type="button" class="eff-big go" data-eff="ph" data-v="h2">إلى الشوط الثاني</button>` : ""}</div>` : ""}
+      </section>
+      <section class="pz-dock">
+        <div class="pz-cnt"><span>التوقفات <b>${ph ? ph.n : 0}</b></span><span>الضائع <b data-effc="stop" dir="ltr">${fmt(ph ? ph.stop : 0)}</b></span></div>
+        <button type="button" class="pz-stop" data-eff="pstop"${state==="play" ? "" : " disabled"}><i></i>${state==="stop" ? "متوقف" : "توقف"}</button>
+        ${live ? `<button type="button" class="pz-endb" data-eff="end">نهاية<br>الشوط</button>` : `<span></span>`}
+      </section>
+    </div>
     ${S.tool && c.started ? `<div class="eff-row"><button type="button" class="eff-save" data-eff="pick">حفظ على مباراة</button></div>` : ""}
-    <div class="pz-status st-${state}${curT ? " t-"+curT : ""}">${stTxt}</div>
-    <section class="pz-pitch">
-      ${PITCH_H}${PITCH_V}
-      ${tmBtn("h")}${tmBtn("a")}${state==="pre" ? "" : tmBtn("c")}
-      ${state==="done" ? `<div class="pz-done">انتهى ${PHN[p]} · الفعلي <b dir="ltr">${fmt(ph.eff)}</b> (<bdi dir="ltr">${pct(ph.eff, ph.dur)}%</bdi>)
-        ${p==="h1" ? `<button type="button" class="eff-big go" data-eff="ph" data-v="h2">إلى الشوط الثاني</button>` : ""}</div>` : ""}
-    </section>
-    <section class="pz-dock">
-      <div class="pz-cnt"><span>التوقفات</span><b>${ph ? ph.n : 0}</b></div>
-      <button type="button" class="pz-stop" data-eff="pstop"${state==="play" ? "" : " disabled"}><i></i>${state==="stop" ? "متوقف" : "توقف"}</button>
-      <div class="pz-cnt"><span>الضائع</span><b data-effc="stop" dir="ltr">${fmt(ph ? ph.stop : 0)}</b></div>
-    </section>
-    ${state!=="pre" ? posStrip(pp, "p", NM, `استحواذ ${PHN[p]}`) : `<p class="eff-pq">اضغط الفريق اللي يبدأ بركلة البداية مع الصافرة</p>`}
-    ${live ? `<div class="eff-row"><button type="button" class="eff-end" data-eff="end">نهاية ${PHN[p]}</button></div>` : ""}
+    ${state!=="pre" ? posStrip(pp, "p", NM, `استحواذ ${PHN[p]}`) : ""}
     ${c.started ? `<section class="eff-card"><h4>المباراة كلها</h4>
       <div class="eff-sum"><div><span>اللعب الفعلي</span><b dir="ltr" data-effc="teff">${fmt(c.eff)}</b></div><div><span>الزمن الكلي</span><b dir="ltr" data-effc="tdur">${fmt(c.dur)}</b></div><div><span>النسبة</span><b data-effc="tpct">${pct(c.eff, c.dur)}%</b></div><div><span>التوقفات</span><b>${c.n}</b></div></div>
       ${posStrip(PC.tot, "q", NM, "استحواذ المباراة")}</section>` : ""}
     <div class="eff-row tools">${h ? (h.e ? `<button type="button" class="eff-ghost" data-eff="reopen">إعادة فتح ${PHN[p]}</button>` : "") + `<button type="button" class="eff-ghost danger" data-eff="reset">مسح ${PHN[p]}</button>` : ""}${c.started ? `<button type="button" class="eff-ghost" data-eff="pdf">تنزيل PDF</button>` : ""}${S.tool && c.started ? `<button type="button" class="eff-ghost danger" data-eff="newsess">تسجيل جديد</button>` : ""}${!anyHalf(d) && d.mode ? `<button type="button" class="eff-ghost" data-eff="modex">تغيير نوع الرصد</button>` : ""}</div>
   </div>`;
 }
+/* القوائم المنسدلة (الشوط، سرعة الفيديو) في لوحة الملعب */
+document.addEventListener("change", e=>{
+  const el = e.target.closest && e.target.closest("[data-effsel]"); if(!el || !S || !S.root || !S.root.contains(el)) return;
+  if(el.dataset.effsel==="ph"){ S.ph = el.value; paint(); }
+  else if(el.dataset.effsel==="speed") act("speed", el.value);
+});
 function paint(){
   if(!S || !S.root) return;
   const d = S.doc; if(!d){ return; }
