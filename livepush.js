@@ -111,6 +111,10 @@ window.LIVEPUSH = {
     const clk = (() => { const mm = Object.assign({}, m, cur.match || {});
       const pm = (typeof phaseMinute === 'function') ? String(phaseMinute(mm) || '') : '';
       const a = /^(\d+)(?:\+(\d+))?/.exec(pm); if(a) return (+a[1]) + (+a[2] || 0);
+      /* منصور 2026-11-29 «ليش قاعد يطلع اشعارات ورا بعض المباراة منتهية»: حفظة متأخرة من تبويب قديم (لقطته قبل الأحداث)
+         بعد صافرة النهاية أرسلت كل أحداث المباراة دفعة واحدة — phaseMinute فارغ بعد النهاية فكانت الساعة null ولا شيء «متأخر».
+         الآن المباراة المنتهية ساعتها = نهاية وقتها، فلا يُرسل إلا ما وقع في آخر 5 دقائق. */
+      if(stNow === 'ft') return mm.et ? 120 + (+mm.add4 || 0) : 90 + (+mm.add2 || 0);
       return stNow === 'ht' ? 45 : null; })();
     const ended = stB === 'ft';
     let EM = null;
@@ -187,7 +191,9 @@ window.LIVEPUSH = {
     /* ——— مراحل المباراة من الحالة التي يختارها المحرّر ——— */
     EM = null;   /* المراحل والتشكيلة ليست أحداثاً بدقيقة */
     const st0 = (base.match && base.match.status) || '', st = (cur.match && cur.match.status) || '';
-    if(st && st !== st0){
+    /* صافرة النهاية من لقطة قديمة (قبل الشوط الثاني) = حفظة متأخرة من تبويب قديم، لا نهاية حقيقية — لا تُرسل (منصور 2026-11-29) */
+    const staleFT = st === 'ft' && !['h2','e1','e2','etb','pso'].includes(st0);
+    if(st && st !== st0 && !staleFT){
       const PH = { h1:['ko','انطلاق المباراة', m.home + ' × ' + m.away],
                    ht:['ht','نهاية الشوط الأول', score()],
                    h2:['h2','بداية الشوط الثاني', score()],
