@@ -59,7 +59,7 @@ const NAMES_EN = {
   'علي عبدالرضا':'Ali Abdulridha', 'سعود ضميد الشمري':'Saud Dhumaid Al-Shammari',
   'مارتن سيفيلا':'Martin Sevela',
   'إيغور ريميتش':'Igor Remic', 'عادل مرزوق':'Adel Marzouq',
-  'واغنر أندرادي':'Wagner Andrade',
+  'واغنر أندرادي':'Wagner Andrade', 'ماركوس دانتاس':'Marcus Dantas',
   'أنطونيو ميراندا':'Antonio Miranda',
   'الشيخ مشعل طلال الفهد':'Sheikh Mishal Talal Al-Fahad',
   'خالد علي الغانم':'Khaled Ali Al-Ghanim',
