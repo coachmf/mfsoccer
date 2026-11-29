@@ -1373,9 +1373,16 @@ const GWADMIN = {
       high: pts.length? Math.max(...pts) : null };
   },
   snapshotPicks(team, gw){
-    team.gwPicks[gw]=TEAM.picksFrom(team);
+    team.gwPicks[gw]=TEAM.picksFrom(team); team.gwPicks[gw].at=new Date().toISOString();   /* وقت اللقطة — snapOK */
     if(gw < (DB.state.currentGW||gw)){ team.gwPicks[gw].chip=null; team.gwPicks[gw].hits=0; }   // جولة سابقة: الكرت الحالي ليس لها
     team.pendingHits=0;
+  },
+/* منصور 2026-11-29 «مابي ينعاد»: 20 مشتركاً احتُسبت الجولة 9 على لقطة قديمة أخذتها أجهزتهم أثناء التوقف (جدول قديم ظنّ الموعد مرّ).
+     اللقطة تُعتمد لجولة لم تُعتمد بعد فقط إذا أُخذت بعد موعدها (at ≥ deadline)؛ غير ذلك = الفريق المقفل نفسه (الخادم يرفض أي تعديل بعد الموعد). */
+  snapOK(p, gw, st){
+    if(!p) return false; st = st || DB.state;
+    const g=(st.gws||[]).find(x=>x.n===gw); if(!g || g.status==='finished') return true;
+    const dl=Date.parse(g.deadline||''); return !!(p.at && dl && Date.parse(p.at) >= dl);
   },
   deadlinePassed(gw){
     const g=DB.gw(gw); if(!g || !g.deadline) return false;   // جولة بلا جدول = مفتوحة

@@ -120,6 +120,7 @@ function scoreAll(E, st, gw, mgrs){
     else {
       team.gwPicks = team.gwPicks || {};
       if(team.gwPicks[gw] && !validPicks(E, team.gwPicks[gw], st)){ team.gwPicks[gw] = null; out.badPicks++; }
+      if(team.gwPicks[gw] && !E.GWADMIN.snapOK(team.gwPicks[gw], gw, st)){ team.gwPicks[gw] = null; out.staleSnaps = (out.staleSnaps || 0) + 1; }   /* لقطة قبل الموعد (2026-11-29) */
       if(!team.gwPicks[gw]){ team.gwPicks[gw] = E.TEAM.picksFrom(team); if(gw < st.currentGW){ team.gwPicks[gw].chip = null; team.gwPicks[gw].hits = 0; } }
       res = prev ? { total:+prev.pts || 0, benchPts:+prev.benchPts || 0, chip:prev.chip || null, hits:+prev.hits || 0 } : E.TEAM.gwPoints(team, gw, st);
     }
@@ -284,7 +285,7 @@ async function livePicks(io, E, st, gw, force){
     const v = m.data, t = v.team;
     if(!t || !Array.isArray(t.squad) || !t.squad.length) continue;
     if((+v.joinedGW || 0) > gw) continue;                    // فريقه يبدأ من الجولة التالية
-    const p = (t.gwPicks && t.gwPicks[gw]) || E.TEAM.picksFrom(t);
+    const p0 = t.gwPicks && t.gwPicks[gw], p = (p0 && E.GWADMIN.snapOK(p0, gw, st)) ? p0 : E.TEAM.picksFrom(t);   /* 2026-11-29 */
     rows.push([m.id, v.username || 'مشترك', v.teamName || '', +v.total || 0, +v.joinedGW || 1,
       { xi:p.xi || [], bench:p.bench || [], cap:p.cap || null, vice:p.vice || null, chip:p.chip || null, hits:+p.hits || 0, coach:p.coach || null }]);
   }

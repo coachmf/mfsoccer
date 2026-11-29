@@ -18,7 +18,7 @@ function findIssues(E, st, gw, mgrs){
     const v = m.data, t = v.team;
     if(!t || !Array.isArray(t.squad) || !t.squad.length) continue;
     if((+v.joinedGW || 0) > gw) continue;
-    const p = (t.gwPicks && t.gwPicks[gw]) || E.TEAM.picksFrom(t);
+    const p0 = t.gwPicks && t.gwPicks[gw], p = (p0 && E.GWADMIN.snapOK(p0, gw, E.DB.state)) ? p0 : E.TEAM.picksFrom(t);   /* 2026-11-29 */
     const items = [];
     for(const pid of (p.xi || [])){
       const pl = E.DB.player(pid); if(!pl) continue;

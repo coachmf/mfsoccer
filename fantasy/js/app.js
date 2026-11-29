@@ -394,9 +394,13 @@ const APP = {
     }
     // قفل التشكيلة عند تجاوز الموعد
     const team=DB.myTeam();
-    if(team && team.squad.length && !(+team.joinedGW>st.currentGW) && GWADMIN.deadlinePassed(st.currentGW) && !team.gwPicks[st.currentGW]){   /* المنضم للجولة التالية بلا لقطة */
-      GWADMIN.snapshotPicks(team, st.currentGW);
-      DB.save();
+    if(team && team.squad.length && !(+team.joinedGW>st.currentGW) && GWADMIN.deadlinePassed(st.currentGW) && !team.gwPicks[st.currentGW] && !this._snapChk){   /* المنضم للجولة التالية بلا لقطة */
+      /* 2026-11-29: لا لقطة بساعة/جدول الجهاز وحده (جدول قديم أخذ لقطات مبكرة) — موعد الخادم (meta/lock) هو الحكم */
+      this._snapChk = true; const gw0 = st.currentGW;
+      (typeof CLOUD!=='undefined' && CLOUD.readLock ? CLOUD.readLock() : Promise.resolve(null)).then(lk=>{
+        const dl = lk && Date.parse(lk.deadlineISO || (lk.deadline && lk.deadline.toDate ? lk.deadline.toDate().toISOString() : ''));
+        if(lk && +lk.gw===gw0 && dl && Date.now() > dl && DB.state.currentGW===gw0 && !team.gwPicks[gw0]){ GWADMIN.snapshotPicks(team, gw0); DB.save(); }
+      }).finally(()=>{ setTimeout(()=>{ this._snapChk=false; }, 60000); });
     }
   },
 

@@ -14,7 +14,7 @@ const LIVEGW = {
   active(){ return GWADMIN.inProgress(this.gw()); },
   /* «لُعبت» = انتهت فعلاً: status 'F' تعني أن للمباراة نتيجة/إحصاءات (تُحتسب مباشرة)، وover=false أثناء اللعب (2026-10-09: «1 من 6 لُعبت» والمباراة في شوطها الأول) */
   matches(){ const fx=DB.state.fixtures.filter(f=>f.gw===this.gw()); return { played:fx.filter(f=>f.status==='F' && f.over!==false).length, live:fx.filter(f=>f.status==='F' && f.over===false).length, total:fx.length }; },
-  picksOf(team, gw){ return (team.gwPicks && team.gwPicks[gw]) || TEAM.picksFrom(team); },
+  picksOf(team, gw){ const p = team.gwPicks && team.gwPicks[gw]; return (p && GWADMIN.snapOK(p, gw)) ? p : TEAM.picksFrom(team); },
   calc(team, gw){ return TEAM.gwPoints({...team, gwPicks:{[gw]:this.picksOf(team,gw)}}, gw, DB.state, {live:true}); },
   /* نقاطي الآن */
   mine(){

@@ -1112,6 +1112,7 @@ const CLOUD = {
       /* لقطة تشكيلة غير صالحة (عُدّلت من المتصفح: 15 لاعباً في التشكيلة، كابتن من خارجها، كرت غير معروف…)
          لا تُعتمد — تُبنى من الفريق المقفل على الخادم عند الموعد (منصور 2026-09-30) */
       if(team.gwPicks[gw] && !this.validPicks(team.gwPicks[gw], st)){ team.gwPicks[gw]=null; this._badPicks=(this._badPicks||0)+1; }
+      if(team.gwPicks[gw] && !GWADMIN.snapOK(team.gwPicks[gw], gw, st)) team.gwPicks[gw]=null;   /* لقطة قبل الموعد (2026-11-29) */
       /* إعادة احتساب جولة سابقة بلا تشكيلة محفوظة صالحة: لا نحسبها بفريق اليوم (قد يضم صفقات جولة لاحقة) — تبقى نتيجتها كما هي */
       if(opts.recompute && prev && !team.gwPicks[gw]){ donePts.push(+prev.pts||0); board.push(this.boardRow(d.id, v)); return; }
       if(!team.gwPicks[gw]){
