@@ -3026,7 +3026,8 @@ const CUP_SEED = [
 ]).map(x=>Object.assign({comp:"كأس سمو ولي العهد", time:"", venue:"", note:"", ref:"", refs:{}, tv:"", status:"", add1:0, add2:0, hg:0, ag:0}, x)));
 function seedCupMatches(A){
   if(!A || !Array.isArray(A.matches)) return;
-  CUP_SEED.forEach(s=>{ if(A.matches.some(m=>compOf(m)===s.comp && m.home===s.home && String(m.stage||"")===s.stage && (!s.dk || m.away===s.away))) return;
+  /* الملصق: يكفي وجود مباراة بنفس المسابقة والدور ورقم المباراة (note) — لأن «الفائز من المباراة N» يُستبدل بالفائز في المحرّر فيتغيّر المضيف (منصور 2026-11-29: نصف نهائي كأس الأمير تكرّر) */
+  CUP_SEED.forEach(s=>{ if(A.matches.some(m=>compOf(m)===s.comp && String(m.stage||"")===s.stage && ((s.note && m.note===s.note) || (m.home===s.home && (!s.dk || m.away===s.away))))) return;
     const x = Object.assign({}, s, {refs:{}, n:A.matches.length+1}); delete x.dk; A.matches.push(x); });
 }
 const compLogo = (c, sz) => COMP_LOGO[c] ? `<img class="comp-logo" src="${COMP_LOGO[c]}" alt="" width="${sz||16}" height="${sz||16}" decoding="async">` : "";
