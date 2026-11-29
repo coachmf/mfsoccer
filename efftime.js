@@ -535,6 +535,7 @@ function pitchView(o){
   const phSel = `<select class="pz-sel" data-effsel="ph" aria-label="الشوط">${PHS.map(([k,t])=>{ const hh = (d.halves||{})[k];
     return `<option value="${k}"${k===p ? " selected" : ""}>${t}${hh && hh.s ? (hh.e ? " ✓" : " ●") : ""}</option>`; }).join("")}</select>`;
   const spSel = `<select class="pz-sel sp" data-effsel="speed" aria-label="سرعة الفيديو">${SPEEDS.map(x=>`<option value="${x}"${x===spd(d) ? " selected" : ""}>${x}x</option>`).join("")}</select>`;
+  /* الصراع يظهر من البداية (منصور 2026-11-29 «خل الصراع يبين من البدايه») — معطّل قبل الصافرة: الشوط يبدأ بفريق */
   const hint = state==="pre" ? "اضغط الفريق اللي يبدأ مع الصافرة" : stTxt;
   return `<div class="eff-wrap pz st-${state}"${colVars(d)}>
     <div class="pz-main">
@@ -551,7 +552,7 @@ function pitchView(o){
       <section class="pz-pitch">
         ${PITCH_H}${PITCH_V}
         <div class="pz-status st-${state}${curT ? " t-"+curT : ""}">${hint}</div>
-        ${tmBtn("h")}${tmBtn("a")}${state==="pre" ? "" : tmBtn("c")}
+        ${tmBtn("h")}${tmBtn("a")}${tmBtn("c")}
         ${state==="done" ? `<div class="pz-done">انتهى ${PHN[p]} · الفعلي <b dir="ltr">${fmt(ph.eff)}</b> (<bdi dir="ltr">${pct(ph.eff, ph.dur)}%</bdi>)
           ${p==="h1" ? `<button type="button" class="eff-big go" data-eff="ph" data-v="h2">إلى الشوط الثاني</button>` : ""}</div>` : ""}
       </section>

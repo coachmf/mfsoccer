@@ -212,6 +212,8 @@ html.eff-open{overflow:hidden}
   box-shadow:0 0 0 3px color-mix(in srgb,var(--k) 40%,transparent),0 0 26px color-mix(in srgb,var(--k) 55%,transparent)}
 .pz-b.c.on{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.35),0 0 24px rgba(255,255,255,.35)}
 .pz-b:disabled{opacity:.45;cursor:default}
+/* الصراع قبل الصافرة: دائرة معتمة (لا تشف خط المنتصف) والنص باهت */
+.pz-b.c:disabled{opacity:1} .pz-b.c:disabled b,.pz-b.c:disabled span{opacity:.4}
 .pz-b:not(:disabled):active{transform:translate(-50%,-50%) scale(.97)}
 .pz-sw{display:inline-flex;align-items:center;gap:4px;min-width:46px;justify-content:space-between;padding:1px 3px 1px 7px;border-radius:999px;background:#1f2937;border:1px solid #374151;font-style:normal;font-size:.56rem;font-weight:800;color:#9ca3af;direction:ltr}
 .pz-sw i{order:2;width:12px;height:12px;border-radius:50%;background:#9ca3af}
