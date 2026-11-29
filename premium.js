@@ -56,8 +56,12 @@
   function scanGoals(){
     scoreNodes().forEach(([k, el]) => {
       if(!k) return; const t = el.textContent.replace(/\s+/g, "");
+      /* سعد/منصور 2026-11-29 «ليش تنبض النتيجة» (أندرويد): كانت تنبض مع أي تغيّر في النص — لو تناوبت نسختان من البيانات
+         (لقطة CDN قديمة والبث الحي) ينقلب 0-0 ↔ 0-1 فتنبض مراراً بلا هدف. الآن فقط إذا زاد مجموع الأهداف عن أعلى مجموع سابق. */
+      const tot = (t.match(/\d+/g) || []).slice(0, 2).reduce((x, y) => x + +y, 0), best = SEEN.get(k + "#max");
+      SEEN.set(k + "#max", Math.max(tot, best ?? tot));
       const prev = SEEN.get(k);
-      if(prev !== undefined && prev !== t && /\d/.test(t)){
+      if(prev !== undefined && prev !== t && /\d/.test(t) && best !== undefined && tot > best){
         if(!reduce()){ el.classList.remove("pm-goal"); void el.offsetWidth; el.classList.add("pm-goal"); setTimeout(() => el.classList.remove("pm-goal"), 2600); }
         const row = el.closest("[data-mopen]"); if(row){ row.classList.add("pm-goal-row"); setTimeout(() => row.classList.remove("pm-goal-row"), 3200); }
       }
