@@ -15538,7 +15538,7 @@ const mpExtComp=m=>{ if(typeof EXT_COMPS==="undefined" || typeof EXT_GROUPS==="u
   return c && (EXT_GROUPS[c.id]||[]).length ? c : null; };
 const mpHasTable=m=>compOf(m)==="الدوري" || COMPS.includes(compOf(m)) || !!mpExtComp(m);
 const mpTabs=m=>{ const T=mpHasTable(m) ? MP_TABS : MP_TABS.filter(([k])=>k!=="table");
-  return mpHasEff(m) ? [...T.slice(0,2),["eff","اللعب الفعلي"],...T.slice(2)] : T; };
+  return mpHasEff(m) ? [...T.slice(0,2),["eff","الإحصائيات"],...T.slice(2)] : T; };   /* منصور 2026-11-29: «نسميه الاحصائيات» — صار فيه الاستحواذ والصراع مع اللعب الفعلي */
 function mpInfoRows(m){
   const rows=[];
   rows.push(["المسابقة", /\d{4}\/\d{4}/.test(compOf(m)) ? esc(compOf(m)) : `${esc(compOf(m))} · ${esc(SEASON)}`]);   /* «كأس الأمير 2025/2026» موسمها في اسمها — لا يُضاف الموسم الحالي (منصور 2026-11-26) */
