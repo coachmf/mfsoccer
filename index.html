@@ -15668,8 +15668,10 @@ function mpPitchHTML(m){
 /* تسمية الخطة للعرض: صيغة خطة صحيحة فقط (خانة «1» المحفوظة بالخطأ من المحرّر لا تُعرض) */
 const formLbl = f => /^\d(-\d){2,4}$/.test(String(f||"").trim()) ? String(f).trim() : "";
 /* العمق كما وُضع في المحرّر (منصور 2026-10-09: «التشكيلة… تقراها مثل ما احنا نحطها لا تغيرها»): y=90 الحارس → 0، y=12 الهجوم → 1 */
-const mpDepth = y => Math.max(0, Math.min(1, (90-(+y||50))/78));
-const mpCustomX = (x, flip) => { const v = flip ? 100-(+x||50) : (+x||50); return Math.max(9, Math.min(91, v)); };
+/* رقم صفر = أقصى الطرف (منصور 2026-11-30: «+x||50» كان يرمي الجناح المسحوب للطرف في نص الملعب فوق زميله) */
+const mpNum = (v, d) => { const n = +v; return (v===""||v==null||!Number.isFinite(n)) ? d : n; };
+const mpDepth = y => Math.max(0, Math.min(1, (90-mpNum(y,50))/78));
+const mpCustomX = (x, flip) => { const v = flip ? 100-mpNum(x,50) : mpNum(x,50); return Math.max(9, Math.min(91, v)); };
 function mpLinesOf(S){
   const t=mpTidyLines(S); if(t) return t;
   const L=[...S.spots].sort((a,b)=>b.y-a.y), rows=[];          /* خطة لا تطابق العدد: تجميع حسب العمق */
