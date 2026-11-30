@@ -73,7 +73,7 @@ window.MXDAY = (function(){
       if(!soon) x.notes = P ? `ركلات الترجيح <span dir="ltr">${P.a} - ${P.h}</span>` : (hasET(m) && matchOver(m)) ? "بعد الأشواط الإضافية" : "";
       x.h = `${crest(m.home)}<b>${H(m.home)}</b>`; x.a = `${crest(m.away)}<b>${H(m.away)}</b>`;
       const tv=tvOf(m), ref=String((crewOf(m)||{}).ref||"").trim();
-      if(tv && x.st!=="done") x.meta.push({t:tv, off:tv==="غير منقولة"});
+      if(tv) x.meta.push({t:tv, off:tv==="غير منقولة"});
       if(m.venue) x.meta.push({t:m.venue});
       if(ref && ref!=="لا يوجد") x.meta.push({k:"الحكم", t:ref, rf:1});
       x.rnd = rndLabel(m); x.note = m.note||"";
@@ -89,7 +89,7 @@ window.MXDAY = (function(){
       if(x.st==="done" && eh!=null && ea!=null && eh!=="" && ea!==""){ x.w = +eh>+ea ? "h" : +ea>+eh ? "a" : (e.pso && e.pso.h!=null ? (+e.pso.h>+e.pso.a ? "h" : +e.pso.a>+e.pso.h ? "a" : "") : ""); }
       if(e.pso && e.pso.h!=null && e.pso.a!=null) x.notes = `ركلات الترجيح <span dir="ltr">${+e.pso.a} - ${+e.pso.h}</span>`;
       x.h = extTeamCell(it.a); x.a = extTeamCell(it.b);
-      if(gx && gx.tv && x.st!=="done") x.meta.push({t:gx.tv});
+      if(gx && gx.tv) x.meta.push({t:gx.tv});
       if(e.venue) x.meta.push({t:e.venue});
       if(gx && gx.ref) x.meta.push({k:"الحكم", t:gx.ref});
       x.rnd = e.n||""; if(gx && gx.k) x.open=`data-mopen="${H(gx.k)}"`;
