@@ -31,15 +31,15 @@ const crest = c => { const s = crestSrc(c); return s ? `<img class="d1-cr am-cr"
    لا يغيّر مفتاحاً موجوداً. أسماء الفرق تبقى بالإنجليزية في كل اللغات اللاتينية. */
 const SEASON_AR = `الموسم التاسع ${SEASON_L} · ${Object.keys(TEAMS).length} فريقاً`;
 const EN = {"دوري الهواة الكويتي":"Kuwait Amateur League", "دوري الهواة":"Amateur League", "الهواة":"Amateur", [SEASON_AR]:"Season 9 · 2026/2027 · 14 teams",
-  "النتائج":"Results", "الفريق":"Team", "الإحصائيات":"Stats", "الهدافون":"Top scorers", "اللاعب":"Player", "الأهداف":"Goals", "لم يُسجَّل أي هدف بعد.":"No goals yet.", "لم تُسجَّل أي نتيجة بعد.":"No results yet.", "لا نتائج بعد.":"No results yet.",
+  "النتائج":"Results", "الفريق":"Team", "الإحصائيات":"Stats", "الهدافون":"Top scorers", "اللاعب":"Player", "الأهداف":"Goals", "لم يُسجَّل أي هدف بعد.":"No goals yet.", "لم تُسجَّل أي نتيجة بعد.":"No results yet.", "لا نتائج بعد.":"No results yet.", "جارٍ التحميل…":"Loading…", "تعذّر الاتصال، جارٍ إعادة المحاولة…":"Connection failed, retrying…",
   "هايدو":"Haido", "لوسيل":"Lusail", "كان":"CAN", "أطلس":"Atlas", "الأزرق 82":"Al-Azraq 82", "أور كامل":"Our Camel", "فيكتوريز":"Victories",
   "القادسية":"Qadsia", "هومنتمن":"Homenetmen", "الكوت":"Al-Kout", "فاموس":"Vamos", "النهضة":"Al-Nahda", "الريان":"Al-Rayan"};
 const OV = {
-  BR:{"Stats":"Estatísticas", "Top scorers":"Artilheiros", "Player":"Jogador", "Goals":"Gols", "No goals yet.":"Ainda sem gols.", "Kuwait Amateur League":"Liga Amadora do Kuwait", "Amateur League":"Liga Amadora", "Amateur":"Amadores", "Season 9 · 2026/2027 · 14 teams":"9ª temporada · 2026/2027 · 14 times", "No results yet.":"Ainda sem resultados.", "Results":"Resultados", "Team":"Time"},
-  PT:{"Stats":"Estatísticas", "Top scorers":"Melhores marcadores", "Player":"Jogador", "Goals":"Golos", "No goals yet.":"Ainda sem golos.", "Kuwait Amateur League":"Liga Amadora do Kuwait", "Amateur League":"Liga Amadora", "Amateur":"Amadores", "Season 9 · 2026/2027 · 14 teams":"9.ª época · 2026/2027 · 14 equipas", "No results yet.":"Ainda sem resultados.", "Results":"Resultados", "Team":"Equipa"},
-  ES:{"Stats":"Estadísticas", "Top scorers":"Goleadores", "Player":"Jugador", "Goals":"Goles", "No goals yet.":"Aún no hay goles.", "Kuwait Amateur League":"Liga Amateur de Kuwait", "Amateur League":"Liga Amateur", "Amateur":"Amateur", "Season 9 · 2026/2027 · 14 teams":"9.ª temporada · 2026/2027 · 14 equipos", "No results yet.":"Aún no hay resultados.", "Results":"Resultados", "Team":"Equipo"},
-  FR:{"Stats":"Statistiques", "Top scorers":"Buteurs", "Player":"Joueur", "Goals":"Buts", "No goals yet.":"Aucun but pour le moment.", "Kuwait Amateur League":"Ligue amateur du Koweït", "Amateur League":"Ligue amateur", "Amateur":"Amateurs", "Season 9 · 2026/2027 · 14 teams":"9e saison · 2026/2027 · 14 équipes", "No results yet.":"Aucun résultat pour l'instant.", "Results":"Résultats", "Team":"Équipe"},
-  SH:{"Stats":"Statistika", "Top scorers":"Strijelci", "Player":"Igrač", "Goals":"Golovi", "No goals yet.":"Još nema golova.", "Kuwait Amateur League":"Kuvajtska amaterska liga", "Amateur League":"Amaterska liga", "Amateur":"Amateri", "Season 9 · 2026/2027 · 14 teams":"9. sezona · 2026/2027 · 14 timova", "No results yet.":"Još nema rezultata.", "Results":"Rezultati", "Team":"Tim"}
+  BR:{"Loading…":"Carregando…", "Connection failed, retrying…":"Falha na conexão, tentando novamente…", "Stats":"Estatísticas", "Top scorers":"Artilheiros", "Player":"Jogador", "Goals":"Gols", "No goals yet.":"Ainda sem gols.", "Kuwait Amateur League":"Liga Amadora do Kuwait", "Amateur League":"Liga Amadora", "Amateur":"Amadores", "Season 9 · 2026/2027 · 14 teams":"9ª temporada · 2026/2027 · 14 times", "No results yet.":"Ainda sem resultados.", "Results":"Resultados", "Team":"Time"},
+  PT:{"Loading…":"A carregar…", "Connection failed, retrying…":"Falha na ligação, a tentar novamente…", "Stats":"Estatísticas", "Top scorers":"Melhores marcadores", "Player":"Jogador", "Goals":"Golos", "No goals yet.":"Ainda sem golos.", "Kuwait Amateur League":"Liga Amadora do Kuwait", "Amateur League":"Liga Amadora", "Amateur":"Amadores", "Season 9 · 2026/2027 · 14 teams":"9.ª época · 2026/2027 · 14 equipas", "No results yet.":"Ainda sem resultados.", "Results":"Resultados", "Team":"Equipa"},
+  ES:{"Loading…":"Cargando…", "Connection failed, retrying…":"Error de conexión, reintentando…", "Stats":"Estadísticas", "Top scorers":"Goleadores", "Player":"Jugador", "Goals":"Goles", "No goals yet.":"Aún no hay goles.", "Kuwait Amateur League":"Liga Amateur de Kuwait", "Amateur League":"Liga Amateur", "Amateur":"Amateur", "Season 9 · 2026/2027 · 14 teams":"9.ª temporada · 2026/2027 · 14 equipos", "No results yet.":"Aún no hay resultados.", "Results":"Resultados", "Team":"Equipo"},
+  FR:{"Loading…":"Chargement…", "Connection failed, retrying…":"Échec de connexion, nouvelle tentative…", "Stats":"Statistiques", "Top scorers":"Buteurs", "Player":"Joueur", "Goals":"Buts", "No goals yet.":"Aucun but pour le moment.", "Kuwait Amateur League":"Ligue amateur du Koweït", "Amateur League":"Ligue amateur", "Amateur":"Amateurs", "Season 9 · 2026/2027 · 14 teams":"9e saison · 2026/2027 · 14 équipes", "No results yet.":"Aucun résultat pour l'instant.", "Results":"Résultats", "Team":"Équipe"},
+  SH:{"Loading…":"Učitavanje…", "Connection failed, retrying…":"Veza nije uspjela, pokušavam ponovo…", "Stats":"Statistika", "Top scorers":"Strijelci", "Player":"Igrač", "Goals":"Golovi", "No goals yet.":"Još nema golova.", "Kuwait Amateur League":"Kuvajtska amaterska liga", "Amateur League":"Amaterska liga", "Amateur":"Amateri", "Season 9 · 2026/2027 · 14 teams":"9. sezona · 2026/2027 · 14 timova", "No results yet.":"Još nema rezultata.", "Results":"Rezultati", "Team":"Tim"}
 };
 (function addI18n(){
   if(typeof I18N==="undefined" || !I18N.DICT) return;
@@ -62,6 +62,10 @@ function normalize(d){
 }
 let DATA = null;
 AM.data = () => DATA;
+/* حالة التحميل (منصور 2026-11-30: «ليش جذي مافي ولا شي») — قبل وصول البيانات كانت الصفحة تقول «لا مباريات بعد» والجدول أصفار،
+   فيظن الزائر أن الدوري فارغ. READY = وصلت نسخة (ذاكرة/لقطة/Firestore)، SLOW = مرّت 8 ث بلا بيانات (الاتصال متعثر). */
+let READY = false, SLOW = false;
+const waitHTML = () => `<p class="d1-empty am-wait">${SLOW ? "تعذّر الاتصال، جارٍ إعادة المحاولة…" : "جارٍ التحميل…"}</p>`;
 
 /* ───────────── التخزين ───────────── */
 const store = {
@@ -74,10 +78,18 @@ const store = {
     /* فتح التطبيق من إشعار أو العودة إليه وقناة onSnapshot متوقفة: لقطة حديثة (مفتاح 15 ث) تُطبَّق إن كانت أحدث من المعروض — يستدعيها freshenSeason */
     (window.MF_FRESH = window.MF_FRESH || []).push(()=>{ if(typeof SNAP==="undefined" || !SNAP || !SNAP.get) return; SNAP.get(DOC_ID, true, true).then(d=>{ if(!d || !Array.isArray(d.matches)) return; const u = String(d.updated||""); if(!u || u <= last) return; last = u; cb(d); }).catch(()=>{}); });
     const go = () => { if(typeof fbDb==="undefined" || !fbDb){ setTimeout(go, 400); return; }
-      fbDb.collection("seasons").doc(DOC_ID).onSnapshot(s=>{ live = true; const d = s.exists ? s.data() : null; /* النسخة نفسها المرسومة من اللقطة: لا إعادة رسم (كانت الرئيسية تُرسم مرة لكل بطولة عند كل فتح — منصور 2026-11-20 «فليكرنق») */ const same = !!(d && d.updated && String(d.updated) === last); if(d && d.updated) last = String(d.updated);
+      fbDb.collection("seasons").doc(DOC_ID).onSnapshot(s=>{ /* شبكة متعثرة: Firestore يعطي «غير موجودة» من ذاكرته الفارغة (fromCache) — ليست جواباً، فلا نعتبرها ولا نوقف اللقطات (منصور 2026-11-30 «مافي ولا شي») */ if(!s.exists && s.metadata && s.metadata.fromCache) return; live = true; const d = s.exists ? s.data() : null; /* النسخة نفسها المرسومة من اللقطة: لا إعادة رسم (كانت الرئيسية تُرسم مرة لكل بطولة عند كل فتح — منصور 2026-11-20 «فليكرنق») */ const same = !!(d && d.updated && String(d.updated) === last); if(d && d.updated) last = String(d.updated);
         if(d) try{ localStorage.setItem(CACHE_K, JSON.stringify(d)); }catch(e){}
         if(!same) cb(d); }, ()=>{}); };
     go();
+    /* إعادة المحاولة: SNAP.get يحفظ الطلب الفاشل (null) فلا يُعاد وحده، وقناة Firestore قد تتعطل على شبكة ضعيفة —
+       لقطة جديدة كل 4 ث ثم تتباعد حتى 20 ث، وفوراً عند عودة الشبكة، إلى أن تصل أي نسخة */
+    let tries = 0;
+    const retry = () => { if(READY || typeof SNAP==="undefined" || !SNAP || !SNAP.get) return;
+      tries++; SNAP.get(DOC_ID, true, true).then(early).catch(()=>{});
+      setTimeout(retry, Math.min(20000, 4000 * Math.ceil(tries / 3))); };
+    setTimeout(retry, 4000);
+    window.addEventListener("online", ()=>{ if(!READY){ tries = 0; retry(); } });
   },
   async save(d){
     const obj = clone(d); obj.updated = new Date().toISOString(); obj.updatedBy = (typeof FBUSER!=="undefined" && FBUSER && FBUSER.email) || "";
@@ -161,19 +173,19 @@ function render(){
   v.innerHTML = `<div class="d1 am">
     <header class="d1-hero"><h2>${NAME}</h2><p>${SEASON_AR}</p></header>
     <nav class="d1-tabs" role="tablist">${tabs.map(([k,t])=>`<button type="button" role="tab" data-amtab="${k}" aria-selected="${VIEW.tab===k}">${t}</button>`).join("")}</nav>
-    <div class="d1-body">${VIEW.tab==="table" ? tableHTML() : VIEW.tab==="stats" ? statsHTML() : matchesHTML()}</div>
+    <div class="d1-body">${!READY ? waitHTML() : VIEW.tab==="table" ? tableHTML() : VIEW.tab==="stats" ? statsHTML() : matchesHTML()}</div>
   </div>`;
   /* المباريات: يفتح على أول جولة لم تكتمل */
-  if(VIEW.tab==="matches" && !VIEW.scrolled){ VIEW.scrolled = true;
+  if(VIEW.tab==="matches" && READY && !VIEW.scrolled){ VIEW.scrolled = true;
     const r = rounds().find(r=>DATA.matches.some(m=>m.round===r && !played(m)));
     const el = r!=null && v.querySelector(`[data-amr="${r}"]`); if(el && r!==rounds()[0]) setTimeout(()=>el.scrollIntoView({block:"start"}), 0); }
 }
 AM.render = render;
 AM.count = () => { if(!DATA) DATA = normalize(null); return DATA.matches.length; };
 AM.crestSrc = crestSrc;
-AM.tableHTML = () => { if(!DATA) DATA = normalize(null); return tableHTML(); };   /* «الدوري» في الرئيسية (mf-shell، منصور 2026-11-05) */
+AM.tableHTML = () => { if(!DATA) DATA = normalize(null); return READY ? tableHTML() : `<div class="d1-card">${waitHTML()}</div>`; };   /* «الدوري» في الرئيسية (mf-shell، منصور 2026-11-05) */
 AM.openMatches = () => { VIEW.tab = "matches"; VIEW.scrolled = false; if(document.querySelector("#v-amateur.on")) render(); else if(typeof go==="function") go("amateur"); };
-AM.matchesHTML = () => { if(!DATA) DATA = normalize(null); return matchesHTML(); };   /* دائرة «دوري الهواة» في صفحة المباريات (mf-shell) */
+AM.matchesHTML = () => { if(!DATA) DATA = normalize(null); return READY ? matchesHTML() : waitHTML(); };   /* دائرة «دوري الهواة» في صفحة المباريات (mf-shell) */
 function repaint(){ if(document.querySelector("#v-amateur.on")) render(); paintAdmin();
   if(document.querySelector("#v-matches.on") && typeof renderMatches==="function") try{ renderMatches(); }catch(e){}
   if(document.querySelector("#v-home.on") && typeof window.renderHome==="function") try{ (window.renderHomeSoon||window.renderHome)(); }catch(e){} }   /* بطاقتا «المباراة القادمة» و«مباريات اليوم» في الإجمالي (2026-11-05) */   /* «جميع المباريات» ودائرة الهواة تُبنى من بياناته */
@@ -305,7 +317,8 @@ function hookAdmin(){
 function boot(){
   if(!DATA) DATA = normalize(null);
   hookSite(); hookAdmin();
-  store.watch(d=>{ DATA = normalize(d); repaint(); });
+  setTimeout(()=>{ if(!READY){ SLOW = true; if(document.querySelector("#v-amateur.on")) render(); } }, 8000);
+  store.watch(d=>{ READY = true; SLOW = false; DATA = normalize(d); repaint(); });
 }
 /* بعد div1.js (يُحمَّل بعده) حتى يلتفّ على دالة الإدارة الملفوفة أصلاً */
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", ()=>setTimeout(boot, 0)); else setTimeout(boot, 0);
