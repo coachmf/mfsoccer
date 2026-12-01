@@ -227,8 +227,12 @@ EFF.open = async function(key){
   try{ d = await store.get(id); }catch(e){ console.error(e); }
   if(!S || S.id!==id) return;
   S.doc = d || blank(m, key);
+  /* نسخة الجهاز الاحتياطية: لو الموقع أقدم منها (كتابات لم تصل قبل إعادة فتح الصفحة) نرجعها ونحفظها */
+  const bk = bkGet(id);
+  if(bk && anyHalf(bk) && (!anyHalf(S.doc) || String(bk.updatedAt||"") > String(S.doc.updatedAt||""))){
+    S.doc = bk; say("رجعنا تسجيلك المحفوظ على الجهاز وجاري حفظه في الموقع", "ok"); setTimeout(()=>{ if(S && S.id===id) save(clone(S.doc)); }, 0); }
   S.ph = curPhase(S.doc);
-  paint();
+  paint(); note();
   S.unsub = store.watch(id, nd=>{ if(!S || S.id!==id || !nd) return;
     if(S.saving) return;   /* كتابتنا الجارية: لا نرجع لنسخة أقدم */
     if(nd.updatedAt && S.doc && S.doc.updatedAt && nd.updatedAt < S.doc.updatedAt) return;
@@ -322,7 +326,8 @@ EFF.close = function(silent){
   if(S.unsub) S.unsub(); if(S.tick) clearInterval(S.tick);
   try{ if(S.lock) S.lock.release(); }catch(e){}
   if(S.root) S.root.remove();
-  document.documentElement.classList.remove("eff-open");
+  document.documentElement.classList.remove("eff-open", "eff-noted");
+  { const n = document.getElementById("effnote"); if(n) n.remove(); }
   S = null;
   if(!silent && /^#effctl\//.test(location.hash)){ try{ history.state && history.state.eff ? history.back() : history.replaceState(null, "", location.pathname+location.search); }catch(e){} }
 };
@@ -344,11 +349,39 @@ async function commit(mut){
 }
 async function save(d){
   S.saving = (S.saving||0) + 1;
-  const id = S.id, key = S.key;
-  try{ await store.set(id, d); if(!S || !S.tool) await store.idxSet(key, summary(d)); }
+  const id = S.id, key = S.key, t0 = Date.now();
+  S.pend = S.pend || t0; note();
+  const chk = setTimeout(note, 6000);
+  try{ const p = store.set(id, d); bkPut(id, d, false); await p; bkPut(id, d, true);
+    if(!S || !S.tool) await store.idxSet(key, summary(d));
+    if(S && S.id===id && S.pend <= t0){ S.pend = 0; } }
   catch(e){ console.error(e); say("تعذّر الحفظ: "+(e.code||e.message), "err"); }
-  finally{ if(S && S.id===id) S.saving--; }
+  finally{ clearTimeout(chk); if(S && S.id===id){ S.saving--; if(!S.saving) S.pend = 0; note(); } }
 }
+/* ── حماية التسجيل (منصور 2026-12-01: الشوط الأول للتضامن×العربي ظهر في جوال المسجّل ولم يصل للموقع) ──
+   1) نسخة احتياطية لكل حفظ في ذاكرة الجهاز الحقيقية (خارج غلاف التجريبي) — ترجع تلقائياً إذا فُتحت الصفحة من جديد والموقع أقدم.
+   2) شريط ثابت فوق الأداة: «تجريبي — لا يُحفظ في الموقع» أو «لم يُحفظ في الموقع بعد» إذا تأخر تأكيد الحفظ أكثر من 6 ث. */
+const DEMO = () => !!(window.MF_DEMO && window.MF_DEMO.on);
+function bkPut(id, d, ok){ if(TEST || DEMO() || !id || id===TOOL_ID) return; try{ localStorage.setItem("mfeff:bk:"+id, JSON.stringify({ok:!!ok, at:Date.now(), d})); }catch(e){} }
+function bkGet(id){ if(TEST || DEMO()) return null;
+  try{ const x = JSON.parse(localStorage.getItem("mfeff:bk:"+id) || "null");
+    if(!x || x.ok || !x.d || Date.now() - x.at > 12*3600e3) return null; return x.d; }catch(e){ return null; } }
+function note(){
+  let el = document.getElementById("effnote");
+  const pend = S && S.pend && Date.now() - S.pend > 5500;
+  const kind = !S ? "" : DEMO() ? "demo" : pend ? "pend" : "";
+  document.documentElement.classList.toggle("eff-noted", !!kind);
+  if(!kind){ if(el) el.remove(); return; }
+  if(!el){ el = document.createElement("div"); el.id = "effnote"; el.setAttribute("role","status"); document.body.appendChild(el); }
+  if(el.dataset.k === kind) return;
+  el.dataset.k = kind; el.className = "eff-note " + kind;
+  el.innerHTML = kind==="demo"
+    ? `<b>نسخة تجريبية</b><span>هذا التسجيل على جهازك فقط ولا يظهر في الموقع</span><button type="button" data-effnote="exit">خروج من التجريبي</button>`
+    : `<b>لم يُحفظ في الموقع بعد</b><span>تحقق من الإنترنت ولا تغلق الصفحة — التسجيل محفوظ على جهازك</span>`;
+  const b = el.querySelector("[data-effnote=exit]");
+  if(b) b.onclick = ()=>{ if(confirm("تخرج من النسخة التجريبية وترجع للموقع الحقيقي؟")){ const h = location.hash; try{ sessionStorage.removeItem("mf_demo"); }catch(e){} location.href = "/?demo=0" + h; } };
+}
+EFF.note = note;
 /* تنزيل PDF (منصور 2026-10-29): تقرير صفحة A4 من الوثيقة — الملخص، الأشواط، أسباب التوقف، وكل توقف بوقته.
    الصفحة تُرسم HTML (العربية سليمة) ثم html2canvas → jsPDF، تُحمَّلان من cdnjs عند أول ضغطة فقط */
 const loadJs = src => new Promise((ok, no)=>{ if(document.querySelector(`script[src="${src}"]`)) return ok(); const x = document.createElement("script"); x.src = src; x.onload = ok; x.onerror = no; document.head.appendChild(x); });

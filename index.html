@@ -7,6 +7,8 @@
 <script>/* النسخة التجريبية للمحرّرين (2026-11-28): /demo أو ?demo=1 — demo.js يُحمَّل قبل أي سكربت آخر (كل الكتابة على الجهاز فقط) */
 (function(){ try{ var q=location.search, on=/[?&]demo(=1)?\b/.test(q) || /^\/demo\/?$/.test(location.pathname) || (sessionStorage.getItem("mf_demo")==="1" && !/[?&]demo=0\b/.test(q));
   if(/[?&]demo=0\b/.test(q)) sessionStorage.removeItem("mf_demo");
+  /* رابط تسجيل حقيقي (#effctl/…) يُخرج التبويب من التجريبي المتذكَّر (منصور 2026-12-01: الشوط الأول للتضامن×العربي ج9 سُجّل في تبويب ظلّ تجريبياً فلم يصل للموقع) — التجريبي الصريح (/demo أو ?demo=1) يبقى */
+  if(on && /^#effctl\//.test(location.hash) && !/[?&]demo(=1)?\b/.test(q) && !/^\/demo\/?$/.test(location.pathname)){ sessionStorage.removeItem("mf_demo"); on=false; }
   if(on) document.write('<script src="/demo.js?v=1"><\/script>'); }catch(e){} })();
 </script>
 <script>
@@ -2343,8 +2345,8 @@ html[dir="ltr"] .tl-ev.a .tl-card{text-align:right;align-items:flex-end}
 <script src="notify.js?v=8" defer></script>
 <script src="presence.js?v=1" defer></script>   <!-- حضور فريق العمل: نبضة صامتة إلى presence/<uid>، تقرأها office.html -->
 <script src="notif-prefs.js?v=7" defer></script>   <!-- لوحة تفضيلات الإشعارات والأصوات -->
-<link rel="stylesheet" href="efftime.css?v=6">
-<script src="efftime.js?v=19" defer></script>
+<link rel="stylesheet" href="efftime.css?v=7">
+<script src="efftime.js?v=20" defer></script>
 <link rel="stylesheet" href="div1.css?v=6">
 <script src="div1.js?v=20" defer></script>
 <script src="player-dob.js?v=15" defer></script>   <!-- مواليد اللاعبين (FM27) للبروفايل: المواليد + العمر الحيّ -->

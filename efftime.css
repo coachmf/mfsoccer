@@ -244,3 +244,11 @@ html.eff-open{overflow:hidden}
   .pz-dock{grid-template-columns:1fr 1.3fr 1fr}
   .pz-tm{justify-content:center} .pz-tm b{display:none}   /* الأسماء على أزرار الملعب */
 }
+/* شريط حماية التسجيل (2026-12-01): تجريبي / لم يُحفظ في الموقع — ثابت فوق الأداة */
+.eff-note{position:fixed;z-index:10050;top:0;left:0;right:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;padding:calc(8px + env(safe-area-inset-top)) 14px 9px;direction:rtl;font-family:inherit;text-align:center;line-height:1.6;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.eff-note b{font-weight:800;font-size:.92rem}
+.eff-note span{font-size:.8rem;opacity:.92}
+.eff-note button{min-height:34px;padding:0 14px;border-radius:10px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;font-weight:800;font-size:.8rem;cursor:pointer}
+.eff-note.demo{background:#F59E0B;color:#1a1204}
+.eff-note.pend{background:#B91C1C;color:#fff}
+html.eff-noted .eff-ov .eff-wrap{padding-top:calc(96px + env(safe-area-inset-top))}
