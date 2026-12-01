@@ -15207,7 +15207,7 @@ const RATING = {
     {key:"penMiss", label:"ركلات الجزاء الضائعة",    fn:c => c.penMissed * -0.6},
     {key:"result",  label:"نتيجة المباراة",          fn:c => (c.win ? 0.15 : c.loss ? -0.15 : 0) * c.share},
     /* منصور 2026-12-02: الحارس 1.6 والمدافع 1.0 كما كانا؛ الوسط حسب المركز — «الارتكازات 0.3 والاجنحه 0.1» (ارتكاز = CDM/CM، الأجنحة وصانع اللعب = LM/RM/CAM) */
-    {key:"cs",      label:"الشباك النظيفة",          fn:c => (c.mins>=(c.csLimit||60) && c.conceded===0) ? (c.line==="M" ? (/^(CDM|CM)$/.test(c.pos||"") ? 0.3 : 0.15) : ({G:1.6, D:1.0}[c.line] || 0)) : 0},
+    {key:"cs",      label:"الشباك النظيفة",          fn:c => (c.mins>=(c.csLimit||60) && c.conceded===0) ? (c.line==="M" ? (/^(CDM|CM)$/.test(c.pos||"") ? 0.4 : 0.15) : ({G:1.6, D:1.0}[c.line] || 0)) : 0},
     /* الحارس: الموقع لا يسجّل التصديات، فخصم الأهداف عليه −0.2 للهدف بحد أقصى −0.6 في المباراة (منصور 2026-09-19) */
     {key:"against", label:"الأهداف المستقبَلة",      fn:c => c.line==="G" ? -Math.min(0.6, c.conceded*0.2) : c.line==="D" ? -Math.min(0.4, c.conceded*0.1) : c.line==="M" ? -Math.min(0.15, c.conceded*0.05) : 0},
     {key:"minutes", label:"دقائق اللعب",             fn:c => c.mins>=(c.csLimit||60) ? 0.15 : 0},
