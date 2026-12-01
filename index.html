@@ -12399,6 +12399,8 @@ html.mf .mf-ib.mf-bell.on{color:var(--mf-gold,#E7D093);border-color:rgba(231,208
 .mpx-card .rtg.mpx-r.none{background:#fff;color:transparent}
 /* الاسم الأول والثاني في التشكيلة والاحتياط (منصور 2026-11-01: «الاسمين الاول و الثاني… جذي»): سطر واحد بعرض الاسم كاملاً بدل آخر كلمة */
 .mpx-nm{max-width:none;overflow:visible;font-size:clamp(9px,2.75cqw,12.5px);letter-spacing:-.1px}
+/* اسمان طويلان متجاوران كانا يتداخلان (منصور 2026-12-01: «عبدالوهاب العوضي» و«يوسف الخبيزي» في خط دفاع رباعي): الاسم لا يتعدى عرض خانته — يبقى سطراً واحداً إن اتسع، وإلا ينكسر على سطرين متوازنين بالاسمين كاملين */
+.mpx-nm{max-width:100%;white-space:normal;text-align:center;line-height:1.35;text-wrap:balance;overflow-wrap:normal;word-break:keep-all}
 .mpx-nm em{margin-inline-end:3px}
 .mpt-b>span{white-space:normal;text-align:center;line-height:1.4}   /* الاحتياط: الاسم كاملاً على سطرين بدل القص */
 .mpx-card .pp-b{box-shadow:0 1px 4px rgba(0,0,0,.55)}
@@ -15708,8 +15710,9 @@ function mpTeamXI(m, club){
   const ROW=30, TOP=5, H=L*ROW+TOP+6;                            /* وحدات cqw: ارتفاع الملعب يتبع عدد الصفوف */
   const players=lines.map((line,li)=>line.map((sp,k)=>{
     const n=line.length, pad = n===1 ? 50 : n===2 ? 30 : n===3 ? 19 : n===4 ? 13 : 10;
-    const x = S.custom ? mpCustomX(sp.x, true) : n===1 ? 50 : pad + k*((100-2*pad)/(n-1));
-    const w = Math.min(24, 96/n);
+    const xs = line.map((s2,k2)=> S.custom ? mpCustomX(s2.x, true) : n===1 ? 50 : pad + k2*((100-2*pad)/(n-1))), x = xs[k];
+    /* الخانة لا تتعدى المسافة إلى أقرب جار في نفس الخط (مواقع المحرّر المخصّصة قد تكون أضيق من 24%) — فلا تتداخل الأسماء (منصور 2026-12-01) */
+    const w = Math.min(24, 96/n, ...xs.filter((_,j)=>j!==k).map(u=>Math.abs(u-x)*0.96));
     const p=sp.p, cut=(typeof LOCAL_PHOTOS!=="undefined") ? photoCut(p.n, club) : null;
     const kk=(String(p.p||"").toUpperCase()==="GK") ? (gkKitOf(club, p.s)||kit) : kit;
     const pre=rmap[p.n]==null ? mpPreRating(m, club, p.n) : null, v=rmap[p.n]!=null ? rmap[p.n] : pre;
@@ -15746,8 +15749,8 @@ function mpBothXI(m){
     const kit=Object.assign(kitOf(club),{club});
     return lines.map((line,li)=>line.map((sp,k)=>{
       const n=line.length, pad = n===1 ? 50 : n===2 ? 30 : n===3 ? 19 : n===4 ? 13 : 10;
-      const x = S.custom ? mpCustomX(sp.x, flip) : n===1 ? 50 : pad + k*((100-2*pad)/(n-1));
-      const w = Math.min(24, 96/n);
+      const xs = line.map((s2,k2)=> S.custom ? mpCustomX(s2.x, flip) : n===1 ? 50 : pad + k2*((100-2*pad)/(n-1))), x = xs[k];
+      const w = Math.min(24, 96/n, ...xs.filter((_,j)=>j!==k).map(u=>Math.abs(u-x)*0.96));   /* لا تتعدى أقرب جار — انظر mpTeamXI */
       const p=sp.p, cut=(typeof LOCAL_PHOTOS!=="undefined") ? photoCut(p.n, club) : null;
       const kk=(String(p.p||"").toUpperCase()==="GK") ? (gkKitOf(club, p.s)||kit) : kit;
       const pre=rmap[p.n]==null ? mpPreRating(m, club, p.n) : null, v=rmap[p.n]!=null ? rmap[p.n] : pre;
