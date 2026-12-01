@@ -2361,7 +2361,7 @@ html[dir="ltr"] .tl-ev.a .tl-card{text-align:right;align-items:flex-end}
 <!-- التحليل الموسّع + تقييم اللاعبين 0–100 + البحث العام (منصور 2026-09-29) -->
 <link rel="stylesheet" href="analysis.css?v=11">
 <script src="tstats-data.js?v=1" defer></script>
-<script src="analysis.js?v=35" defer></script>
+<script src="analysis.js?v=36" defer></script>
 <!-- هوية MF SOCCER الذهبية + هيكل التطبيق (منصور 2026-10-05) -->
 <link rel="stylesheet" href="mf-brand.css?v=30">
 <link rel="stylesheet" href="notif-prefs.css?v=1">
@@ -15206,8 +15206,8 @@ const RATING = {
     {key:"red",     label:"الطرد",                   fn:c => c.red * -1.2},
     {key:"penMiss", label:"ركلات الجزاء الضائعة",    fn:c => c.penMissed * -0.6},
     {key:"result",  label:"نتيجة المباراة",          fn:c => (c.win ? 0.15 : c.loss ? -0.15 : 0) * c.share},
-    /* منصور 2026-12-02 «الدفاع و الوسط المفروض ينحسبون كلين لهم و يزيد التقييم»: المدافع 1.0→1.2، الوسط 0.15→0.5 */
-    {key:"cs",      label:"الشباك النظيفة",          fn:c => (c.mins>=(c.csLimit||60) && c.conceded===0) ? ({G:1.6, D:1.2, M:0.5}[c.line] || 0) : 0},
+    /* منصور 2026-12-02: الحارس 1.6 والمدافع 1.0 كما كانا؛ الوسط حسب المركز — «الارتكازات 0.3 والاجنحه 0.1» (ارتكاز = CDM/CM، الأجنحة وصانع اللعب = LM/RM/CAM) */
+    {key:"cs",      label:"الشباك النظيفة",          fn:c => (c.mins>=(c.csLimit||60) && c.conceded===0) ? (c.line==="M" ? (/^(CDM|CM)$/.test(c.pos||"") ? 0.3 : 0.1) : ({G:1.6, D:1.0}[c.line] || 0)) : 0},
     /* الحارس: الموقع لا يسجّل التصديات، فخصم الأهداف عليه −0.2 للهدف بحد أقصى −0.6 في المباراة (منصور 2026-09-19) */
     {key:"against", label:"الأهداف المستقبَلة",      fn:c => c.line==="G" ? -Math.min(0.6, c.conceded*0.2) : c.line==="D" ? -Math.min(0.4, c.conceded*0.1) : c.line==="M" ? -Math.min(0.15, c.conceded*0.05) : 0},
     {key:"minutes", label:"دقائق اللعب",             fn:c => c.mins>=(c.csLimit||60) ? 0.15 : 0},
@@ -15232,7 +15232,7 @@ function ratingCtx(m, club, name){
   const pens=(PENS||[]).filter(p=>p.r===m.round && compOf(p)===compOf(m) && p.p===name && p.by===club);
   const cards=ownSrc(m,CARDS,"cards").filter(x=>x.r===m.round && compOf(x)===compOf(m) && x.club===club && x.p===name);
   const red=cards.filter(x=>isRed(x.type)).length;
-  return {m, club, name, line:playerLine(club,name), mins, csLimit:csLimit(m), share:Math.min(1, mins/matchLen(m)),
+  return {m, club, name, line:playerLine(club,name), pos:(()=>{ const e=(SQUADS[club]||[]).find(x=>sqName(x)===name); return String(e?sqPos(e):"").toUpperCase(); })(), mins, csLimit:csLimit(m), share:Math.min(1, mins/matchLen(m)),
     win:gf>ga, draw:gf===ga, loss:gf<ga,
     goals: mine.filter(g=>g.det!=="ركلة جزاء").length,
     penGoals: mine.filter(g=>g.det==="ركلة جزاء").length,

@@ -155,8 +155,8 @@ const RATING_MODEL = {
       {k:"results", label:"نتائج الفريق",    w:15, m:["ptsRate"]},
       {k:"avail",   label:"الحضور",          w:15, m:["avail"]} ]},
     DEF: {label:"مدافع", cats:[
-      {k:"solid",   label:"الصلابة الدفاعية", w:25, m:["gaOn90"]},
-      {k:"cs",      label:"الشباك النظيفة",   w:25, m:["csRate"]},   /* 20→25 (منصور 2026-12-02) */
+      {k:"solid",   label:"الصلابة الدفاعية", w:30, m:["gaOn90"]},
+      {k:"cs",      label:"الشباك النظيفة",   w:20, m:["csRate"]},
       {k:"attack",  label:"المساهمة الهجومية", w:15, m:["ga90"]},
       {k:"results", label:"نتائج الفريق",     w:15, m:["ptsRate"]},
       {k:"avail",   label:"الحضور",           w:15, m:["avail"]},
@@ -165,9 +165,9 @@ const RATING_MODEL = {
       {k:"attack",  label:"الأهداف والصناعة",  w:35, m:["ga90"]},
       {k:"teamAtt", label:"هجوم الفريق بوجوده", w:10, m:["gfOn90"]},
       {k:"defend",  label:"دفاع الفريق بوجوده", w:10, m:["gaOn90"]},
-      {k:"cs",      label:"الشباك النظيفة",     w:10, m:["csRate"]},   /* جديد للوسط (منصور 2026-12-02) — من النتائج والحضور */
-      {k:"results", label:"نتائج الفريق",      w:15, m:["ptsRate"]},
-      {k:"avail",   label:"الحضور",            w:15, m:["avail"]},
+      {k:"cs",      label:"الشباك النظيفة",     w:5,  m:["csRate"]},   /* جديد للوسط، خفيف (منصور 2026-12-02: ارتكاز 0.3 / جناح 0.1 في المباراة) */
+      {k:"results", label:"نتائج الفريق",      w:18, m:["ptsRate"]},
+      {k:"avail",   label:"الحضور",            w:17, m:["avail"]},
       {k:"disc",    label:"الانضباط",          w:5,  m:["disc90"]} ]},
     ATT: {label:"مهاجم", cats:[
       {k:"finish",  label:"إنهاء الهجمات",     w:35, m:["goals90"]},
