@@ -6606,12 +6606,20 @@ function fantWhy(m, club, name){
   if(!FANT_ABS){ loadFantAbs(); return ""; }
   return FANT_ABS[_natKey(club,name)]||"";
 }
+function hasOfficialXI(m, club){
+  try{ const E = (typeof EDIT!=="undefined" && EDIT && EDIT.match && EDIT.orig && typeof mkey==="function" && EDIT.orig===mkey(m)) ? EDIT.lineup : null;
+    const L = E || ((typeof ALL!=="undefined" && ALL && ALL.lineups) || []).filter(x=>x.r===m.round && compOf(x)===compOf(m));
+    return L.filter(x=>x.club===club).length >= 11; }catch(e){ return false; }
+}
 const inPL = (L, club, name) => (L||[]).some(x=>x.c===club && _natKey(club,x.p)===_natKey(club,name));
 /* سبب الغياب أو "" — abs = قائمة المباراة (m.abs، أو EDIT.match.abs في المحرّر).
    m.pres = «جاهز» (منصور 2026-10-18: «ممكن اعدله اذا مو مصاب»): المحرّر يلغي حالة الفانتسي لهذه المباراة فيرجع اللاعب للاحتياط */
 function absentWhy(m, club, name, abs){
   if(inPL(abs || (m && m.abs), club, name)) return "غائب";
   if(inPL(m && m.pres, club, name)) return "";
+  /* التشكيلة الرسمية (منصور 2026-12-01: «اذا دزيت لك الجرافيكس و السكور شيت تحطه ضمن الاحتياط» — أحمد رحيل مصاب بالفانتسي واختفى من دكة التضامن):
+     إذا دخلت تشكيلة النادي (11 لاعباً) فالقائمة الرسمية هي الحكم — الغائب فقط من m.abs، وحالة الفانتسي لا تُخفي أحداً */
+  if(m && hasOfficialXI(m, club)) return "";
   return fantWhy(m, club, name);
 }
 const plList = (m, L) => { const seen={}; return (L||[]).filter(x=>x && x.p && (x.c===m.home||x.c===m.away))
