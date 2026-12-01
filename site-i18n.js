@@ -391,6 +391,64 @@ const I18N = {
     for(const [k, rx, en] of this.keys()){ if(out.includes(k)) out = out.replace(rx, en); }
     return out;
   },
+  /* ===== أسماء بلا ترجمة (منصور 2026-12-01: «كله ساعات اشياء مو مترجمه عدل ترجم») =====
+     لاعب جديد يُضاف للكشف كان يبقى بالعربي حتى يُكتب في القاموس. الآن: إن كان النص اسماً معروفاً (كشوف الأندية،
+     المدربون، الحكام، التشكيلات) ولا ترجمة له → يُبنى من أجزاء الأسماء في القاموس (خالد = Khalid)، وما لم يُعرف يُكتب صوتياً. */
+  _names: null, _namesN: -1, _parts: null,
+  isName(s){
+    try{
+      const sq = (typeof SQUADS === 'object' && SQUADS) || {};
+      let n = 0; for(const c in sq) n += (sq[c] || []).length;
+      if(n !== this._namesN){
+        const S = new Set(); const add = v => { v = String(v || '').trim(); if(v) S.add(v.replace(/\s+/g, ' ')); };
+        for(const c in sq) for(const e of (sq[c] || [])) add(typeof e === 'string' ? e : (e && (e.n || e.name)));
+        if(typeof CLUB_COACH === 'object' && CLUB_COACH) for(const c in CLUB_COACH){ const x = CLUB_COACH[c]; add(x && x.n); (x && x.prev || []).forEach(p => add(p && p.n)); }
+        const A = (typeof ALL === 'object' && ALL) || {};
+        (A.lineups || []).forEach(x => add(x.p)); (A.subs || []).forEach(x => { add(x.in); add(x.out); });
+        (A.goals || []).forEach(x => { add(x.p); add(x.a); }); (A.cards || []).forEach(x => add(x.p));
+        (A.matches || []).forEach(m => { add(m.ref); const r = m.refs || {}; for(const k in r) add(r[k]); });
+        this._names = S; this._namesN = n;
+      }
+      return !!this._names && this._names.has(String(s).trim().replace(/\s+/g, ' '));
+    }catch(e){ return false; }
+  },
+  namePart(w){
+    if(!this._parts){
+      const P = {}, cnt = {};
+      for(const k in this.DICT){ const v = this.DICT[k]; if(typeof v !== 'string' || k.includes('⟨x⟩')) continue;
+        const a = k.trim().split(/\s+/), b = v.trim().split(/\s+/);
+        if(a.length < 2 || a.length !== b.length || a.some(x => !/^[ء-ي]+$/.test(x)) || b.some(x => !/^[A-Z][A-Za-z'\-]+$/.test(x))) continue;
+        a.forEach((x, i) => { const key = x + '|' + b[i]; cnt[key] = (cnt[key] || 0) + 1; }); }
+      for(const key in cnt){ const [x, y] = key.split('|'); if(!P[x] || cnt[key] > cnt[x + '|' + P[x]]) P[x] = y; }
+      this._parts = P;
+    }
+    return this._parts[w] || null;
+  },
+  translit(w){
+    const M = {'ا':'a','أ':'a','إ':'i','آ':'a','ب':'b','ت':'t','ث':'th','ج':'j','ح':'h','خ':'kh','د':'d','ذ':'dh','ر':'r','ز':'z','س':'s','ش':'sh','ص':'s','ض':'d','ط':'t','ظ':'z','ع':'a','غ':'gh','ف':'f','ق':'q','ك':'k','ل':'l','م':'m','ن':'n','ه':'h','ة':'a','و':'o','ي':'i','ى':'a','ء':'','ؤ':'u','ئ':'i'};
+    let al = '';
+    if(/^ال/.test(w) && w.length > 3){ al = 'Al-'; w = w.slice(2); }
+    const chars = [...w.replace(/[ًٌٍَُِّْـ]/g, '')];
+    let out = '';
+    chars.forEach((c, i) => {
+      let r = M[c] != null ? M[c] : '';
+      if(i === 0 && c === 'و') r = 'w';
+      if(i === 0 && c === 'ي') r = 'y';
+      if(i === 0 && c === 'ع') r = 'a';
+      const prevCons = out && !/[aeiou]$/.test(out), isCons = r && !/^[aeiou]/.test(r);
+      if(i > 0 && prevCons && isCons && i < chars.length) out += 'a';
+      out += r;
+    });
+    out = out.replace(/aa+/g, 'a').replace(/^./, ch => ch.toUpperCase());
+    return out ? al + out : null;
+  },
+  nameEn(s){
+    if(!this.isName(s)) return null;
+    const words = String(s).trim().split(/\s+/);
+    if(!words.every(x => /^[ء-ي]+$/.test(x))) return null;
+    const out = words.map(w => this.DICT[w] && /^[A-Z]/.test(this.DICT[w]) && !/\s/.test(this.DICT[w]) ? this.DICT[w] : (this.namePart(w) || this.translit(w)));
+    return out.every(Boolean) ? out.join(' ') : null;
+  },
   _node(node){
     const t = node.nodeValue; if(!t || !/[؀-ۿ]/.test(t)) return;
     /* أسماء المشتركين وتعليقاتهم تبقى كما كتبها صاحبها (منصور 2026-09-16) */
@@ -404,8 +462,9 @@ const I18N = {
         const o2 = out.replace(loose, (...g) => { let r = e, i = 1; while(r.includes('⟨x⟩')) r = r.replace('⟨x⟩', () => this.trIn(g[i++] || '')); return r; });
         if(o2 !== out){ out = o2; changed = true; } }
       for(const [k, rx, e] of this.keys()){ if(out.includes(k)){ const o2 = out.replace(rx, e); if(o2 !== out){ out = o2; changed = true; } } }
-      if(!changed) return; en = out;
+      if(!changed){ const nm = this.nameEn(key); if(!nm) return; en = nm; } else en = out;
     }
+    if(/[ء-ي]/.test(en)){ const nm = this.nameEn(key); if(nm) en = nm; }   /* اسم لاعب/مدرب/حكم غير موجود في القاموس (2026-12-01) */
     en = String(en).replace(/،/g, ',').replace(/؛/g, ';');   /* الفاصلة العربية داخل نص مترجم */
     if(en === key) return;
     /* لا خليط: إن بقي حرف عربي بعد الترجمة (كلمة غير معروفة في اسم أو ملاحظة حرّة مثل «Cancel ضربة Pens»)
