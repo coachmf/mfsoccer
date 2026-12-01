@@ -2361,7 +2361,7 @@ html[dir="ltr"] .tl-ev.a .tl-card{text-align:right;align-items:flex-end}
 <!-- التحليل الموسّع + تقييم اللاعبين 0–100 + البحث العام (منصور 2026-09-29) -->
 <link rel="stylesheet" href="analysis.css?v=11">
 <script src="tstats-data.js?v=1" defer></script>
-<script src="analysis.js?v=34" defer></script>
+<script src="analysis.js?v=35" defer></script>
 <!-- هوية MF SOCCER الذهبية + هيكل التطبيق (منصور 2026-10-05) -->
 <link rel="stylesheet" href="mf-brand.css?v=30">
 <link rel="stylesheet" href="notif-prefs.css?v=1">
@@ -3873,9 +3873,9 @@ function playerPlayRaw(){
         const mins = playerMatchMinutes(m, club, name);
         if(mins<=0) return;
         const k = name+"|"+club;
-        const e = out[k] || (out[k] = {n:name, c:club, apps:0, mins:0, cs:0, gk:isGoalkeeper(club,name)});
+        const e = out[k] || (out[k] = {n:name, c:club, apps:0, mins:0, cs:0, gk:isGoalkeeper(club,name), ln:playerLine(club,name)});
         e.apps++; e.mins += mins;
-        if(e.gk && conceded===0 && mins>=csLimit(m)) e.cs++;
+        if((e.gk || e.ln==="D" || e.ln==="M") && conceded===0 && mins>=csLimit(m)) e.cs++;   /* الحارس والدفاع والوسط (2026-12-02) */
       });
     });
   });
@@ -9335,7 +9335,7 @@ function stData(){
       .sort((x,y)=>y.v-x.v || y.mins-x.mins);
   } else if (T==="cs"){
     col = "شباك نظيفة";
-    rows = Object.values(PP).filter(p=>p.cs>0).map(p=>({...p, v:p.cs})).sort((x,y)=>y.v-x.v || x.mins-y.mins);
+    rows = Object.values(PP).filter(p=>p.gk && p.cs>0).map(p=>({...p, v:p.cs})).sort((x,y)=>y.v-x.v || x.mins-y.mins);   /* الحراس فقط (الدفاع والوسط صار لهم عدّاد منذ 2026-12-02) */
   } else if (T==="mn"){
     col = "الدقائق";
     rows = Object.values(PP).map(p=>({...p, v:p.mins})).sort((x,y)=>y.v-x.v);
@@ -14110,7 +14110,7 @@ function playerProfileHTML(D){
     ? [st(D.cs,"شباك نظيفة",true), st(D.conceded,"أهداف استقبلها"), st(appsV,"مباريات"), st(minsV,"دقائق اللعب"),
        D.goals?st(D.goals,"أهداف"):"", D.assists?st(D.assists,"صناعة"):"", st(D.y,"إنذارات"), D.rd?st(D.rd,"طرد"):""]
     : [st(D.goals,"أهداف",true), st(D.assists,"صناعة",true), st(appsV,"مباريات"), st(minsV,"دقائق اللعب"),
-       st(D.y,"إنذارات"), D.rd?st(D.rd,"طرد"):"", D.pens?st(`${D.pensS}/${D.pens}`,"ركلات جزاء (سجّل/نفّذ)"):"", D.ownG?st(D.ownG,"أهداف عكسية"):""];
+       (D.cs && /^[DM]$/.test(playerLine(D.club, D.name))) ? st(D.cs,"شباك نظيفة") : "", st(D.y,"إنذارات"), D.rd?st(D.rd,"طرد"):"", D.pens?st(`${D.pensS}/${D.pens}`,"ركلات جزاء (سجّل/نفّذ)"):"", D.ownG?st(D.ownG,"أهداف عكسية"):""];
   /* متوسط التقييم (منصور 2026-09-17) — بطاقة ضمن الأرقام، يتبع المسابقة المختارة */
   /* التقييم الموسمي 0–100 حسب المركز (analysis.js — منصور 2026-09-29) بدل متوسط تقييم المباريات */
   const rtNew = (()=>{ try{ return window.PRATING ? PRATING.of(D.name, D.club) : null; }catch(err){ return null; } })();
@@ -15206,7 +15206,8 @@ const RATING = {
     {key:"red",     label:"الطرد",                   fn:c => c.red * -1.2},
     {key:"penMiss", label:"ركلات الجزاء الضائعة",    fn:c => c.penMissed * -0.6},
     {key:"result",  label:"نتيجة المباراة",          fn:c => (c.win ? 0.15 : c.loss ? -0.15 : 0) * c.share},
-    {key:"cs",      label:"الشباك النظيفة",          fn:c => (c.mins>=(c.csLimit||60) && c.conceded===0) ? ({G:1.6, D:1.0, M:0.15}[c.line] || 0) : 0},
+    /* منصور 2026-12-02 «الدفاع و الوسط المفروض ينحسبون كلين لهم و يزيد التقييم»: المدافع 1.0→1.2، الوسط 0.15→0.5 */
+    {key:"cs",      label:"الشباك النظيفة",          fn:c => (c.mins>=(c.csLimit||60) && c.conceded===0) ? ({G:1.6, D:1.2, M:0.5}[c.line] || 0) : 0},
     /* الحارس: الموقع لا يسجّل التصديات، فخصم الأهداف عليه −0.2 للهدف بحد أقصى −0.6 في المباراة (منصور 2026-09-19) */
     {key:"against", label:"الأهداف المستقبَلة",      fn:c => c.line==="G" ? -Math.min(0.6, c.conceded*0.2) : c.line==="D" ? -Math.min(0.4, c.conceded*0.1) : c.line==="M" ? -Math.min(0.15, c.conceded*0.05) : 0},
     {key:"minutes", label:"دقائق اللعب",             fn:c => c.mins>=(c.csLimit||60) ? 0.15 : 0},
