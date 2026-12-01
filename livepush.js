@@ -210,10 +210,12 @@ window.LIVEPUSH = {
     }
     /* الوقت بدل الضائع: يُرسل مرة واحدة بعد أن يثبت الرقم 10 ثوانٍ (منصور 2026-11-04: كان يرسل +1 والمحرّر لا يزال يزيد إلى +5) —
        لا يدخل خطة الحفظة؛ مؤقت مستقل يرسل القيمة الأخيرة */
-    [['add1','الشوط الأول'],['add2','الشوط الثاني']].forEach(([k, t]) => {
-      const a = +((cur.match||{})[k]) || 0;
+    /* يُرسل فقط إذا تغيّر الرقم في هذه الحفظة والمباراة لا تزال في ذلك الشوط (منصور 2026-12-01: «+3» وصل مرة ثانية بعد صافرة النهاية —
+       حفظة تصحيح تبديل من جهاز آخر لم يرسله من قبل، فبصمة الجهاز وحدها لا تكفي) */
+    [['add1','الشوط الأول','h1'],['add2','الشوط الثاني','h2']].forEach(([k, t, ph]) => {
+      const a = +((cur.match||{})[k]) || 0, a0 = +((base.match||{})[k]) || 0;
       const sig = this._sig('add', {r:m.round, comp, club:m.home, p:m.away, type:k});
-      if(a > 0 && !this._seen(sig)) this._armAdd(sig, k, a, t, m, comp, E('add'), cur.goals);
+      if(a > 0 && a !== a0 && st === ph && !this._seen(sig)) this._armAdd(sig, k, a, t, m, comp, E('add'), cur.goals, ph);
     });
 
     /* ——— التبديلات: الدفعة الواحدة (نفس الفريق والشوط والدقيقة) = إشعار واحد يجمعها (منصور 2026-11-04) ——— */
@@ -315,7 +317,7 @@ window.LIVEPUSH = {
 
   /* مؤقت الوقت بدل الضائع: كل تغيير في الرقم يعيد العدّ؛ بعد 10 ث بلا تغيير يُرسل الرقم الحالي من المحرّر */
   _addT: {},
-  _armAdd(sig, k, a, t, m, comp, ev, goals){
+  _armAdd(sig, k, a, t, m, comp, ev, goals, ph){
     const cur = this._addT[sig];
     if(cur && cur.a === a) return;
     if(cur) clearTimeout(cur.id);
@@ -324,9 +326,10 @@ window.LIVEPUSH = {
       delete this._addT[sig];
       if(this._seen(sig)) return;
       let v = a, g = goals;
-      try{ if(typeof EDIT !== 'undefined' && EDIT && EDIT.match && (typeof matchKey !== 'function' || matchKey(EDIT.match) === key)){ v = +EDIT.match[k] || 0; g = EDIT.goals || g; } }catch(e){}
+      try{ if(typeof EDIT !== 'undefined' && EDIT && EDIT.match && (typeof matchKey !== 'function' || matchKey(EDIT.match) === key)){ v = +EDIT.match[k] || 0; g = EDIT.goals || g;
+        if(ph && EDIT.match.status && EDIT.match.status !== ph) return; } }catch(e){}   /* الشوط انتهى خلال الانتظار */
       if(!(v > 0)) return;
-      if(v !== a){ this._armAdd(sig, k, v, t, m, comp, ev, g); return; }   /* تغيّر في آخر لحظة: ننتظر من جديد */
+      if(v !== a){ this._armAdd(sig, k, v, t, m, comp, ev, g, ph); return; }   /* تغيّر في آخر لحظة: ننتظر من جديد */
       const sc = m.home + ' ' + this._scoreNow(m, g) + ' ' + m.away;
       this._mark([sig]);
       this.send([{ pri:4, sig, title:'الوقت بدل الضائع ⁦+' + v + '⁩', body: t + ' · ' + sc, ev, legacy:false, url:'/#m/' + key }], m, true);
