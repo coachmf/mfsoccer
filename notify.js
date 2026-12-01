@@ -97,6 +97,7 @@ window.NOTIFY = {
   maybeAsk(){
     if(this.iosShell() || !this.ready()) return;
     if(this.on()) return;
+    if(this.isApp()) return;   /* التطبيق: نافذة أول فتحة فقط (firstAsk) */
     const app = typeof PUSH!=="undefined" && PUSH.iosApp && PUSH.iosApp();
     if(!app && ('Notification' in window) && Notification.permission === 'denied') return;   /* المتصفح لا يعيد السؤال بعد الرفض */
     const v = this._n(this.VISITS) + 1; this._s(this.VISITS, v);
@@ -116,14 +117,36 @@ window.NOTIFY = {
       </div>`;
     box.hidden = false; requestAnimationFrame(()=>box.classList.add('on'));
   },
-  hideAsk(){ const b=document.getElementById('ntAsk'); if(b){ b.classList.remove('on'); b.hidden=true; b.innerHTML=''; } },
+  /* أول فتحة للتطبيق (منصور 2026-12-01 «الكل الي بيدش الابلكيشن خل اول شي يطلع له فعل الاشعارات ليصلك كل جديد… بس لمره وحده»):
+     داخل التطبيق (html.mfa: iOS / أندرويد / المثبّت) نافذة في وسط الشاشة فور الفتح، مرة واحدة لكل جهاز — حتى من رأى الدعوة القديمة.
+     بعدها لا تعود الدعوة الصغيرة في التطبيق أبداً (المتصفح يبقى على نظامه) */
+  FIRST:'mf_nt_first1',
+  isApp(){ try{ return document.documentElement.classList.contains('mfa'); }catch(e){ return false; } },
+  firstAsk(){
+    if(!this.isApp() || this._n(this.FIRST)) return false;
+    if(this.iosShell() || !this.ready() || this.on()) { if(this.on()) this._s(this.FIRST, 1); return false; }
+    const app = typeof PUSH!=="undefined" && PUSH.iosApp && PUSH.iosApp();
+    if(!app && ('Notification' in window) && Notification.permission === 'denied') return false;
+    const box = document.getElementById('ntAsk'); if(!box) return false;
+    this._s(this.FIRST, 1); this._s(this.ASKN, this.ASK_MAX); this._s(this.ASKT, Date.now());
+    box.classList.add('first'); box.setAttribute('aria-modal','true');
+    box.innerHTML = `<div class="nt-first">
+        <h3>فعّل الإشعارات ليصلك كل جديد</h3>
+        <button type="button" class="nt-yes" onclick="NOTIFY.toggle(true)">فعّل الإشعارات</button>
+        <button type="button" class="nt-later" onclick="NOTIFY.dismiss()">لاحقاً</button>
+      </div>`;
+    box.hidden = false; requestAnimationFrame(()=>box.classList.add('on'));
+    return true;
+  },
+  hideAsk(){ const b=document.getElementById('ntAsk'); if(b){ b.classList.remove('on','first'); b.removeAttribute('aria-modal'); b.hidden=true; b.innerHTML=''; } },
   dismiss(){ this.hideAsk(); },   /* العدّ والتوقيت سُجّلا عند الظهور */
 
   boot(){
     if(!this.ready()) return;
     this.paint();
     setInterval(()=>{ try{ this.paint(); }catch(e){} }, 2500);   /* التذييل يُعاد رسمه عند تبديل الأقسام */
+    if(this.isApp()){ this.firstAsk(); return; }   /* التطبيق: أول شي يطلع له */
     setTimeout(()=>this.maybeAsk(), 4000);   /* بعد أن تستقرّ الصفحة، لا فور الفتح */
   }
 };
-addEventListener('load', ()=>setTimeout(()=>{ try{ NOTIFY.boot(); }catch(e){} }, 1200));
+addEventListener('load', ()=>setTimeout(()=>{ try{ NOTIFY.boot(); }catch(e){} }, document.documentElement.classList.contains('mfa') ? 500 : 1200));

@@ -2342,7 +2342,7 @@ html[dir="ltr"] .tl-ev.a .tl-card{text-align:right;align-items:flex-end}
 <script src="gulf.js?v=52" defer></script>
 <script src="livepush.js?v=19" defer></script>
 <script src="fantasy/js/push.js?v=290" defer></script>
-<script src="notify.js?v=8" defer></script>
+<script src="notify.js?v=9" defer></script>
 <script src="presence.js?v=1" defer></script>   <!-- حضور فريق العمل: نبضة صامتة إلى presence/<uid>، تقرأها office.html -->
 <script src="notif-prefs.js?v=7" defer></script>   <!-- لوحة تفضيلات الإشعارات والأصوات -->
 <link rel="stylesheet" href="efftime.css?v=7">
@@ -12308,6 +12308,13 @@ html[data-theme="light"] .hm{--bg-card:#FFFFFF;--border-card:#E2E8F0;--text-prim
   opacity:0;transform:translateY(14px);transition:opacity .22s ease, transform .22s ease;pointer-events:none}
 .ntask[hidden]{display:none!important}
 .ntask.on{opacity:1;transform:none;pointer-events:auto}
+/* أول فتحة للتطبيق: نافذة في الوسط فوق كل شي (2026-12-01) */
+.ntask.first{inset:0;left:0;right:0;bottom:0;z-index:9700;display:grid;place-items:center;padding:24px;background:rgba(3,8,18,.72);transform:none}
+.nt-first{width:min(360px,100%);box-sizing:border-box;padding:26px 20px 18px;border-radius:20px;text-align:center;
+  background:linear-gradient(165deg,rgba(14,43,82,.99),rgba(10,26,50,.99));border:1px solid rgba(201,162,77,.42);box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.nt-first h3{margin:0 0 20px;color:#fff;font-size:1.12rem;font-weight:800;line-height:1.6}
+.nt-first .nt-yes{display:block;width:100%;min-height:50px;padding:0 18px;font-size:.98rem;border-radius:14px}
+.nt-later{display:block;width:100%;min-height:44px;margin-top:8px;border:0;background:transparent;color:#8FA6C4;font:inherit;font-weight:700;font-size:.9rem;cursor:pointer}
 .nt-in{display:flex;align-items:center;gap:12px;max-width:640px;margin:0 auto;padding:12px 14px;
   border-radius:16px;background:linear-gradient(165deg,rgba(14,43,82,.98),rgba(10,26,50,.98));
   border:1px solid rgba(201,162,77,.38);box-shadow:0 18px 44px rgba(0,0,0,.5)}
