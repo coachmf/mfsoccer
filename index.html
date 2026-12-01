@@ -2961,8 +2961,8 @@ const CUP_SEED = [
   {date:"2026-11-25", home:"السالمية", away:"التضامن", stage:"ربع النهائي", round:1, note:"المباراة 12"},
   {date:"2026-11-26", home:"القادسية", away:"الفحيحيل", stage:"ربع النهائي", round:1, note:"المباراة 10"},
   {date:"2026-11-26", home:"العربي", away:"خيطان", stage:"ربع النهائي", round:1, note:"المباراة 11"},
-  {date:"2026-12-04", home:"الكويت", away:"الفائز من المباراة 10", stage:"نصف النهائي", round:2, note:"المباراة 13"},
-  {date:"2026-12-05", home:"الفائز من المباراة 11", away:"الفائز من المباراة 12", stage:"نصف النهائي", round:2, note:"المباراة 14"},
+  {date:"2026-12-24", home:"الكويت", away:"الفائز من المباراة 10", stage:"نصف النهائي", round:2, note:"المباراة 13"},   /* 24/12 من ملصق الاتحاد (2026-11-13) */
+  {date:"2026-12-24", home:"الفائز من المباراة 11", away:"الفائز من المباراة 12", stage:"نصف النهائي", round:2, note:"المباراة 14"},
   {date:"", home:"الفائز من المباراة 13", away:"الفائز من المباراة 14", stage:"النهائي", round:3, note:"المباراة 15"}
 ].map(x=>Object.assign({comp:"كأس الأمير 2025/2026", time:"", venue:"", ref:"", refs:{}, tv:"", status:"", add1:0, add2:0, hg:0, ag:0}, x)))
 /* كأس الأمير 2026-2027 من ملصق الاتحاد (منصور 2026-11-13) — دور الـ16 حتى النهائي، الوقت والملعب «يحدد لاحقاً» */
@@ -15889,7 +15889,9 @@ function cupBracketHTML(comp){
     return `<button type="button" class="cpb-m hm-card" data-mopen="${esc(matchKey(m))}"><small><b>${esc(stageLabel(m))}</b><span>${num(m)?`المباراة ${num(m)} · `:""}${esc(d)}</span></small>${side(m.home, over?m.hg:null, hw===true)}${side(m.away, over?m.ag:null, hw===false)}</button>`; };
   const seen = new Set();
   const node = (m, depth) => { if(!m || seen.has(m) || depth>6) return ""; seen.add(m);
-    const kids = [m.home, m.away].map(t=>{ const r=refN(t); return r && r.w ? byN[r.n] : null; }).filter(Boolean).map(k=>node(k, depth+1)).filter(Boolean);
+    /* طرف صار اسم نادٍ (المحرّر استبدل «الفائز من المباراة N» بالفائز) → مباراته السابقة = آخر مباراة إقصائية فاز بها قبل هذه (منصور 2026-12-01: ربع نهائي كأس الأمير 2025/2026 كان يختفي) */
+    const wonBefore = t => (!t || CUP_TBD.includes(t) || !num(m)) ? null : ms.filter(x=>x!==m && !seen.has(x) && num(x) && num(x)<num(m) && String(x.stage||"")!=="تحديد المركز الثالث" && homeWon(x)!==null && (homeWon(x) ? x.home : x.away)===t).sort((a,b)=>num(b)-num(a))[0] || null;
+    const kids = [m.home, m.away].map(t=>{ const r=refN(t); return r ? (r.w ? byN[r.n] : null) : wonBefore(t); }).filter(Boolean).map(k=>node(k, depth+1)).filter(Boolean);
     return `<div class="bt-node">${kids.length?`<div class="bt-kids">${kids.join("")}</div>`:""}${cell(m)}</div>`; };
   const fin = ms.find(m=>String(m.stage||"")==="النهائي"), third = ms.find(m=>String(m.stage||"")==="تحديد المركز الثالث");
   if(!fin) return `<div class="mx-empty">تُعلن الأدوار الإقصائية لاحقاً.</div>`;
