@@ -17,7 +17,7 @@ async function run(){
   try{ r = await core.step(io, { by:'server', budgetMs:18000 }); }
   catch(e){
     const msg = String(e && e.message || e).slice(0, 200);
-    await notifyStaff(at, `gwfail|${msg.slice(0, 60)}`, 'تنبيه للإدارة: تعذّر احتساب الجولة تلقائياً', msg + ' — يُعاد المحاولة كل 5 دقائق').catch(() => null);
+    await notifyStaff(at, `gwfail|${msg.slice(0, 60)}`, 'تنبيه للإدارة: تعذّر احتساب الجولة تلقائياً', msg + ' — يُعاد المحاولة كل دقيقتين').catch(() => null);
     throw e;
   }
   /* الترتيب الحي للجولة الجارية (meta/liveboard) — فقط حين لا يوجد احتساب جارٍ في هذا التشغيل */

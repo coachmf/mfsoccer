@@ -209,9 +209,12 @@ async function step(io, opts){
 
   /* 1) نقاط المشتركين على دفعات مشروطة بوقت تحديث كل مستند (لا نكتب فوق حفظ لم نره) */
   let wrote = 0, conflicts = 0;
-  for(let i = 0; i < W.length; i += 100){
+  /* 400 مستند في كل كتابة (حد Firestore 500) بدل 100 (منصور 2026-12-01: «المفروض… ياخذ اقل وقت، احنا تطبيق عالمي» — الجولة 9 أخذت قرابة ساعة لـ1526 مشتركاً:
+     القراءة والحساب يأكلان أغلب الميزانية فكان يُكتب 100 فقط في كل تشغيل) */
+  const CH = 400;
+  for(let i = 0; i < W.length; i += CH){
     if(i > 0 && Date.now() - t0 > budget) break;   // دفعة واحدة على الأقل في كل تشغيل
-    const chunk = W.slice(i, i + 100);
+    const chunk = W.slice(i, i + CH);
     try{ await io.commit(chunk); wrote += chunk.length; }
     catch(e){
       if(!e.precondition) throw e;
