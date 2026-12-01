@@ -219,6 +219,9 @@ EFF.open = async function(key){
   if(!canEdit()){ say("الوقت الفعلي للمحرّرين فقط", "err"); return; }
   const m = findMatch(key); if(!m){ say("لم تُعثر على المباراة", "err"); return; }
   if(!store.ready()){ say("لم يكتمل الاتصال بعد — حاول بعد لحظات", "err"); return; }
+  /* مباراة اليوم في التجريبي (منصور 2026-12-01: الانصاري سجّل 3 دقائق للكويت×السالمية في التجريبي فلم تصل): تنبيه قبل البدء */
+  if(DEMO() && isTodayOrLive(m) && confirm("أنت في النسخة التجريبية — هذا التسجيل يبقى على جهازك فقط ولا يظهر في الموقع." + String.fromCharCode(10,10) + "موافق = خروج من التجريبي وتسجيل المباراة في الموقع" + String.fromCharCode(10) + "إلغاء = أكمل في التجريبي")){
+    try{ sessionStorage.removeItem("mf_demo"); }catch(e){} location.href = "/?demo=0#effctl/" + key; return; }
   EFF.close(true);
   const id = idOf(key);
   S = {key, id, m, doc:null, undo:[], ph:null, root:null, lock:null};
@@ -362,6 +365,8 @@ async function save(d){
    1) نسخة احتياطية لكل حفظ في ذاكرة الجهاز الحقيقية (خارج غلاف التجريبي) — ترجع تلقائياً إذا فُتحت الصفحة من جديد والموقع أقدم.
    2) شريط ثابت فوق الأداة: «تجريبي — لا يُحفظ في الموقع» أو «لم يُحفظ في الموقع بعد» إذا تأخر تأكيد الحفظ أكثر من 6 ث. */
 const DEMO = () => !!(window.MF_DEMO && window.MF_DEMO.on);
+const isTodayOrLive = m => { try{ const k = new Date(Date.now() + 3*3600e3).toISOString().slice(0,10);   /* تاريخ الكويت */
+  return String(m.date||"") === k || /^(h1|ht|h2|e1|e2|etb|pso)$/.test(String(m.status||"")); }catch(e){ return false; } };
 function bkPut(id, d, ok){ if(TEST || DEMO() || !id || id===TOOL_ID) return; try{ localStorage.setItem("mfeff:bk:"+id, JSON.stringify({ok:!!ok, at:Date.now(), d})); }catch(e){} }
 function bkGet(id){ if(TEST || DEMO()) return null;
   try{ const x = JSON.parse(localStorage.getItem("mfeff:bk:"+id) || "null");
