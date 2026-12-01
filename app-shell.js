@@ -196,7 +196,7 @@ const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"
 function miniHTML(){
   const m = safe(()=>MP.m); if(!m) return "";
   const box = mbox(), res = box.querySelector(".mp-res"), st = box.querySelector(".mp-st"), tm = box.querySelector(".mp-time");
-  const sc = res ? `<b dir="ltr">${esc(m.ag)} - ${esc(m.hg)}</b>` : `<b dir="ltr">${esc(tm ? tm.textContent.trim() : "—")}</b>`;
+  const sc = res ? `<b dir="ltr">${RTL() ? esc(m.ag) + " - " + esc(m.hg) : esc(m.hg) + " - " + esc(m.ag)}</b>`   /* الإنجليزية: المضيف يسار (2026-12-01) */ : `<b dir="ltr">${esc(tm ? tm.textContent.trim() : "—")}</b>`;
   const cr = c => { const s = crestSrc(c); return s ? `<img src="${esc(s)}" alt="" width="24" height="24">` : ""; };
   return `<button type="button" class="mfa-mini-x" data-mp-close aria-label="رجوع"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${RTL()?"m9 6 6 6-6 6":"m15 6-6 6 6 6"}"/></svg></button>
     <span class="t">${cr(m.home)}<em>${esc(m.home)}</em></span><span class="s">${sc}<small>${esc(st ? st.textContent.trim() : "")}</small></span><span class="t a"><em>${esc(m.away)}</em>${cr(m.away)}</span>`;

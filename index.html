@@ -2367,7 +2367,7 @@ html[dir="ltr"] .tl-ev.a .tl-card{text-align:right;align-items:flex-end}
 <link rel="stylesheet" href="notif-prefs.css?v=1">
 <script>document.documentElement.classList.add("mf")</script>
 <script src="mf-shell.js?v=54" defer></script>
-<script src="app-shell.js?v=2" defer></script>   <!-- تجربة التطبيق: تعمل مع html.mfa فقط -->
+<script src="app-shell.js?v=3" defer></script>   <!-- تجربة التطبيق: تعمل مع html.mfa فقط -->
 <link rel="stylesheet" href="fmx.css?v=3">
 <script src="fmx.js?v=11" defer></script>   <!-- أفكار FM27: fmx.js يلفّ صفحات المباراة والنادي واللاعب والمباريات والتحليل -->
 <link rel="stylesheet" href="career.css?v=6">
@@ -2375,7 +2375,7 @@ html[dir="ltr"] .tl-ev.a .tl-card{text-align:right;align-items:flex-end}
 <script src="career.js?v=5" defer></script>   <!-- تبويب «المسيرة» في ملف اللاعب: يلفّ playerProfileHTML بعد fmx.js -->
 <link rel="stylesheet" href="mxday.css?v=4">
 <script src="mxday.js?v=7" defer></script>
-<link rel="stylesheet" href="premium.css?v=43">   <!-- Premium UI: طبقة الشكل الموحّدة لكل الأقسام عدا الفانتسي (منصور 2026-11-26) -->
+<link rel="stylesheet" href="premium.css?v=44">   <!-- Premium UI: طبقة الشكل الموحّدة لكل الأقسام عدا الفانتسي (منصور 2026-11-26) -->
 <script src="premium.js?v=9" defer></script>   <!-- Premium: بطاقة مباشرة مثبّتة، حركة الهدف، السحب للتحديث (منصور 2026-11-26) -->
 <script src="visitors.js?v=3" defer></script>   <!-- الزوار: قياس مجهول + العين للطاقم + «الزوار بالتفصيل» في الإدارة (2026-11-14) -->   <!-- صفحة المباريات حسب اليوم (منصور 2026-11-07) -->
 <style>
@@ -12617,6 +12617,9 @@ html.mp-open{overflow:hidden}
 .mp-mid{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:110px}
 .mp-res{display:flex;align-items:center;gap:12px;font-family:var(--display);font-weight:800;font-size:2.5rem;line-height:1;font-variant-numeric:tabular-nums}
 .mp-res i{font-style:normal;opacity:.55;font-size:1.8rem}
+/* الإنجليزية (منصور 2026-12-01: «ليش العكس حتى الالوان» — القادسية 0-3 العربي ظهرت 3-0 والألوان معكوسة): الصفحة LTR فالمضيف يسار —
+   النتيجة تتبع ترتيب الفريقين، وتوهّج لون المضيف ينتقل لجهته */
+html[dir="ltr"] .mp-res,html[dir="ltr"] .mp-pso .n{direction:ltr}
 .mp-time{font-family:var(--display);font-weight:800;font-size:1.9rem;line-height:1}
 .mp-st{font-size:.9rem;font-weight:600;color:rgba(255,255,255,.88);display:inline-flex;align-items:center;gap:6px}
 .mp-pso{font-size:.82rem;font-weight:600;color:rgba(255,255,255,.8);white-space:nowrap}
@@ -15987,7 +15990,8 @@ function renderMatchPageRaw(){
   const body = MP.tab==="eff" ? `<div data-effslot></div>` : MP.tab==="lineups" ? mpVoteBar(m) + mpLineups(m) : MP.tab==="squad" ? mpSquad(m) : MP.tab==="table" ? mpTable(m) : MP.tab==="matches" ? mpMatches(m) : mpDetails(m);
   /* توهج رأس صفحة المباراة بلون القميص الأساسي: الأبيض يبقى أبيض (الإمارات/العراق كانا يظهران بالأحمر/الأخضر — منصور 2026-10-03) */
   const glowOf=c=>{ const cc=(window.CLUB_COLORS||{})[c]; return cc && lumOf(cc[0])>.85 ? "#FFFFFF" : clubAccent(c).a; };
-  const st=`--hc:${glowOf(m.home)};--ac:${glowOf(m.away)}`, head=mpHeader(m),
+  /* الإنجليزية LTR: المضيف يسار — كل أنماط الرأس تضع --hc يميناً، فنبدّل اللونين بدل تعديل كل نمط (منصور 2026-12-01 «حتى الالوان») */
+  const LTRp=document.documentElement.dir==="ltr", st=`--hc:${glowOf(LTRp?m.away:m.home)};--ac:${glowOf(LTRp?m.home:m.away)}`, head=mpHeader(m),
         nav=mpTabs(m).map(([k,l])=>`<button type="button" data-mp-tab="${k}" aria-pressed="${MP.tab===k}">${l}</button>`).join(""),
         k=matchKey(m)+(m.__ext?"|x":"")+(m.__gulf?"|g":"");
   /* تدقيق الأداء 2026-11-20 (منصور: «فليكرنق… كأن الصفحة تسوي Refresh عدة مرات»): كانت الصفحة تُبنى كاملة مع كل نداء —

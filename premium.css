@@ -173,6 +173,7 @@ html.mf #mpage .tl-min span{border-radius:8px;padding:3px 6px;font-size:12px;bac
 html.mf #mpage .tl-name{font-size:13px}
 html.mf #mpage .tl-head{display:none}
 html.mf #mpage .mp-res{direction:rtl}
+html.mf[dir="ltr"] #mpage .mp-res,html.mf[dir="ltr"] #mpage .mp-pso .n{direction:ltr}   /* الإنجليزية: المضيف يسار فنتيجته يسار (2026-12-01 «ليش العكس») */
 html.mf #mpage .fmx-says{display:flex;flex-direction:column;gap:0}
 html.mf #mpage .fmx-says li{margin:0;padding-block:1px}
 html.mf #mpage .tl-row{min-height:46px}
