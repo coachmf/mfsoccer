@@ -2340,7 +2340,7 @@ html[dir="ltr"] .tl-ev.a .tl-card{text-align:right;align-items:flex-end}
 <!-- كأس الخليج 27: قسم مستقل ببيانات منفصلة (seasons/gulf27) -->
 <link rel="stylesheet" href="gulf.css?v=18">
 <script src="gulf.js?v=52" defer></script>
-<script src="livepush.js?v=20" defer></script>
+<script src="livepush.js?v=21" defer></script>
 <script src="fantasy/js/push.js?v=290" defer></script>
 <script src="notify.js?v=9" defer></script>
 <script src="presence.js?v=1" defer></script>   <!-- حضور فريق العمل: نبضة صامتة إلى presence/<uid>، تقرأها office.html -->
@@ -4501,12 +4501,18 @@ let TX_INFLIGHT = null;   /* معاملة حفظ مباراة ما زالت تع
    إلى /api/match-save، والخادم يدمجها في أحدث نسخة ويكتب بشرط ألا تكون تغيّرت (ويعيد بنفسه بأجزاء من الثانية).
    أي فشل/مهلة → المعاملة القديمة نفسها (آمنة للتكرار: removeMatchByKey + الدمج بالتوقيع). */
 let SAVE_SRV_OFF = 0;   /* بعد فشل الخادم: المعاملة القديمة لدقيقتين */
+/* أساس خطة الإشعارات = المباراة كما هي في السحابة قبل هذا الحفظ (منصور 2026-12-01: «تبديلان — السالمية 46′» وصل مرتين بفارق 27 ث):
+   كان الأساس نسخة المحرّر لحظة فتحه، فإذا حفظ محرّر ثانٍ أحداثاً بعدها رآها هذا الحفظ «جديدة» بعد الدمج وأرسلها مرة ثانية.
+   يُستدعى بعد تحميل نسخة السحابة وقبل applyEdit */
+function pushBase(E0){
+  try{ const fm=(ALL.matches||[]).find(x=>mkey(x)===E0.orig); return fm ? loadEditRaw(fm) : E0.base; }catch(e){ return E0.base; }
+}
 async function txSaveMatchServer(E0){
   const u = (typeof firebase!=="undefined" && firebase.auth) ? firebase.auth().currentUser : null;
   if(!u) return null;
   const sq = JSON.parse(JSON.stringify(SQ_PENDING));
   const merged = mergeEdit(JSON.parse(JSON.stringify(E0)));
-  const lp = (window.LIVEPUSH && E0.base) ? LIVEPUSH.capture(Object.assign({}, merged, {base:E0.base})) : null;
+  const lp = (window.LIVEPUSH && E0.base) ? LIVEPUSH.capture(Object.assign({}, merged, {base:pushBase(E0)})) : null;
   const M = JSON.parse(JSON.stringify(merged));
   applyEdit(M); applyComp(); DATA_SOURCE="إدخال يدوي في الموقع";
   const mm = M.match, cm = compOf(mm);
@@ -4560,7 +4566,7 @@ async function txSaveMatch(E0){
     const d = snap.exists ? snap.data() : null;
     if(d && d.clubs && d.matches) applyData(d, "السحابة (قبل الحفظ)");
     const merged = mergeEdit(JSON.parse(JSON.stringify(E0)));   /* فرقنا فوق أحدث صفوف المباراة */
-    const lp = (window.LIVEPUSH && E0.base) ? LIVEPUSH.capture(Object.assign({}, merged, {base:E0.base})) : null;
+    const lp = (window.LIVEPUSH && E0.base) ? LIVEPUSH.capture(Object.assign({}, merged, {base:pushBase(E0)})) : null;
     applyEdit(JSON.parse(JSON.stringify(merged)));
     applyComp(); DATA_SOURCE="إدخال يدوي في الموقع"; DATA_UPDATED=new Date().toISOString();
     DATA_BY=(FBUSER&&FBUSER.email)||"";

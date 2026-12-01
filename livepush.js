@@ -354,6 +354,13 @@ window.LIVEPUSH = {
       const key = (typeof matchKey === 'function') ? matchKey(m) : [m.comp, m.round, m.home, m.away].join('/');
       if(!this.isOn(key, m)) return;
       const row = Object.assign({}, d);
+      /* الدقيقة المكتوبة بعيدة عن ساعة المباراة بأكثر من 5 دقائق (منصور 2026-12-01: طرد الخضر وصل «93» والصحيح 63 — خطأ كتابة
+         صُحّح قبل الحفظ) — لا إرسال سريع؛ ينتظر حفظ المحرّر فيُرسل بالدقيقة النهائية */
+      if(+row.m >= 1){
+        const pc = (typeof phaseMinute === 'function') ? String(phaseMinute(m) || '') : '';
+        const c0 = parseInt(pc, 10), cA = /\+(\d+)/.exec(pc);
+        if(c0 >= 1 && Math.abs((+row.m + (+row.x || 0)) - (c0 + (cA ? +cA[1] : 0))) > 5) return;
+      }
       if(!(+row.m >= 1)){
         const pm = (typeof phaseMinute === 'function') ? String(phaseMinute(m) || '') : '';
         const mm = parseInt(pm, 10); if(!(mm >= 1)) return;          /* بلا دقيقة ولا ساعة: ننتظر المحرّر */
