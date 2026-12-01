@@ -32,9 +32,9 @@
     const m = L[0], k = safe(() => matchKey(m)) || "";
     const clk = safe(() => mclkHTML(m)) || (m.status === "ht" ? "بين الشوطين" : "مباشر");
     const html = `<span class="pm-lc-dot" aria-hidden="true"></span>
-      <span class="pm-lc-t h">${crestImg(m.home)}<b>${H(m.home)}</b></span>
+      <span class="pm-lc-t h">${crestImg(m.home)}</span>
       <span class="pm-lc-sc" data-pm-sc="${H(k)}" dir="ltr"><b>${+m.hg || 0}</b><i>-</i><b>${+m.ag || 0}</b></span>
-      <span class="pm-lc-t a"><b>${H(m.away)}</b>${crestImg(m.away)}</span>
+      <span class="pm-lc-t a">${crestImg(m.away)}</span>
       <span class="pm-lc-clk">${clk}${L.length > 1 ? ` · +${L.length - 1}` : ""}</span>`;
     card.dataset.k = k;
     card.setAttribute("aria-label", `مباشر: ${m.home} ${+m.hg||0} - ${+m.ag||0} ${m.away}`);
