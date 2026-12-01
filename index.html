@@ -2338,7 +2338,7 @@ html[dir="ltr"] .tl-ev.a .tl-card{text-align:right;align-items:flex-end}
 <!-- كأس الخليج 27: قسم مستقل ببيانات منفصلة (seasons/gulf27) -->
 <link rel="stylesheet" href="gulf.css?v=18">
 <script src="gulf.js?v=52" defer></script>
-<script src="livepush.js?v=18" defer></script>
+<script src="livepush.js?v=19" defer></script>
 <script src="fantasy/js/push.js?v=290" defer></script>
 <script src="notify.js?v=8" defer></script>
 <script src="presence.js?v=1" defer></script>   <!-- حضور فريق العمل: نبضة صامتة إلى presence/<uid>، تقرأها office.html -->
@@ -7427,7 +7427,7 @@ function admLoad(){
   if(ADMX_P) return ADMX_P;
   return (ADMX_P = new Promise((res, rej)=>{
     const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "admin.css?v=4";
-    const s = document.createElement("script"); s.src = "admin.js?v=12";
+    const s = document.createElement("script"); s.src = "admin.js?v=13";
     s.onload = ()=>{ ADMX.ready = true; res(); };
     s.onerror = ()=>{ ADMX_P = null; css.remove(); s.remove(); rej(new Error("admin.js")); };
     document.head.appendChild(css); document.head.appendChild(s);

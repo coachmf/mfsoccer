@@ -1932,7 +1932,12 @@ ADMX.rma = __admRenderMatchAdmin;
     q("[data-mpsk-ok]",b=>b.onclick=()=>{ const k=(EDIT.match.psk||[])[+b.dataset.mpskOk]; if(k){ k.ok=b.dataset.v==="1"; rerender(); } });
     q("[data-mpsk-del]",b=>b.onclick=()=>{ (EDIT.match.psk||[]).splice(+b.dataset.mpskDel,1); rerender(); });
     q("[data-mpso]",el=>{ el.oninput=()=>{ EDIT.match.pso=EDIT.match.pso||{h:"",a:""}; EDIT.match.pso[el.dataset.mpso]=el.value; }; });
-    q("[data-mstatus]",b=>b.onclick=()=>{ const st=b.dataset.mstatus; const was=EDIT.match.status; EDIT.match.status=st; if(["e1","e2","etb"].includes(st)) EDIT.match.et=true;
+    q("[data-mstatus]",b=>b.onclick=()=>{ const st=b.dataset.mstatus; const was=EDIT.match.status;
+      /* «الشوط الأول» قبل الموعد بأكثر من 10 دقائق يحتاج تأكيداً — يرسل «انطلاق المباراة» للجميع (منصور 2026-12-01: ضغطة خاطئة 4:51 والمباراة 5:20) */
+      if(st==="h1" && was!=="h1" && typeof kickoffTS==="function"){ const ts=kickoffTS(EDIT.match);
+        if(ts && ts-Date.now()>10*60e3 && !confirm(`موعد المباراة ${EDIT.match.time||""} — هل بدأت فعلاً؟
+سيصل إشعار «انطلاق المباراة» لكل المتابعين.`)) return; }
+      EDIT.match.status=st; if(["e1","e2","etb"].includes(st)) EDIT.match.et=true;
       if(st!==was) EDIT.match.pst = PH_CLOCK[st] ? Date.now() : 0;   /* بداية ساعة الشوط */
       /* تغيير المرحلة يسجّل حدثاً محايداً مرة واحدة: بداية المباراة/نهاية الشوط الأول/بداية الشوط الثاني/نهاية المباراة */
       const auto=st==="ft" && hasET(EDIT.match) ? [120,"نهاية المباراة"] : (st==="pso"||st==="etb") ? null : PHASE_NOTE[st];

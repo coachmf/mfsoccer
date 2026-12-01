@@ -204,7 +204,9 @@ window.LIVEPUSH = {
                    ft:['ft','صافرة النهاية', m.home + '  ' + this._scoreNow(m, cur.goals) + '  ' + m.away] }[st];
       /* الإضافي والترجيح يصلان الجميع أيضاً مثل الانطلاق والنهاية (منصور 2026-11-26: «بداية الاضافي الاول… وبداية البلنتيات» ما وصلت —
          كانت لمن فتح لوحة التفضيلات فقط، 51 جهازاً من 174). الإضافي الثاني ببصمة مستقلة (et2) حتى لا يُحسب مُرسلاً مع الأول */
-      if(PH) add(st === 'ft' ? 0 : 3, this._sig(PH[3] || PH[0], {r:m.round, comp, club:m.home, p:m.away}), PH[1], PH[2], E(PH[0]), ['ft','h1','e1','e2','etb','pso'].includes(st));   /* الانطلاق يصل الأجهزة القديمة أيضاً (منصور 2026-11-04) */
+      /* الانطلاق ينتظر 15 ث ويُلغى إن رجعت الحالة قبل البداية (منصور 2026-12-01: ضغطة خاطئة على «الشوط الأول» أرسلت الإشعار للجميع) */
+      if(PH && st === 'h1') this._armKo(this._sig(PH[0], {r:m.round, comp, club:m.home, p:m.away}), PH[1], PH[2], m, E(PH[0]));
+      else if(PH) add(st === 'ft' ? 0 : 3, this._sig(PH[3] || PH[0], {r:m.round, comp, club:m.home, p:m.away}), PH[1], PH[2], E(PH[0]), ['ft','h1','e1','e2','etb','pso'].includes(st));   /* الانطلاق يصل الأجهزة القديمة أيضاً (منصور 2026-11-04) */
     }
     /* الوقت بدل الضائع: يُرسل مرة واحدة بعد أن يثبت الرقم 10 ثوانٍ (منصور 2026-11-04: كان يرسل +1 والمحرّر لا يزال يزيد إلى +5) —
        لا يدخل خطة الحفظة؛ مؤقت مستقل يرسل القيمة الأخيرة */
@@ -290,6 +292,25 @@ window.LIVEPUSH = {
       this._mark(sent);
       if(typeof toast === 'function') toast('أُرسل ' + sent.length + ' إشعاراً للمشتركين','ok');
     }
+  },
+
+  /* مؤقت الانطلاق: يُرسل بعد 15 ث فقط إن بقيت المباراة قد بدأت (المحرّر أو نسخة الموقع)؛ الرجوع إلى «قبل البداية» يلغيه بلا بصمة */
+  _koT: {},
+  _armKo(sig, title, body, m, ev){
+    if(this._koT[sig] || this._seen(sig)) return;
+    const key = (typeof matchKey === 'function') ? matchKey(m) : '';
+    this._koT[sig] = setTimeout(() => {
+      delete this._koT[sig];
+      if(this._seen(sig)) return;
+      let st = m.status || '';
+      try{
+        if(typeof EDIT !== 'undefined' && EDIT && EDIT.match && (typeof matchKey !== 'function' || matchKey(EDIT.match) === key)) st = EDIT.match.status || '';
+        else if(typeof ALL !== 'undefined' && ALL && ALL.matches && typeof matchKey === 'function'){ const x = ALL.matches.find(y => matchKey(y) === key); if(x) st = x.status || ''; }
+      }catch(e){}
+      if(!['h1','ht','h2','e1','e2','etb','pso','ft'].includes(st)) return;
+      this._mark([sig]);
+      this.send([{ pri:3, sig, title, body, ev, legacy:true, url:'/#m/' + key }], m, true);
+    }, 15000);
   },
 
   /* مؤقت الوقت بدل الضائع: كل تغيير في الرقم يعيد العدّ؛ بعد 10 ث بلا تغيير يُرسل الرقم الحالي من المحرّر */
