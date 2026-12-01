@@ -734,7 +734,10 @@ const ADMIN = {
     const st=DB.state;
     /* تنظيف: لاعب «بانتظار التأكيد» صار موجوداً في القائمة المنشورة (أُكّد من جهاز آخر أو نُشر مع اللعبة) — القائمة محلية على الجهاز فكانت تبقى قديمة (منصور 2026-09-17) */
     if(Array.isArray(st.pending) && st.pending.length && st.fromCloud){
-      const has=p=>(st.players||[]).some(x=>x.club===p.club && MFSYNC.norm(x.name)===MFSYNC.norm(p.name));
+      /* + الاسم البديل (MFSYNC.ALIAS) أو نفس النادي ونفس رقم القميص للاعب منشور (منصور 2026-12-01: «خالد محمد سعدون» ظل يظهر وهو «خالد محمد» #15 — «حط تجاهل عشان مايطلع») */
+      const al=p=>{ const v=MFSYNC.ALIAS && MFSYNC.ALIAS[p.club+'|'+String(p.name||'').trim()]; return v ? MFSYNC.norm(v) : null; };
+      const has=p=>(st.players||[]).some(x=>x.club===p.club && x.status!=='u' && (MFSYNC.norm(x.name)===MFSYNC.norm(p.name) || MFSYNC.norm(x.name)===al(p)
+        || (+p.shirt>0 && +x.shirt===+p.shirt)));
       const before=st.pending.length; st.pending=st.pending.filter(p=>!has(p));
       if(st.pending.length!==before) DB.save();
     }
