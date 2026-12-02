@@ -950,7 +950,8 @@ const TEAM = {
   detOf(res){ return (res && res.rows || []).map(r=>[r.pid, +r.pts||0, +r.eff||0, r.cap?1:0, r.bench?1:0]); },
   fromHistory(hist, gw, picks, st){
     st=st||DB.state; const h=(hist||[]).find(x=>+x.gw===+gw); if(!h || !Array.isArray(h.det) || !h.det.length) return null;
-    const rows=h.det.map(([pid,pts,eff,cap,bench])=>({pid, pts, eff, cap:!!cap, bench:!!bench}));
+    /* det صفوف [pid,pts,eff,cap,bench] (كتابة الخادم REST) أو نص "pid|pts|eff|cap|bench" (كتابة المتصفح: الـSDK يرفض المصفوفات المتداخلة، 2026-12-02) */
+    const rows=h.det.map(d=>typeof d==='string'? d.split('|').map((x,i)=>i?+x:x) : d).map(([pid,pts,eff,cap,bench])=>({pid, pts:+pts||0, eff:+eff||0, cap:!!+cap, bench:!!+bench}));
     let coach=null; if(picks && picks.coach && typeof COACH!=='undefined'){ try{ const cp=COACH.points(st, picks.coach, gw); coach={ id:picks.coach, ...cp }; }catch(e){} }
     const capRow=rows.find(r=>r.cap); const capP=capRow && DB.player(capRow.pid);
     return { total:+h.pts||0, rows, benchPts:+h.benchPts||0, chip:h.chip||null, hits:+h.hits||0, coach, capName: capP? capP.name : '—', stored:true };

@@ -1137,7 +1137,10 @@ const CLOUD = {
       const hist=(r.data.history||[]).filter(h=>h.gw!==gw).concat([Object.assign({
         gw, pts:r.res.total, benchPts:r.res.benchPts, rank:r.rank,
         chip:r.res.chip||null, hits:r.res.hits||0
-      }, det ? {det} : {})]).sort((a,b)=>a.gw-b.gw);
+      }, det ? {det} : {})]).sort((a,b)=>a.gw-b.gw)
+        /* منصور 2026-12-02 «اعادة احتساب عدلها»: سجل الخادم يحفظ det مصفوفات متداخلة (REST يقبلها) والـSDK يرفضها
+           («Nested arrays are not supported») فكانت إعادة الاحتساب تفشل كلها — نكتبها نصوصاً، وengine.fromHistory يقرأ الصيغتين */
+        .map(h=>Array.isArray(h.det) && h.det.some(Array.isArray) ? Object.assign({}, h, {det:h.det.map(x=>Array.isArray(x)? x.join('|') : x)}) : h);
       GWADMIN.rollover(r.team, gw, st);
       const team = JSON.parse(JSON.stringify(r.team));           // لا undefined في Firestore
       board.push(this.boardRow(r.uid, r.data, hist, hist.reduce((s,h)=>s+(h.pts||0), 0)));
