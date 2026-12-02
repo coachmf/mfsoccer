@@ -96,10 +96,10 @@
      • موسم مشترك بين مرحلتين متتاليتين يُحسب للمرحلة اللاحقة (السابقة تنتهي قبله)، وإن كانت السابقة موسماً واحداً
        تبدأ اللاحقة بعده؛ وإن كانتا موسماً واحداً كلتاهما (ناديان فعلاً في موسم) يبقى كما هو */
   const prevS = s => { const y = yr(s) - 1; return String(s).includes("/") ? `${y}/${String(y + 1).slice(2)}` : String(y); };
-  function tidy(st) {
+  function tidy(st, exact) {   /* exact = مسيرة أدخلها المدير يدوياً: كل مرحلة حقيقية (مشاري الكندري نفسه: العربي نصف 2016/17 ثم السالمية) فلا إخفاء */
     const out = st.map(x => Object.assign({}, x, { seasons: x.seasons.slice() }));
     const shares = (a, b) => a && b && a.from && b.from && !a.youth && !b.youth && a.seasons.some(s => b.seasons.includes(s));
-    const vis = out.filter((x, i) => !(x.from && x.n === 1 && !x.loan && !x.youth && !x.current && (x.kind === "back" || x.kind === "return")
+    const vis = out.filter((x, i) => exact || !(x.from && x.n === 1 && !x.loan && !x.youth && !x.current && (x.kind === "back" || x.kind === "return")
       && (shares(x, out[i - 1]) || shares(x, out[i + 1]))));
     for (let i = 1; i < vis.length; i++) {
       const a = vis[i - 1], b = vis[i];
@@ -247,7 +247,7 @@
         ${S.loans ? `<div><b>${S.loans}</b><small>${S.loans === 1 ? "إعارة" : S.loans === 2 ? "إعارتان" : "إعارات"}</small></div>` : ""}
         ${S.abroad ? `<div><b>${S.abroad}</b><small>${S.abroad === 1 ? "نادٍ خارجي" : "أندية خارجية"}</small></div>` : ""}
       </div>` : "";
-    const view = tidy(st);
+    const view = tidy(st, !!rows.edited);
     return `${sum}<ol class="cr-tl">${view.slice().reverse().map((x, k) => stageHTML(x, view.length - 1 - k)).join("")}</ol>${edBtn}`;
   }
 
