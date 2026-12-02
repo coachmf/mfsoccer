@@ -108,6 +108,23 @@
       else if (b.from !== b.to) { b.seasons = b.seasons.filter(s => s !== b.from); b.from = next(b.from); }
       a.n = new Set(a.seasons).size; b.n = new Set(b.seasons).size;
     }
+    /* منصور «وصلح كل مسيرات اللاعبين الي عندهم overlap»: ناديان فعلاً في موسم واحد (ضاحي الشمري: الشباب ثم النصر 2025/26)
+       → الأول يُكتب بسنة بداية الموسم (النصف الأول) والأخير بسنة نهايته (النصف الثاني)، فلا يتكرر الموسم نفسه */
+    for (let i = 0; i < vis.length; i++) {
+      const one = x => x && x.from && x.from === x.to && x.n === 1 && !x.youth && String(x.from).includes("/");
+      if (!one(vis[i])) continue;
+      let j = i; while (one(vis[j + 1]) && vis[j + 1].from === vis[i].from) j++;
+      if (j > i) { vis[i].half = 1; vis[j].half = 2; i = j; }
+    }
+    /* نصف ثانٍ ثم نصف أول للموسم التالي بالنادي نفسه (سعد العذاب: الشباب إعارة 2025 ثم الشباب نهائياً 2025) = محطة واحدة */
+    const lab = x => x.half ? yr(x.from) + x.half - 1 : null;
+    for (let i = vis.length - 1; i > 0; i--) {
+      const a = vis[i - 1], b = vis[i];
+      if (a.half === 2 && b.half === 1 && lab(a) === lab(b) && a.club === b.club) {
+        b.half = 0; b.from = a.from; b.seasons = [...a.seasons, ...b.seasons]; b.n = new Set(b.seasons).size;
+        b.yfrom = lab(a); b.loan = a.loan && b.loan; vis.splice(i - 1, 1);
+      }
+    }
     return vis;
   }
 
@@ -131,13 +148,15 @@
   }
   const years = x => {
     if (!x.from) return `<b>الآن</b>`;
+    if (x.half) return `<b>${yr(x.from) + x.half - 1}</b>`;
+    if (x.yfrom) return x.current ? `<b>${x.yfrom}</b><i>–</i><b>الآن</b>` : `<b>${x.yfrom}</b><i>–</i><b>${yr(x.to) + 1}</b>`;
     if (!String(x.from).includes("/")) { const a = yr(x.from), b = yr(x.to); return x.current ? `<b>${a}</b><i>–</i><b>الآن</b>` : a === b ? `<b>${a}</b>` : `<b>${a}</b><i>–</i><b>${b}</b>`; }
     const a = yr(x.from), b = yr(x.to) + 1;
     return x.current ? `<b>${a}</b><i>–</i><b>الآن</b>` : (a + 1 === b && x.n <= 1 ? `<b>${x.from.slice(0, 4)}/${x.from.slice(5)}</b>` : `<b>${a}</b><i>–</i><b>${b}</b>`);
   };
   function stageHTML(x, i) {
     const c = clubOf(x.club), cname = DB().cn[c.cc] || (c.cc === "kw" ? "الكويت" : "");
-    const period = x.from ? (x.from === x.to ? `موسم ${x.from}` : `${x.from} – ${x.to}`) : "منذ هذا الموسم";
+    const period = x.from ? (x.from === x.to ? `موسم ${x.from}${x.half ? (x.half === 1 ? " · النصف الأول" : " · النصف الثاني") : ""}` : `${x.from} – ${x.to}`) : "منذ هذا الموسم";
     return `<li class="cr-st${x.current ? " cur" : ""}${x.loan ? " loan" : ""}${x.youth ? " youth" : ""}" data-cr-i="${i}">
       <span class="cr-dot" aria-hidden="true"></span>
       <button type="button" class="cr-card" aria-expanded="false">
