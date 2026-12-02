@@ -42,6 +42,7 @@ window.MXDAY = (function(){
       return {key:"c:"+c, name:c==="الدوري"?"الدوري الممتاز":c, ord:i<0?50:i, logo, kind:"c", id:c}; }
     if(it.e){ const c=it.c, n=NT.indexOf(c.id);
       return {key:"e:"+c.id, name:c.name, ord:n>=0?100+n:200+EXT_COMPS.indexOf(c), logo:EXT_LOGO.has(c.id)?`assets/comps/${c.id}.webp`:"", kind:"e", id:c.id}; }
+    if(it.d1) return {key:"d1", name:"دوري الدرجة الأولى", ord:0.5, logo:"assets/comps/div1.webp", kind:"d1", id:"div1"};   /* بعد الممتاز مباشرة */
     return {key:"am", name:"دوري الهواة", ord:300, logo:"assets/comps/amateur.webp", kind:"am", id:"amateur"};
   }
   function collect(){
@@ -54,10 +55,13 @@ window.MXDAY = (function(){
       out.push({d:e.d, ts:new Date(e.d+"T"+(normTime(e.time)||"23:59")+":00").getTime(), e, c, a, b});
     }));
     if(typeof amItems==="function") amItems(()=>true).forEach(x=>out.push(x));
+    /* دوري الدرجة الأولى (منصور 2026-12-03: «هني مو موجودين ليش») — من div1.js، المباريات المؤجلة بلا تاريخ لا تظهر */
+    if(window.DIV1 && DIV1.count){ DIV1.count(); const d=DIV1.data && DIV1.data();
+      ((d && d.matches)||[]).forEach(m=>{ if(m && m.date) out.push({d:m.date, ts:new Date(m.date+"T"+(normTime(m.time)||"23:59")+":00").getTime(), d1:m}); }); }
     out.forEach(it=>{ it.sec=secOf(it); });
     return out;
   }
-  function teamsOf(it){ return it.m ? [it.m.home, it.m.away] : it.e ? [it.a.n, it.b.n] : [it.am.home, it.am.away]; }
+  function teamsOf(it){ return it.m ? [it.m.home, it.m.away] : it.e ? [it.a.n, it.b.n] : it.d1 ? [it.d1.home, it.d1.away] : [it.am.home, it.am.away]; }
   const myTeams = () => { try{ return (window.NPREF && NPREF.prefs && NPREF.prefs.teams) || []; }catch(e){ return []; } };
 
   /* نموذج موحّد للكرت: الحالة والنتيجة والمعلومات الثانوية — نفس منطق البطاقات السابقة */
@@ -94,10 +98,11 @@ window.MXDAY = (function(){
       if(gx && gx.ref) x.meta.push({k:"الحكم", t:gx.ref});
       x.rnd = e.n||""; if(gx && gx.k) x.open=`data-mopen="${H(gx.k)}"`;
       return x; }
-    const m=it.am, p=m.hg!=null && m.ag!=null;
-    const cr=c=>{ const s=window.AMATEUR && AMATEUR.crestSrc ? AMATEUR.crestSrc(c) : ""; return s?`<div class="crest has-logo" style="background:transparent"><img src="${s}" alt="" decoding="async"></div>`:`<div class="crest">${H(String(c).slice(0,2))}</div>`; };
+    const d1=!!it.d1, m=it.d1||it.am, p=m.hg!=null && m.ag!=null;
+    const cr=c=>{ const s=d1 ? (window.DIV1 && DIV1.crestSrc ? DIV1.crestSrc(c) : "") : (window.AMATEUR && AMATEUR.crestSrc ? AMATEUR.crestSrc(c) : ""); return s?`<div class="crest has-logo" style="background:transparent"><img src="${s}" alt="" decoding="async"></div>`:`<div class="crest">${H(String(c).slice(0,2))}</div>`; };
     x.st = p ? "done" : "soon"; x.time = m.time||""; if(p){ x.sc = scp(m.hg, m.ag); x.w = +m.hg>+m.ag ? "h" : +m.ag>+m.hg ? "a" : ""; }
     x.h = `${cr(m.home)}<b>${H(m.home)}</b>`; x.a = `${cr(m.away)}<b>${H(m.away)}</b>`;
+    if(d1){ if(m.venue) x.meta.push({t:m.venue}); x.rnd = `الجولة ${+m.round||1}`; x.open = 'data-d1-open="1"'; return x; }
     x.meta.push({t:m.venue||"ملعب مشرف"});   /* منصور 2026-11-26: «دوري الهواة دايماً خلّه ملعب مشرف» */
     x.rnd = `الجولة ${+m.round||1}`; x.open = 'data-am-open="1"';
     return x;
@@ -191,7 +196,7 @@ window.MXDAY = (function(){
             <span class="mxd-tt"><b>${H(g.sec.name)}</b><small>${rs.length===1?`<span>${H(rs[0])}</span>`:""}<span>${cnt(g.L.length)}</span>${live?`<span class="lv">${live===1?"مباراة جارية":live+" جارية"}</span>`:""}</small></span>
             <i class="mxd-cv">${IC.chev}</i>
           </button>
-          <button type="button" class="mxd-cp" data-mxd-comp-open="${H(g.sec.key)}" aria-label="${g.sec.kind==="am"?"النتائج والترتيب":"صفحة البطولة"}" title="${g.sec.kind==="am"?"النتائج والترتيب":"صفحة البطولة"}">${IC.go}</button>
+          <button type="button" class="mxd-cp" data-mxd-comp-open="${H(g.sec.key)}" aria-label="${g.sec.kind==="am"||g.sec.kind==="d1"?"النتائج والترتيب":"صفحة البطولة"}" title="${g.sec.kind==="am"||g.sec.kind==="d1"?"النتائج والترتيب":"صفحة البطولة"}">${IC.go}</button>
         </div>
         <div class="mxd-cards"${col?" hidden":""}>${g.L.map(z=>cardHTML(z.it, z.x, z.fav && !S.fav)).join("")}</div>
       </section>`;
@@ -255,6 +260,7 @@ window.MXDAY = (function(){
   function openComp(key){
     const V=document.getElementById("v-matches");
     if(key==="am"){ if(window.AMATEUR && AMATEUR.openMatches) AMATEUR.openMatches(); return; }
+    if(key==="d1"){ if(window.DIV1 && DIV1.openMatches) DIV1.openMatches(); return; }
     const [k,id]=[key.slice(0,1), key.slice(2)];
     const o = k==="c" ? V.querySelector(`.mx-comp [data-comp="${CSS.escape(id)}"]`) : V.querySelector(`.mx-comp [data-ext="${CSS.escape(id)}"]`);
     if(o){ o.click(); window.scrollTo({top:0}); }
@@ -272,7 +278,7 @@ window.MXDAY = (function(){
     V.querySelectorAll("[data-mxd-calx]").forEach(b=>b.onclick=()=>{ S.cal=null; redraw(); const c=document.querySelector("#v-matches [data-mxd-cal]"); if(c) c.focus({preventScroll:true}); });
     V.querySelectorAll("[data-mxd-cm]").forEach(b=>b.onclick=()=>{ let [Y,M]=S.cal.split("-").map(Number); M+= +b.dataset.mxdCm; if(M<1){M=12;Y--;} if(M>12){M=1;Y++;} S.cal=`${Y}-${p2(M)}`; redraw(); });
     if(V.id==="mxdCal") V.onkeydown=e=>{ if(e.key==="Escape"){ S.cal=null; redraw(); } };
-    V.querySelectorAll(".mxd-c[data-mopen], .mxd-c[data-am-open]").forEach(a=>a.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); a.click(); } });
+    V.querySelectorAll(".mxd-c[data-mopen], .mxd-c[data-am-open], .mxd-c[data-d1-open]").forEach(a=>a.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); a.click(); } });
     /* السحب أفقياً على القائمة = اليوم التالي/السابق (RTL: السحب يميناً يتقدّم) */
     const L=V.querySelector(".mxd-list"); if(!L || L.dataset.sw) return; L.dataset.sw="1"; let x0=null, y0=0, t0=0;
     L.addEventListener("touchstart", e=>{ const p=e.touches[0]; x0=p.clientX; y0=p.clientY; t0=Date.now(); }, {passive:true});

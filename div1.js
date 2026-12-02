@@ -227,8 +227,13 @@ D1.todayRows = iso => { if(!DATA) DATA = normalize(null);
       <span class="hm-td-team h">${cr(m.home)}<b>${H(m.home)}</b></span>
       <span class="hm-td-mid">${mid}</span>
       <span class="hm-td-team a"><b>${H(m.away)}</b>${cr(m.away)}</span></button>`; }).join(""); };
+D1.crestSrc = crestSrc;
+/* صفحة المباريات حسب اليوم (mxday.js، منصور 2026-12-03): الضغط على بطاقة/قسم الدرجة الأولى يفتح «المباريات» */
+D1.openMatches = () => { VIEW.tab = "matches"; if(document.querySelector("#v-div1.on")) render(); else if(typeof go==="function") go("div1"); };
+document.addEventListener("click", e=>{ if(e.target.closest && e.target.closest("[data-d1-open]")) D1.openMatches(); });
 D1.count = () => { if(!DATA) DATA = normalize(null); return DATA.matches.length; };
 function repaint(){ if(document.querySelector("#v-div1.on")) render(); paintAdmin();
+  if(document.querySelector("#v-matches.on") && typeof renderMatches==="function") try{ renderMatches(); }catch(e){}
   if(document.querySelector("#v-home.on") && typeof window.renderHome==="function") try{ (window.renderHomeSoon||window.renderHome)(); }catch(e){} }
 /* كشف نادي الدرجة الأولى لصفحة المباراة («القائمة») ومحرّر التشكيلة في الموقع — مباريات الكأس (منصور 2026-10-29: خيطان × اتحاد الشرطة «لم يُرفع كشف») */
 const POS_CODE = {"حارس مرمى":"GK","قلب دفاع":"CB","ظهير أيمن":"RB","ظهير أيسر":"LB","مدافع":"D","وسط مدافع":"CDM","وسط محور":"CM","جناح أيمن":"RW","جناح أيسر":"LW","مهاجم":"ST","حارس":"GK","دفاع":"D","وسط":"CM"};
