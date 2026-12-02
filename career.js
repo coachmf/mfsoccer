@@ -147,7 +147,7 @@
   const years = x => {   /* مواسم دائماً: «2016/17» · «2012/13 – 2014/15» · «2025/26 – الآن»؛ السنة الميلادية تبقى سنوات */
     if (!x.from) return `<b>الآن</b>`;
     if (!String(x.from).includes("/")) { const a = yr(x.from), b = yr(x.to); return x.current ? `<b>${a}</b><i>–</i><b>الآن</b>` : a === b ? `<b>${a}</b>` : `<b>${a}</b><i>–</i><b>${b}</b>`; }
-    return x.current ? `<b>${x.from}</b><i>–</i><b>الآن</b>` : x.from === x.to ? `<b>${x.from}</b>` : `<b>${x.from}</b><i>–</i><b>${x.to}</b>`;
+    return x.current ? `<b>${x.from}</b><i>–</i><b>الآن</b>` : `<b>${x.from}</b>`;   /* منصور: «ماله داعي تكتبهم اثنينهم … من الموسم الأول فقط» */
   };
   function stageHTML(x, i) {
     const c = clubOf(x.club), cname = DB().cn[c.cc] || (c.cc === "kw" ? "الكويت" : "");
