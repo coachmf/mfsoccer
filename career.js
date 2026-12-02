@@ -131,7 +131,7 @@
     if (!real.length) return null;
     const clubs = new Set(st.map(x => x.club)).size;
     const seasons = new Set(st.filter(x => !x.youth).flatMap(x => x.seasons)).size;
-    return { clubs, seasons, since: yr((senior[0] || real[0]).from), youthSince: yth.length ? yr(yth[0].from) : 0, loans: st.filter(x => x.loan).length, abroad: new Set(st.filter(x => clubOf(x.club).cc && clubOf(x.club).cc !== "kw").map(x => x.club)).size };
+    return { clubs, seasons, since: (f => String(f).includes("/") ? f : yr(f))((senior[0] || real[0]).from), youthSince: yth.length ? yr(yth[0].from) : 0, loans: st.filter(x => x.loan).length, abroad: new Set(st.filter(x => clubOf(x.club).cc && clubOf(x.club).cc !== "kw").map(x => x.club)).size };
   }
 
   /* ───── العرض ───── */
