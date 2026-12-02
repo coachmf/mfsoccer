@@ -39,6 +39,8 @@
 .cr-tag.ln span{opacity:.8;font-size:.6rem;letter-spacing:.08em}
 .cr-tag.yt{background:rgba(120,170,255,.12);color:#8FB4FF;border:1px solid rgba(120,170,255,.4)}
 .cr-tag.bk{background:rgba(52,195,143,.12);color:#34C38F;border:1px solid rgba(52,195,143,.4)}
+.cr-tag.hf{background:rgba(231,208,147,.12);color:#E7D093;border:1px solid rgba(231,208,147,.4)}
+[data-theme="light"] .cr-tag.hf{color:#8a6d2b;border-color:rgba(138,109,43,.45)}
 .cr-club{grid-area:club;display:flex;align-items:center;gap:10px;min-width:0}
 .cr-club .crest{width:38px;height:38px;flex:none}
 .cr-flag{width:38px;height:38px;flex:none;border-radius:10px;display:grid;place-items:center;overflow:hidden;background:rgba(255,255,255,.08)}

@@ -101,30 +101,28 @@
     const shares = (a, b) => a && b && a.from && b.from && !a.youth && !b.youth && a.seasons.some(s => b.seasons.includes(s));
     const vis = out.filter((x, i) => exact || !(x.from && x.n === 1 && !x.loan && !x.youth && !x.current && (x.kind === "back" || x.kind === "return")
       && (shares(x, out[i - 1]) || shares(x, out[i + 1]))));
+    const SN = x => String(x.from).includes("/");   /* موسم أوروبي «2016/17» لا سنة ميلادية «2023» */
+    /* السنة الميلادية (البرازيل…): الموسم المشترك يُحسب للاحقة كما كان */
     for (let i = 1; i < vis.length; i++) {
       const a = vis[i - 1], b = vis[i];
-      if (!shares(a, b) || a.to !== b.from) continue;
+      if (!shares(a, b) || a.to !== b.from || (SN(b) && i < vis.length - 1)) continue;   /* المرحلة الأخيرة (انتقال صيفي للموسم الحالي) تُقصّ أيضاً */
       if (a.from !== a.to) { a.to = prevS(a.to); a.seasons = a.seasons.filter(s => s !== b.from); }
       else if (b.from !== b.to) { b.seasons = b.seasons.filter(s => s !== b.from); b.from = next(b.from); }
       a.n = new Set(a.seasons).size; b.n = new Set(b.seasons).size;
     }
-    /* منصور «وصلح كل مسيرات اللاعبين الي عندهم overlap»: ناديان فعلاً في موسم واحد (ضاحي الشمري: الشباب ثم النصر 2025/26)
-       → الأول يُكتب بسنة بداية الموسم (النصف الأول) والأخير بسنة نهايته (النصف الثاني)، فلا يتكرر الموسم نفسه */
-    for (let i = 0; i < vis.length; i++) {
-      const one = x => x && x.from && x.from === x.to && x.n === 1 && !x.youth && String(x.from).includes("/");
-      if (!one(vis[i])) continue;
-      let j = i; while (one(vis[j + 1]) && vis[j + 1].from === vis[i].from) j++;
-      if (j > i) { vis[i].half = 1; vis[j].half = 2; i = j; }
-    }
-    /* نصف ثانٍ ثم نصف أول للموسم التالي بالنادي نفسه (سعد العذاب: الشباب إعارة 2025 ثم الشباب نهائياً 2025) = محطة واحدة */
-    const lab = x => x.half ? yr(x.from) + x.half - 1 : null;
-    for (let i = vis.length - 1; i > 0; i--) {
+    /* منصور 2026-12-02: «بعضهم سنين و بعضهم مواسم لازم نوحد … مو واضح انه نص موسم» → كل المراحل مواسم (2016/17)،
+       والموسم المشترك بين مرحلتين يبقى في الاثنتين مع شارة صريحة: النصف الأول / النصف الثاني / جزء من الموسم / منتصف الموسم */
+    if (!exact) for (let i = vis.length - 1; i > 0; i--) {   /* النادي نفسه مرتين متتاليتين في موسم واحد (إعارة ثم نهائي) = محطة واحدة */
       const a = vis[i - 1], b = vis[i];
-      if (a.half === 2 && b.half === 1 && lab(a) === lab(b) && a.club === b.club) {
-        b.half = 0; b.from = a.from; b.seasons = [...a.seasons, ...b.seasons]; b.n = new Set(b.seasons).size;
-        b.yfrom = lab(a); b.loan = a.loan && b.loan; vis.splice(i - 1, 1);
+      if (a.club === b.club && SN(b) && shares(a, b) && a.to === b.from) {
+        b.from = a.from; b.seasons = [...a.seasons, ...b.seasons]; b.n = new Set(b.seasons).size; b.loan = a.loan && b.loan; b.kind = a.kind; vis.splice(i - 1, 1);
       }
     }
+    for (let i = 1; i < vis.length; i++) {
+      const a = vis[i - 1], b = vis[i];
+      if (shares(a, b) && a.to === b.from && SN(b)) { a.hEnd = 1; b.hStart = 1; }
+    }
+    vis.forEach(x => { x.hf = x.from === x.to ? (x.hStart && x.hEnd ? "جزء من الموسم" : x.hEnd ? "النصف الأول" : x.hStart ? "النصف الثاني" : "") : (x.hStart ? "منتصف الموسم" : ""); });
     return vis;
   }
 
@@ -146,23 +144,20 @@
     if (c.kw && typeof crest === "function") return SYNC(crest(c.n));
     return `<div class="cr-flag">${c.cc ? `<img src="https://flagcdn.com/w80/${c.cc}.png" alt="" decoding="sync">` : `<b>${H((c.en || c.n).slice(0, 2))}</b>`}</div>`;
   }
-  const years = x => {
+  const years = x => {   /* مواسم دائماً: «2016/17» · «2012/13 – 2014/15» · «2025/26 – الآن»؛ السنة الميلادية تبقى سنوات */
     if (!x.from) return `<b>الآن</b>`;
-    if (x.half) return `<b>${yr(x.from) + x.half - 1}</b>`;
-    if (x.yfrom) return x.current ? `<b>${x.yfrom}</b><i>–</i><b>الآن</b>` : `<b>${x.yfrom}</b><i>–</i><b>${yr(x.to) + 1}</b>`;
     if (!String(x.from).includes("/")) { const a = yr(x.from), b = yr(x.to); return x.current ? `<b>${a}</b><i>–</i><b>الآن</b>` : a === b ? `<b>${a}</b>` : `<b>${a}</b><i>–</i><b>${b}</b>`; }
-    const a = yr(x.from), b = yr(x.to) + 1;
-    return x.current ? `<b>${a}</b><i>–</i><b>الآن</b>` : (a + 1 === b && x.n <= 1 ? `<b>${x.from.slice(0, 4)}/${x.from.slice(5)}</b>` : `<b>${a}</b><i>–</i><b>${b}</b>`);
+    return x.current ? `<b>${x.from}</b><i>–</i><b>الآن</b>` : x.from === x.to ? `<b>${x.from}</b>` : `<b>${x.from}</b><i>–</i><b>${x.to}</b>`;
   };
   function stageHTML(x, i) {
     const c = clubOf(x.club), cname = DB().cn[c.cc] || (c.cc === "kw" ? "الكويت" : "");
-    const period = x.from ? (x.from === x.to ? `موسم ${x.from}${x.half ? (x.half === 1 ? " · النصف الأول" : " · النصف الثاني") : ""}` : `${x.from} – ${x.to}`) : "منذ هذا الموسم";
+    const period = x.from ? (x.from === x.to ? `موسم ${x.from}${x.hf ? " · " + x.hf : ""}` : `${x.from} – ${x.to}`) : "منذ هذا الموسم";
     return `<li class="cr-st${x.current ? " cur" : ""}${x.loan ? " loan" : ""}${x.youth ? " youth" : ""}" data-cr-i="${i}">
       <span class="cr-dot" aria-hidden="true"></span>
       <button type="button" class="cr-card" aria-expanded="false">
         <span class="cr-yr">${years(x)}</span>
         <span class="cr-club">${clubMark(x.club)}<span class="cr-nm"><b>${H(c.n)}</b><small>${H(cname)}${c.en && c.en !== c.n && !c.kw ? ` · <span dir="ltr">${H(c.en)}</span>` : ""}</small></span></span>
-        <span class="cr-tags">${x.current ? `<em class="cr-tag now">النادي الحالي</em>` : ""}${x.loan ? `<em class="cr-tag ln">إعارة</em>` : x.youth ? `<em class="cr-tag yt">فئات سنية</em>` : x.kind === "back" ? `<em class="cr-tag bk">عودة من الإعارة</em>` : ""}</span>
+        <span class="cr-tags">${x.current ? `<em class="cr-tag now">النادي الحالي</em>` : ""}${x.loan ? `<em class="cr-tag ln">إعارة</em>` : x.youth ? `<em class="cr-tag yt">فئات سنية</em>` : x.kind === "back" ? `<em class="cr-tag bk">عودة من الإعارة</em>` : ""}${x.hf ? `<em class="cr-tag hf">${x.hf}</em>` : ""}</span>
       </button>
       <div class="cr-more" hidden>
         <div><small>الفترة</small><b dir="ltr">${H(period)}</b></div>
