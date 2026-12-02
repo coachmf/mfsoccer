@@ -207,10 +207,8 @@
       <div class="mf-hub-hd"><b>الأقسام</b>${season?`<span class="mf-hub-season">الموسم ${esc(season)}</span>`:""}<button type="button" class="mf-ib" data-hub-close aria-label="إغلاق">${IC.close}</button></div>
       ${groups}
       ${localHTML()}
-      ${kfa?`<div class="mf-hub-sec"><h3>المنتخب الوطني</h3><div class="mf-nt">
+      ${kfa?`<div class="mf-hub-sec"><h3>المنتخب الوطني</h3><div class="mf-nt">   <!-- منصور 2026-12-03: حذف تحت 17 وقدامى الخليج من الأقسام (مبارياتهم تبقى بصفحة المباريات) -->
         <button type="button" data-hub-club="${esc(kfa)}">${kfaImg?`<img src="${kfaImg}" alt="" width="40" height="40">`:""}<span>الاتحاد الكويتي</span></button>
-        <button type="button" data-hub-ext="u17asia"><img class="mf-nt-sq" src="assets/comps/u17asia.webp" alt="" width="40" height="40"><span>تصفيات كأس آسيا تحت 17</span></button>
-        <button type="button" data-hub-ext="vetgulf"><img class="mf-nt-sq" src="assets/comps/vetgulf.webp" alt="" width="40" height="40"><span>كأس الخليج لقدامى اللاعبين</span></button>
       </div></div>`:""}
       ${extHTML()}
       ${clubs.length?`<div class="mf-hub-sec"><h3>الأندية</h3><div class="mf-crests">${clubs.map(c=>{ const s=crestSrc(c);
