@@ -3649,6 +3649,14 @@ const mclkHTML = m => { const P=m&&PH_CLOCK[m.status]; if(!P||!+m.pst) return ""
   return `<span class="mclk" dir="ltr" data-ph="${m.status}" data-pst="${+m.pst}" data-ad="${+m[P[2]]||0}">${phaseMinute(m)}</span>`; };
 setInterval(()=>document.querySelectorAll(".mclk[data-pst]").forEach(el=>{ const P=PH_CLOCK[el.dataset.ph]; if(!P) return;
   const v=phaseMinute({status:el.dataset.ph, pst:el.dataset.pst, [P[2]]:el.dataset.ad}); if(el.textContent!==v) el.textContent=v; }), 10000);
+/* عدّاد الاستراحة في صفحة المباراة (منصور 2026-12-05: «ابيه يطلع بصفحة المباراة»): 15:00 تنازلياً من ضغطة المحرّر «بين الشوطين» (htt)،
+   ثم «تأخير +1:42» حتى يبدأ الشوط الثاني. يختفي إن مرّت ساعة كاملة (ضغطة منسية) */
+const HT_SEC = 15*60;
+const htClkTxt = t => { const r=HT_SEC-Math.floor((Date.now()-t)/1000), a=Math.abs(r), v=Math.floor(a/60)+":"+String(a%60).padStart(2,"0"); return r>=0 ? v : "تأخير +"+v; };
+const htclkHTML = m => { const t=+(m&&m.htt); if(!m || m.status!=="ht" || !t || Date.now()-t > 75*60000) return "";
+  return `<span class="htclk${Date.now()-t>HT_SEC*1000?" late":""}" data-htt="${t}">${htClkTxt(t)}</span>`; };
+setInterval(()=>document.querySelectorAll(".htclk[data-htt]").forEach(el=>{ const t=+el.dataset.htt, v=htClkTxt(t), late=Date.now()-t>HT_SEC*1000;
+  if(el.textContent!==v) el.textContent=v; if(el.classList.contains("late")!==late) el.classList.toggle("late",late); }), 1000);
 /* في البطاقات: الدقيقة وحدها حين تجري الساعة (منصور 2026-10-09: «بس تحط الدقيقة بدون الشوط»)، و«بين الشوطين» في الاستراحة */
 const liveStHTML = (ph, m) => ph==="ht" ? '<span class="mc-st ht">بين الشوطين</span>' : `<span class="mc-st live"><i></i>${(m&&mclkHTML(m))||LIVE_PH_AR[ph]||"جارية الآن"}</span>`;
 /* مرحلة جارية «عالقة» (منصور 2026-10-12): الكويت×الجهراء ج3 بقيت «الشوط الأول» شهراً فظهرت «جارية الآن» واختفت تقييماتها.
@@ -12511,6 +12519,8 @@ html.mf .mf-ib.mf-bell.on{color:var(--mf-gold,#E7D093);border-color:rgba(231,208
 .motm-avg .crest{width:22px;height:22px}
 @media(max-width:420px){.motm-lists{grid-template-columns:1fr}}
 .mp-st.ht{color:#f2c94c}
+.htclk{font-variant-numeric:tabular-nums;font-weight:800;direction:ltr;unicode-bidi:isolate}
+.htclk.late{color:#ff8a80;direction:rtl}
 .xev-ico{display:inline-grid;place-items:center;margin-inline-end:5px;vertical-align:-2px}
 .xev-ico.ch{color:#f2994a}.xev-ico.nt{color:#8fb3d4}
 .xev-ico.var{font-family:var(--display);font-size:.56rem;font-weight:800;color:#0b1f3a;background:#cfe7ff;border-radius:3px;padding:1px 3px;letter-spacing:.02em}
@@ -15560,7 +15570,7 @@ function mpHeader(m){
                : `<span class="mp-res"><b>${m.hg}</b><i>-</i><b>${m.ag}</b></span>`}
         ${!soon && psoOf(m) ? `<span class="mp-pso">ركلات الترجيح <span class="n"><b>${psoOf(m).h}</b><i>-</i><b>${psoOf(m).a}</b></span></span>`
           : !soon && hasET(m) && matchOver(m) ? `<span class="mp-pso">بعد الأشواط الإضافية</span>` : ""}
-        <span class="mp-st${stLive?" live":m.status==="ht"?" ht":soon?" soon":""}">${stLive?"<i></i>":""}${st}${mclkHTML(m)?` · ${mclkHTML(m)}`:""}${addH}</span>
+        <span class="mp-st${stLive?" live":m.status==="ht"?" ht":soon?" soon":""}">${stLive?"<i></i>":""}${st}${mclkHTML(m)?` · ${mclkHTML(m)}`:""}${htclkHTML(m)?` · ${htclkHTML(m)}`:""}${addH}</span>
       </div>
       ${team(m.away)}
     </div>
