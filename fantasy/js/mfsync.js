@@ -473,7 +473,7 @@ const MFSYNC = {
         if(cid!==h && cid!==a) return;
         const pl=this.resolvePlayer(c.p, cid, report); if(!pl) return;
         const red = c.type!=='إنذار';
-        f.cards.push({name:pl.name, pid:pl.id, club:cid, type: red?'r':'y', ...(red && +c.m>0 ? {min:+c.m} : {}), ...(c.type==='إنذار ثانٍ'?{second:true}:{})});
+        f.cards.push({name:pl.name, pid:pl.id, club:cid, type: red?'r':'y', ...(red && +c.m>0 ? {min:+c.m} : {}), ...(c.type==='إنذار ثانٍ'?{second:true}:{}), ...(c.ann?{ann:1}:{})});
         report.cards++;
       });
       /* الطرد بإنذارين = -3 فقط (يُحذف الإنذار الأول) — أياً كان ترتيب إدخال البطاقتين (منصور 2026-09-30) */

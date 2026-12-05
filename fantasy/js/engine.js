@@ -651,7 +651,7 @@ function genMatchStats(st, fx){
   // كرت لمن ليس في التشكيلة ولا التبديلات (والتشكيلة معروفة): كرت من الدكة — لا مشاركة ولا خصم
   const listed=(name,clubId,pid)=>{ const lu=(fx.lineups||{})[clubId]; if(!lu) return true; const p=find(name,clubId,pid); return !!(p && (lu[p.id] || fx.stats[clubId][p.id])); };
   (fx.cards||[]).forEach(c=>{ if(!listed(c.name,c.club,c.pid)) return; const r=rowFor(c.name,c.club,c.pid); if(!r) return;
-    if(c.type==='r'){ r.rc++;
+    if(c.type==='r'){ if(!c.ann) r.rc++;   /* ann = طرد أُلغي بالاستئناف: لا خصم، لكن دقائقه تنتهي (منصور 2026-12-05) */
       /* الطرد ينهي دقائقه (منصور 2026-09-30): كان المطرود في الدقيقة 10 يأخذ 90 دقيقة وشباكاً نظيفة */
       const cm=Math.min(FPL_MATCH_MIN, +c.min||0); if(cm>0 && (r.off==null || cm<r.off)){ r.off=cm; r.min=Math.max(1, cm-(r.on||0)); } }
     else r.yc++; });
