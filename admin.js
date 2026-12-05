@@ -1517,6 +1517,12 @@ ADMX.rma = __admRenderMatchAdmin;
         </div>`}`;
   }
   /* مرحلة المباراة والوقت بدل الضائع أعلى تبويب الأحداث (منصور 2026-11-02: «لسهولة الإدخال») */
+  const HT_LEN = 15*60;   /* عدّاد الاستراحة: 15:00 تنازلياً من ضغطة «بين الشوطين»، ثم بالسالب (−0:42) حتى يُضغط «الشوط الثاني» (منصور 2026-12-05) */
+  const htLeft = t => HT_LEN - Math.floor((Date.now()-t)/1000);
+  const htFmt = s => { const a=Math.abs(s); return (s<0?"−":"")+Math.floor(a/60)+":"+String(a%60).padStart(2,"0"); };
+  if(!window.__mxHtTick) window.__mxHtTick = setInterval(()=>document.querySelectorAll(".mx-htc[data-htt]").forEach(el=>{
+    const s=htLeft(+el.dataset.htt), b=el.querySelector("b"), late=s<0; if(b) b.textContent=htFmt(s);
+    if(el.classList.contains("late")!==late){ el.classList.toggle("late",late); const l=el.querySelector(".mx-lbl"); if(l) l.textContent=late?"تأخير بداية الشوط الثاني":"الوقت المتبقي للاستراحة"; } }), 1000);
   function liveCards(){
     const m=EDIT.match;
     return `<div class="mx-card"><h3>مرحلة المباراة<small>تظهر للجمهور كحالة المباراة</small></h3>
@@ -1524,6 +1530,9 @@ ADMX.rma = __admRenderMatchAdmin;
         ${isKO(m)?`<div class="mx-phase ko" style="margin-top:8px">${PHASES_KO.map(([k,t])=>`<button class="mx-ph${(m.status||"")===k?" on":""}" data-mstatus="${k}">${t}</button>`).join("")}</div>`:""}
         ${PH_CLOCK[m.status]&&+m.pst?`<div class="mx-clk"><span class="mx-lbl">الدقيقة عند الجمهور</span>${mclkHTML(m)}
           <span class="mx-clk-adj"><button type="button" class="mx-ghost" data-mclk="-1">− دقيقة</button><button type="button" class="mx-ghost" data-mclk="1">+ دقيقة</button></span></div>`:""}
+        ${m.status==="ht"&&+m.htt?`<div class="mx-htc${htLeft(+m.htt)<0?" late":""}" data-htt="${+m.htt}"><span class="mx-lbl">${htLeft(+m.htt)<0?"تأخير بداية الشوط الثاني":"الوقت المتبقي للاستراحة"}</span><b dir="ltr">${htFmt(htLeft(+m.htt))}</b>
+          <span class="mx-clk-adj"><button type="button" class="mx-ghost" data-mhtt="-1">− دقيقة</button><button type="button" class="mx-ghost" data-mhtt="1">+ دقيقة</button></span></div>`:""}
+        ${m.status!=="ht"&&+m.htd>0?`<p class="mx-htd">مدة الاستراحة <b dir="ltr">${htFmt(+m.htd)}</b>${+m.htd>HT_LEN?` · تأخير <b dir="ltr">${htFmt(+m.htd-HT_LEN)}</b>`:""}</p>`:""}
         <p class="mx-hint">اضغط «الشوط الأول» مع صافرة البداية فتبدأ الدقيقة عند الجمهور وتُحفظ المباراة فوراً. تقف الساعة عند 45 (و90) حتى تُدخل الوقت بدل الضائع فتكمل 45+1، 45+2… ثم اختر «بين الشوطين» و«الشوط الثاني» و«انتهت» في وقتها. «− / + دقيقة» لتصحيح الساعة إن تأخّرت الضغطة.</p></div>
       ${m.status==="pso"?`<div class="mx-card"><h3>ركلات الترجيح<small>سجّل كل ركلة لحظة تنفيذها</small></h3>${pskBox(m)}</div>`:""}
       <div class="mx-card"><h3>الوقت بدل الضائع</h3>
@@ -1939,12 +1948,16 @@ ADMX.rma = __admRenderMatchAdmin;
 سيصل إشعار «انطلاق المباراة» لكل المتابعين.`)) return; }
       EDIT.match.status=st; if(["e1","e2","etb"].includes(st)) EDIT.match.et=true;
       if(st!==was) EDIT.match.pst = PH_CLOCK[st] ? Date.now() : 0;   /* بداية ساعة الشوط */
+      /* عدّاد الاستراحة (منصور 2026-12-05): «بين الشوطين» يبدأ ربع ساعة، و«الشوط الثاني» يحفظ مدتها الفعلية htd بالثواني للإحصاءات */
+      if(st!==was && st==="ht") EDIT.match.htt = Date.now();
+      if(st!==was && st==="h2" && was==="ht" && +EDIT.match.htt) EDIT.match.htd = Math.round((Date.now() - +EDIT.match.htt)/1000);
       /* تغيير المرحلة يسجّل حدثاً محايداً مرة واحدة: بداية المباراة/نهاية الشوط الأول/بداية الشوط الثاني/نهاية المباراة */
       const auto=st==="ft" && hasET(EDIT.match) ? [120,"نهاية المباراة"] : (st==="pso"||st==="etb") ? null : PHASE_NOTE[st];
       if(auto){ EDIT.mev=EDIT.mev||[];
         if(!EDIT.mev.some(x=>x.k==="note"&&x.note===auto[1])){ EDIT.mev.push({k:"note",club:"",p:"",m:String(auto[0]),x:0,note:auto[1]}); toast(auto[1],"ok"); } }
       if(st!==was && clockSave()) return;
       rerender(); });
+    q("[data-mhtt]",b=>b.onclick=()=>{ if(!+EDIT.match.htt) return; EDIT.match.htt = +EDIT.match.htt + (+b.dataset.mhtt)*60000; if(!clockSave()) rerender(); });
     q("[data-mclk]",b=>b.onclick=()=>{ if(!+EDIT.match.pst) return; EDIT.match.pst = +EDIT.match.pst - (+b.dataset.mclk)*60000; if(!clockSave()) rerender(); });
     q("[data-mtv]",b=>b.onclick=()=>{ EDIT.match.tv=(EDIT.match.tv===b.dataset.mtv?"":b.dataset.mtv); rerender(); });
     q("[data-mpickclub]",b=>b.onclick=()=>{ MX.sheet={kind:"club",side:b.dataset.mpickclub}; rerender(); });

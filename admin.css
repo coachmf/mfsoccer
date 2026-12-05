@@ -99,6 +99,13 @@ html[data-theme="dark"] .mx select option{color:#E6EEF8;background:#0F1E35}   /*
 .mx-clk .mx-lbl{margin:0}
 .mx-clk .mclk{font-weight:900;font-size:1.35rem;font-variant-numeric:tabular-nums}
 .mx-clk-adj{display:flex;gap:6px;margin-inline-start:auto}
+.mx-htc{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-top:12px;padding:10px 12px;border-radius:14px;background:rgba(28,111,209,.10);border:1px solid rgba(28,111,209,.35)}
+.mx-htc .mx-lbl{margin:0}
+.mx-htc b{font-weight:900;font-size:1.6rem;font-variant-numeric:tabular-nums;color:var(--head,#fff)}
+.mx-htc.late{background:rgba(229,72,77,.12);border-color:rgba(229,72,77,.5)}
+.mx-htc.late b{color:#ff6b72}
+.mx-htd{margin:10px 0 0;font-size:.8rem;color:var(--slate)}
+.mx-htd b{font-variant-numeric:tabular-nums;color:var(--head,#fff)}
 .mx-sc .st.live{background:rgba(229,72,77,.18);color:#ff8a90}
 .mx-sc .st.live::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#e5484d;margin-inline-end:5px;vertical-align:middle;animation:mxPulse 1.4s infinite}
 @keyframes mxPulse{50%{opacity:.35}}
