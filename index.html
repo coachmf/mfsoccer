@@ -3652,11 +3652,11 @@ setInterval(()=>document.querySelectorAll(".mclk[data-pst]").forEach(el=>{ const
 /* عدّاد الاستراحة في صفحة المباراة (منصور 2026-12-05: «ابيه يطلع بصفحة المباراة»): 15:00 تنازلياً من ضغطة المحرّر «بين الشوطين» (htt)،
    ثم «تأخير +1:42» حتى يبدأ الشوط الثاني. يختفي إن مرّت ساعة كاملة (ضغطة منسية) */
 const HT_SEC = 15*60;
-const htClkTxt = t => { const r=HT_SEC-Math.floor((Date.now()-t)/1000), a=Math.abs(r), v=Math.floor(a/60)+":"+String(a%60).padStart(2,"0"); return r>=0 ? v : "تأخير +"+v; };
+const htClkTxt = t => { const r=HT_SEC-Math.floor((Date.now()-t)/1000), a=Math.abs(r), v=Math.floor(a/60)+":"+String(a%60).padStart(2,"0"); return r>=0 ? v : `تأخير <bdi dir="ltr">+${v}</bdi>`; };
 const htclkHTML = m => { const t=+(m&&m.htt); if(!m || m.status!=="ht" || !t || Date.now()-t > 75*60000) return "";
   return `<span class="htclk${Date.now()-t>HT_SEC*1000?" late":""}" data-htt="${t}">${htClkTxt(t)}</span>`; };
 setInterval(()=>document.querySelectorAll(".htclk[data-htt]").forEach(el=>{ const t=+el.dataset.htt, v=htClkTxt(t), late=Date.now()-t>HT_SEC*1000;
-  if(el.textContent!==v) el.textContent=v; if(el.classList.contains("late")!==late) el.classList.toggle("late",late); }), 1000);
+  if(el.innerHTML!==v) el.innerHTML=v; if(el.classList.contains("late")!==late) el.classList.toggle("late",late); }), 1000);
 /* في البطاقات: الدقيقة وحدها حين تجري الساعة (منصور 2026-10-09: «بس تحط الدقيقة بدون الشوط»)، و«بين الشوطين» في الاستراحة */
 const liveStHTML = (ph, m) => ph==="ht" ? '<span class="mc-st ht">بين الشوطين</span>' : `<span class="mc-st live"><i></i>${(m&&mclkHTML(m))||LIVE_PH_AR[ph]||"جارية الآن"}</span>`;
 /* مرحلة جارية «عالقة» (منصور 2026-10-12): الكويت×الجهراء ج3 بقيت «الشوط الأول» شهراً فظهرت «جارية الآن» واختفت تقييماتها.
@@ -12520,7 +12520,8 @@ html.mf .mf-ib.mf-bell.on{color:var(--mf-gold,#E7D093);border-color:rgba(231,208
 @media(max-width:420px){.motm-lists{grid-template-columns:1fr}}
 .mp-st.ht{color:#f2c94c}
 .htclk{font-variant-numeric:tabular-nums;font-weight:800;font-size:1.15rem;direction:ltr;unicode-bidi:isolate}
-.mp-st.ht:has(.htclk){flex-direction:column;gap:2px}
+.mp-st.ht:has(.htclk){display:flex!important;flex-direction:column;align-items:center;gap:2px;white-space:nowrap}
+.mp-st .htclk{display:block}
 .htclk.late{color:#ff8a80;direction:rtl}
 .xev-ico{display:inline-grid;place-items:center;margin-inline-end:5px;vertical-align:-2px}
 .xev-ico.ch{color:#f2994a}.xev-ico.nt{color:#8fb3d4}
