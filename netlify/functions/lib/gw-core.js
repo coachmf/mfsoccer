@@ -33,8 +33,11 @@ async function syncResults(io, E, st, R, opts){
     out.diff[gw] = diff;
     if(diff && !opts.dry){
       const pg = {}; for(const pid in st.playerGW){ const row = st.playerGW[pid][gw]; if(row) pg[pid] = row; }
-      await io.commit([{ path:`${F}/rounds/${gw}`, data:{ fixtures:clone(loc), playerGW:pg, updated:new Date().toISOString(), by:'server' }, mask:false }]);
-      out.published.push(gw);
+      /* مشروط بنسخة الخادم التي قُرئت: إن نشر مدير (بونص مثلاً) في اللحظة نفسها لا نكتب فوقه — التشغيل التالي يعيد القراءة */
+      const ut = R._ut && R._ut[gw];
+      try{ await io.commit([{ path:`${F}/rounds/${gw}`, data:{ fixtures:clone(loc), playerGW:pg, updated:new Date().toISOString(), by:'server' }, mask:false, ...(ut ? { updateTime:ut } : { exists:false }) }]);
+        out.published.push(gw); }
+      catch(e){ if(e.precondition){ out.raced = (out.raced || []).concat(gw); continue; } throw e; }
     }
   }
   return out;
@@ -156,9 +159,12 @@ function writesFor(E, st, gw, sc){
 async function readState(io){
   const [root, players, rounds] = await Promise.all([io.get(F), io.get(`${F}/meta/players`), io.list(`${F}/rounds`, 50)]);
   if(!root || !players) throw new Error('game not published');
-  const R = {}; rounds.forEach(d => { R[d.id] = d.data; });
+  const R = {}, UT = {}; rounds.forEach(d => { R[d.id] = d.data; UT[d.id] = d.updateTime; });
+  Object.defineProperty(R, '_ut', { value:UT });
   const E = makeEngine();
-  const st = buildState(E, root.data, players.data, R);
+  /* نسخة للحالة (منصور 2026-12-06: «ليش الجهراء والتضامن ما انتقلت تلقائياً»): buildState يضع كائنات مباريات الخادم نفسها في st،
+     فكان importRound يعدّل نسخة الخادم R معها والمقارنة في syncResults تقول «لا اختلاف» دائماً — فلم ينشر الخادم أي نتيجة */
+  const st = buildState(E, root.data, players.data, clone(R));
   return { E, st, root, R };
 }
 
