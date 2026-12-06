@@ -250,6 +250,9 @@ html[data-theme="dark"] .mx select option{color:#E6EEF8;background:#0F1E35}   /*
 .mx-pl.dim{opacity:.45}
 .mx-pl.out{border-color:rgba(255,92,92,.6)!important;background:rgba(255,92,92,.08)!important}
 .mx-pl.out .tx small{color:#ff7a7a}
+.mx-pl.bn{border-color:rgba(232,192,104,.8)!important;background:rgba(232,192,104,.12)!important}
+.mx-pl.bn .tx small{color:#e8c068;font-weight:700}
+.mx-absbar.mx-bnbar .mx-ghost.on{border-color:#e8c068!important;background:rgba(232,192,104,.16)!important}
 .mx-absbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
 .mx-absbar .mx-hint{margin:0;flex:1;min-width:150px}
 .mx-absbar .mx-ghost.on{border-color:#ff5c5c!important;background:rgba(255,92,92,.14)!important}

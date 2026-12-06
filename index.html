@@ -6389,7 +6389,7 @@ function crewOf(m){ const b=REF_BOOK[`${m.round}|${m.home}|${m.away}`]||{}, save
   return {ref:m.ref||b.ref||"", refs}; }
 function newEdit(){
   return {orig:null, match:{round:"", comp:(compsPresent()[0]||"الدوري"), home:"", away:"",
-          venue:"", date:"", time:"", note:"", ref:"", refs:{}, tv:"", status:"", pst:0, add1:"", add2:"", et:false, add3:"", add4:"", pso:{h:"",a:""}, psk:[], abs:[], pres:[]}, goals:[], cards:[], pens:[], lineup:[], subs:[], shapes:{}, mev:[]};
+          venue:"", date:"", time:"", note:"", ref:"", refs:{}, tv:"", status:"", pst:0, add1:"", add2:"", et:false, add3:"", add4:"", pso:{h:"",a:""}, psk:[], abs:[], pres:[]}, goals:[], cards:[], pens:[], lineup:[], subs:[], shapes:{}, bench:{}, mev:[]};
 }
 function loadEditRaw(m){
   const gs=(ALL.goals||[]).filter(g=>g.r===m.round && compOf(g)===compOf(m) &&
@@ -6400,10 +6400,12 @@ function loadEditRaw(m){
   const lus=(ALL.lineups||[]).filter(x=>x.r===m.round && compOf(x)===compOf(m) && (x.club===m.home||x.club===m.away));
   const sbs=(ALL.subs||[]).filter(x=>x.r===m.round && compOf(x)===compOf(m) && (x.club===m.home||x.club===m.away));
   /* شكل التشكيلة: صف واحد لكل نادٍ يحمل الخطة والمواضع المسحوبة */
-  const shp={};
+  /* قائمة الاحتياط (منصور 2026-12-06) محفوظة في الصف نفسه: b = أسماء البدلاء بالترتيب */
+  const shp={}, bch={};
   (ALL.shapes||[]).filter(x=>x.r===m.round && compOf(x)===compOf(m) && (x.club===m.home||x.club===m.away))
-    .forEach(x=>{ shp[x.club]={f:x.f||"", pos:JSON.parse(JSON.stringify(x.pos||{}))}; });
-  return {orig:mkey(m), shapes:shp,
+    .forEach(x=>{ if(x.f || Object.keys(x.pos||{}).length) shp[x.club]={f:x.f||"", pos:JSON.parse(JSON.stringify(x.pos||{}))};
+      if(Array.isArray(x.b) && x.b.length) bch[x.club]=x.b.slice(); });
+  return {orig:mkey(m), shapes:shp, bench:bch,
     match:{round:m.round, comp:compOf(m), stage:m.stage||"", home:m.home, away:m.away, venue:m.venue||"", date:m.date||"", time:m.time||"", note:m.note||"", ref:crewOf(m).ref, refs:crewOf(m).refs, tv:m.tv||"", status:m.status||"", manH:m.manH??"", manA:m.manA??"", pst:+m.pst||0, htt:+m.htt||0, htd:+m.htd||0, add1:(m.add1??""), add2:(m.add2??""), et:!!m.et, add3:(m.add3??""), add4:(m.add4??""), abs:(m.abs||[]).map(x=>({c:x.c, p:x.p})), pres:(m.pres||[]).map(x=>({c:x.c, p:x.p})), pso:{h:(m.pso&&m.pso.h!=null?m.pso.h:""), a:(m.pso&&m.pso.a!=null?m.pso.a:"")}, psk:pskOf(m).map(k=>({t:k.t, p:k.p||"", ok:!!k.ok, z:k.z||""})), rec:m.rec||""},
     mev:(ALL.mev||[]).filter(x=>x.r===m.round && compOf(x)===compOf(m) && x.home===m.home && x.away===m.away).map(x=>({k:x.k, club:x.club||"", p:x.p||"", m:x.m||"", x:x.x||0, note:x.note||"", lid:x.lid||"", uid:x.uid||""})),
     lineup:lus.map(x=>({club:x.club, p:x.p})),
@@ -6445,6 +6447,9 @@ function mergeEdit(E){
   });
   Object.keys(E.shapes||{}).concat(Object.keys(B.shapes||{})).forEach(c=>{
     if(JSON.stringify((E.shapes||{})[c])!==JSON.stringify((B.shapes||{})[c])){ if((E.shapes||{})[c]) F.shapes[c]=E.shapes[c]; else delete F.shapes[c]; } });
+  F.bench=F.bench||{};
+  Object.keys(E.bench||{}).concat(Object.keys(B.bench||{})).forEach(c=>{
+    if(JSON.stringify((E.bench||{})[c]||[])!==JSON.stringify((B.bench||{})[c]||[])){ if(((E.bench||{})[c]||[]).length) F.bench[c]=E.bench[c]; else delete F.bench[c]; } });
   Object.keys(E).forEach(k=>{ if(!(k in F) && k!=="base" && k!=="_sentU") F[k]=E[k]; });   /* علامات مثل gulf */
   return F;
 }
@@ -6533,6 +6538,7 @@ function renameEverywhere(from, to, club){
   (ALL?.matches||[]).forEach(m=>{ ["abs","pres","psk"].forEach(k=>{            /* الغياب: [{p,c}] */
     if(Array.isArray(m[k])) m[k]=m[k].map(v => (v && typeof v==="object")
       ? ((!club || !v.c || v.c===club) ? (v.p=F(v.p), v) : v) : F(v)); }); });
+  (ALL?.shapes||[]).forEach(s=>{ if(sameClub(s.club) && Array.isArray(s.b)) s.b=s.b.map(F); });   /* قائمة الاحتياط */
   (ALL?.shapes||[]).forEach(s=>{ if(!sameClub(s.club) || !s.pos) return;        /* الاسم مفتاح لا قيمة */
     if(Object.prototype.hasOwnProperty.call(s.pos, from)){ s.pos[to]=s.pos[from]; delete s.pos[from]; n++; } });
   (ALL?.tots||[]).forEach(t=>{                                                  /* {xi:[{club,n}], gk:{club,n}, best:{club,n}} */
@@ -7257,10 +7263,12 @@ function applyEdit(E){
       ALL.subs.push({r:round, comp:m.comp, club:x.club, out:x.out||"", in:x.in||"",
                      h:+x.h||1, m:+x.m||0, x:+x.x||0, ...(x.lid?{lid:x.lid}:{}), ...(x.uid?{uid:x.uid}:{}), ...(x.b?{b:x.b}:{})}));
   ALL.shapes = ALL.shapes || [];
-  for(const cl in (E.shapes||{})){
-    const s=E.shapes[cl];
-    if(!s || (!s.f && !Object.keys(s.pos||{}).length)) continue;   /* بلا تعديل: لا نحفظ صفاً */
-    ALL.shapes.push({r:round, comp:m.comp, club:cl, f:s.f||"", pos:s.pos||{}});
+  for(const cl of [...new Set([...Object.keys(E.shapes||{}), ...Object.keys(E.bench||{})])]){
+    const s=(E.shapes||{})[cl]||{}, has=!!(s.f || Object.keys(s.pos||{}).length);
+    const xi=new Set((E.lineup||[]).filter(x=>x.club===cl && x.p).map(x=>x.p));
+    const b=[...new Set(((E.bench||{})[cl]||[]).filter(n=>n && !xi.has(n)))];   /* الاحتياط بلا الأساسيين ولا تكرار */
+    if(!has && !b.length) continue;   /* بلا تعديل: لا نحفظ صفاً */
+    ALL.shapes.push({r:round, comp:m.comp, club:cl, f:has?(s.f||""):"", pos:has?(s.pos||{}):{}, ...(b.length?{b}:{})});
   }
   /* النتيجة تُشتق من الأهداف — إلا مباراة كأس بلا هدافين معروفين: manH/manA (منصور 2026-10-20 «مانعرف منو الهدافين بس حط النتيجه») */
   ALL.matches.forEach(mm=>{
@@ -7452,8 +7460,8 @@ function admLoad(){
   if(ADMX.ready) return Promise.resolve();
   if(ADMX_P) return ADMX_P;
   return (ADMX_P = new Promise((res, rej)=>{
-    const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "admin.css?v=5";
-    const s = document.createElement("script"); s.src = "admin.js?v=14";
+    const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "admin.css?v=6";
+    const s = document.createElement("script"); s.src = "admin.js?v=15";
     s.onload = ()=>{ ADMX.ready = true; res(); };
     s.onerror = ()=>{ ADMX_P = null; css.remove(); s.remove(); rej(new Error("admin.js")); };
     document.head.appendChild(css); document.head.appendChild(s);
@@ -15847,7 +15855,11 @@ function mpTeamSection(m){
         <small><i class="mpt-in"></i><span dir="ltr">${absMinute(x.h,x.m)}'</span><span class="mpt-out">خروج: ${esc(x.out||"—")}</span></small></span>
       ${R[x.in]!=null?ratingBadge(R[x.in]):""}</div>`).join("")}` : "";
   const played=new Set([...xiNames(m.round, comp, club), ...subs.flatMap(x=>[x.in, x.out]).filter(Boolean)]);   /* الخارج أيضاً: حتى لو سُجّل خطأً خارج التشكيلة */
-  const bench=sq.filter(x=>!played.has(x.n) && !absentWhy(m, club, x.n));   /* المصاب والغائب ليسوا في قائمة المباراة (منصور 2026-10-18) */
+  /* قائمة الاحتياط الرسمية من المحرّر (منصور 2026-12-06) بترتيبها، وإلا باقي الفريق كما كان */
+  const savedB=((shapeRowOf(m.round, comp, club)||{}).b)||[];
+  const bench=savedB.length
+    ? savedB.filter(n=>!played.has(n)).map(n=>sq.find(x=>x.n===n)||{n, s:numOf(n)||"", p:""})
+    : sq.filter(x=>!played.has(x.n) && !absentWhy(m, club, x.n));   /* المصاب والغائب ليسوا في قائمة المباراة (منصور 2026-10-18) */
   const benchBlock = bench.length ? `<div class="mpt-hd">الاحتياط<span class="sq-n">${bench.length}</span></div><div class="mpt-bench">${bench.map(x=>`<div class="mpt-b" data-player="${esc(x.n)}" data-club="${esc(club)}">
       ${mpFacePh(x.n, club)}<span>${x.s?`<em>${x.s}</em>`:""}${esc(x.n)}${gkTag(x.p)}</span></div>`).join("")}</div>` : "";
   return `<div class="mp-card mpt" style="${accentVars(club)}">${seg}${coachHTML}${subsBlock}${benchBlock}</div>`;

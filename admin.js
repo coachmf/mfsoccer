@@ -1408,6 +1408,8 @@ ADMX.rma = __admRenderMatchAdmin;
       <p class="mx-hint">النتيجة تُحتسب تلقائياً من الأهداف في تبويب الأحداث.</p>`;
   }
 
+  const benchOf=cl=>((EDIT.bench||{})[cl]||[]).slice();
+  const dropBench=(cl,n)=>{ const B=(EDIT.bench||{})[cl]; if(B){ const j=B.indexOf(n); if(j>=0) B.splice(j,1); } };
   function tabLineup(){
     const club=sideClub(MX.side);
     const sideBtn=s=>{ const c=sideClub(s), n=c?starters(c).length:0;
@@ -1423,9 +1425,11 @@ ADMX.rma = __admRenderMatchAdmin;
     const why=n=>absentWhy(EDIT.match, club, n, EDIT.match.abs||[]);
     const readyTag=n=>{ const f=fantWhy(EDIT.match, club, n); return f && inPL(EDIT.match.pres, club, n) ? `جاهز (الفانتسي: ${f})` : ""; };
     const nOut=roster(club).filter(e=>!xi.includes(e.n) && why(e.n)).length;
-    const plBtn=e=>{ const on=xi.includes(e.n), w=on?"":why(e.n);
-      return `<button class="mx-pl${on?" in":""}${w?" out":""}${MX.sel&&!on&&!MX.abs?" swap":""}" data-mpl="${esc(e.n)}" style="--srgb:${rgbOf(club)}">
-        ${face(e.n,club)}<span class="tx"><b>${esc(e.n)}</b><small>${esc(w||readyTag(e.n)||posLabel(e.p)||"—")}</small></span>${CUP_CLUBS.includes(club)?`<span class="num ed" data-msqnumed="${esc(e.n)}" title="تعديل الرقم">${e.s||"#"}</span>`:e.s?`<span class="num">${e.s}</span>`:""}</button>`; };
+    /* قائمة الاحتياط الرسمية للمباراة (منصور 2026-12-06): تُحفظ في صف الخطة shapes[].b وتعرضها صفحة المباراة بدل «كل الفريق» */
+    const bl=benchOf(club), bi=n=>bl.indexOf(n);
+    const plBtn=e=>{ const on=xi.includes(e.n), w=on?"":why(e.n), bn=!on&&!w&&bi(e.n)>=0;
+      return `<button class="mx-pl${on?" in":""}${w?" out":""}${bn?" bn":""}${MX.sel&&!on&&!MX.abs&&!MX.bn?" swap":""}" data-mpl="${esc(e.n)}" style="--srgb:${rgbOf(club)}">
+        ${face(e.n,club)}<span class="tx"><b>${esc(e.n)}</b><small>${esc(w||(bn?`احتياط ${bi(e.n)+1}`:"")||readyTag(e.n)||posLabel(e.p)||"—")}</small></span>${CUP_CLUBS.includes(club)?`<span class="num ed" data-msqnumed="${esc(e.n)}" title="تعديل الرقم">${e.s||"#"}</span>`:e.s?`<span class="num">${e.s}</span>`:""}</button>`; };
     const clubSubs=(EDIT.subs||[]).map((s,i)=>({s,i})).filter(o=>o.s.club===club);
     return `<div class="mx-sides">${sideBtn("home")}${sideBtn("away")}</div>
       <div class="mx-xi">
@@ -1446,6 +1450,9 @@ ADMX.rma = __admRenderMatchAdmin;
           <div class="mx-card"><h3>قائمة ${esc(club)}<small>${xi.length} من 11</small></h3>
             <div class="mx-search">${SV.search}<input data-mq="1" value="${esc(MX.q)}" placeholder="ابحث بالاسم أو الرقم"></div>
             ${CUP_CLUBS.includes(club)?sqAddHTML(club):""}
+            <div class="mx-absbar mx-bnbar"><button class="mx-ghost${MX.bn?" on":""}" data-mbn="1">${MX.bn?"تم":"قائمة الاحتياط"}</button>
+              <p class="mx-hint">${MX.bn?"اضغط البدلاء بالترتيب ليُضافوا لقائمة الاحتياط، واضغط أي واحد مرة ثانية لإزالته."
+                :bl.filter(n=>!xi.includes(n)).length?`${bl.filter(n=>!xi.includes(n)).length} في قائمة الاحتياط — تظهر في صفحة المباراة.`:"لم تُحدَّد قائمة احتياط — صفحة المباراة تعرض باقي الفريق."}</p></div>
             <div class="mx-absbar"><button class="mx-ghost${MX.abs?" on":""}" data-mabs="1">${MX.abs?"تم":"تحديد الغائبين"}</button>
               <p class="mx-hint">${MX.abs?"اضغط المصاب أو الغائب ليُستبعد من قائمة هذه المباراة، واضغطه مرة ثانية لإرجاعه. المسجّل «مصاب» في الفانتسي: اضغطه إذا كان جاهزاً فيرجع للاحتياط."
                 :nOut?`${nOut} غائب عن هذه المباراة — لا يظهرون في الاحتياط.`:"المصابون والغائبون لا يظهرون في الاحتياط."}</p></div>
@@ -1963,7 +1970,7 @@ ADMX.rma = __admRenderMatchAdmin;
     q("[data-mpickclub]",b=>b.onclick=()=>{ MX.sheet={kind:"club",side:b.dataset.mpickclub}; rerender(); });
     q("[data-mclub]",b=>b.onclick=()=>{ const s=MX.sheet.side, old=EDIT.match[s], nw=b.dataset.mclub;
       if(old&&old!==nw){ /* تبديل النادي: تشكيلته وتبديلاته ومواضعه القديمة لا تخصّ النادي الجديد */
-        EDIT.lineup=EDIT.lineup.filter(x=>x.club!==old); EDIT.subs=EDIT.subs.filter(x=>x.club!==old); delete EDIT.shapes[old];
+        EDIT.lineup=EDIT.lineup.filter(x=>x.club!==old); EDIT.subs=EDIT.subs.filter(x=>x.club!==old); delete EDIT.shapes[old]; if(EDIT.bench) delete EDIT.bench[old];
         EDIT.goals.forEach(g=>{ if(g.sc===old){ g.sc=nw; g.p=""; g.a=""; } });
         EDIT.cards.forEach(c=>{ if(c.club===old){ c.club=nw; c.p=""; } });
         EDIT.pens.forEach(p=>{ if(p.by===old){ p.by=nw; p.p=""; } }); }
@@ -1980,7 +1987,8 @@ ADMX.rma = __admRenderMatchAdmin;
       S.spots.forEach(({p,x,y})=>{ pos[p.n]={x:+(100-x).toFixed(1),y}; }); EDIT.shapes[cl]={f:S.form,pos}; rerender(); });
     q("[data-mxsel]",b=>b.onclick=()=>{ MX.sel=null; rerender(); });
     q("[data-mxout]",b=>b.onclick=()=>{ const cl=sideClub(MX.side), n=MX.sel; removeStarter(cl,n); MX.sel=null; rerender(); });
-    q("[data-mabs]",b=>b.onclick=()=>{ MX.abs=!MX.abs; MX.sel=null; rerender(); });
+    q("[data-mabs]",b=>b.onclick=()=>{ MX.abs=!MX.abs; MX.bn=false; MX.sel=null; rerender(); });
+    q("[data-mbn]",b=>b.onclick=()=>{ MX.bn=!MX.bn; MX.abs=false; MX.sel=null; rerender(); });
     q("[data-mpl]",b=>b.onclick=()=>{ const cl=sideClub(MX.side), n=b.dataset.mpl, xi=starters(cl);
       if(MX.abs){   /* وضع «تحديد الغائبين»: الضغط يستبعد اللاعب من قائمة هذه المباراة أو يرجعه */
         if(xi.includes(n)){ toast("لاعب أساسي — أخرجه من التشكيلة أولاً","err"); return; }
@@ -1989,7 +1997,13 @@ ADMX.rma = __admRenderMatchAdmin;
         else if(fantWhy(EDIT.match, cl, n)){   /* مصاب في الفانتسي: الضغط يجعله «جاهز» لهذه المباراة، والضغط ثانية يرجع حالة الفانتسي */
           const P=EDIT.match.pres=EDIT.match.pres||[], j=P.findIndex(x=>x.c===cl && _natKey(cl,x.p)===k);
           if(j>=0) P.splice(j,1); else P.push({c:cl, p:n}); }
-        else { A.push({c:cl, p:n}); }
+        else { A.push({c:cl, p:n}); dropBench(cl,n); }
+        rerender(); return; }
+      if(MX.bn){   /* وضع «قائمة الاحتياط»: الضغط يضيف البديل بالترتيب أو يزيله */
+        if(xi.includes(n)){ toast("لاعب أساسي — لا يُضاف للاحتياط","err"); return; }
+        if(absentWhy(EDIT.match, cl, n, EDIT.match.abs||[])){ toast("غائب عن المباراة — أرجعه من «تحديد الغائبين» أولاً","err"); return; }
+        const B=(EDIT.bench=EDIT.bench||{})[cl]=benchOf(cl).filter(x=>!xi.includes(x)), j=B.indexOf(n);
+        if(j>=0) B.splice(j,1); else B.push(n);
         rerender(); return; }
       if(xi.includes(n)){ if(MX.sel===n){ MX.sel=null; } else { removeStarter(cl,n); } rerender(); return; }
       if(MX.sel){ swapStarter(cl, MX.sel, n); MX.sel=null; rerender(); return; }
@@ -1998,7 +2012,7 @@ ADMX.rma = __admRenderMatchAdmin;
          كان إضافة لاعب بلا موضع تُرجع الترتيب التلقائي فيتحرك الجميع. نثبّت مواضع الظاهرين كما تُرى، ثم الجديد في مكانه التلقائي. */
       const S0=slotsFor(cl), st=EDIT.shapes[cl]=EDIT.shapes[cl]||{f:"",pos:{}}; st.pos=st.pos||{};
       S0.spots.forEach(({p,x,y})=>{ if(!st.pos[p.n]) st.pos[p.n]={x:+x.toFixed(1),y:+y.toFixed(1)}; });
-      EDIT.lineup=EDIT.lineup.filter(x=>!(x.club===cl&&!x.p)); EDIT.lineup.push({club:cl,p:n});
+      EDIT.lineup=EDIT.lineup.filter(x=>!(x.club===cl&&!x.p)); EDIT.lineup.push({club:cl,p:n}); dropBench(cl,n);
       if(EDIT.match.abs) EDIT.match.abs=EDIT.match.abs.filter(x=>!(x.c===cl && _natKey(cl,x.p)===_natKey(cl,n)));   /* أساسي = ليس غائباً */
       /* الداخل يأخذ مكان آخر من أُخرج، وإلا موضعه في الترتيب التلقائي (بعيداً قليلاً عن أي لاعب فوقه) */
       const vac=(MX.vac||{})[cl];
