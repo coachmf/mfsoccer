@@ -153,6 +153,7 @@ async function run(){
     if(r >= lastRound){ lastRound = r; lastMonth = month; }
   }
   const opened = await openNext(season, cur, auth);
+  let fans = null; try{ fans = await openFansVote(season, auth); }catch(e){ fans = { error:String(e.message || e).slice(0, 120) }; }
   /* توقعات الجولات المنطلقة/المحتسبة (للبروفايلات وصفحة المباراة) — تُكتب كل مرة تتغير فيها النقاط أو النتائج أو لم تُنشر بعد */
   for(const r in picksDocs){
     const ex = await get(`boards/${SEASON}_p${r}`, auth);
@@ -162,13 +163,13 @@ async function run(){
       body: JSON.stringify({ fields:enc(picksDocs[r]).mapValue.fields }) });
     if(!pw.ok) console.warn('write picks', r, pw.status);
   }
-  if(!scored.length) return { ok:true, scored, written:false, opened, published:Object.keys(picksDocs) };
-  if(!changed && lastRound === lastR) return { ok:true, scored, written:false, opened };
+  if(!scored.length) return { ok:true, scored, written:false, opened, fans, published:Object.keys(picksDocs) };
+  if(!changed && lastRound === lastR) return { ok:true, scored, written:false, opened, fans };
   const body = { rows, lastRound, lastMonth, rule:RULE, updated:new Date().toISOString() };
   const w = await fetch(`${DOCS}/boards/${SEASON}`, { method:'PATCH', headers:{ ...auth, 'Content-Type':'application/json' },
     body: JSON.stringify({ fields:enc(body).mapValue.fields }) });
   if(!w.ok) throw new Error('write board ' + w.status + ' ' + (await w.text()).slice(0, 200));
-  return { ok:true, scored, written:true, lastRound, opened };
+  return { ok:true, scored, written:true, lastRound, opened, fans };
 }
 
 /* فتح توقعات الجولة التالية تلقائياً (منصور 2026-10-11: «بعد اخر مباره بالجوله… ينحسب و يفتح توقعات الجوله الي بعدها»).
@@ -199,6 +200,37 @@ async function openNext(season, cur, auth){
   return { round:nextR, lockAt:lockISO };
 }
 
+/* فتح تصويت «تشكيلة الجمهور» تلقائياً (منصور 2026-12-06: «تشكيلة الجمهور مافتح… قلنا تلقائياً المفروض يفتح»).
+   كان الفتح يدوياً من لوحة الإدارة فقط. الآن: آخر جولة دوري لُعبت كل مبارياتها (نفس roundPlayed في index.html: المؤجلة لما بعد
+   آخر مباراة ملعوبة بأكثر من 7 أيام لا تمنع) ولا يوجد لها صف في tots ← يُضاف صف مفتوح + قفل الخادم totlock.
+   صف موجود (مفتوح أو مغلق أو معتمد) لا يُلمس أبداً — الإغلاق والاعتماد يبقيان يدويين. الكتابة مشروطة بنسخة المستند. */
+const VOTE_FROM_ROUND = 3;
+async function openFansVote(season, auth){
+  const league = (season.matches || []).filter(m => compOf(m) === 'الدوري');
+  const played = r => {
+    const ms = league.filter(m => (+m.round || 0) === r && (kickoff(m) !== null || finished(m, season)));
+    const done = ms.filter(m => finished(m, season)); if(!ms.length || !done.length) return false;
+    const last = Math.max(...done.map(m => kickoff(m) || 0));
+    return ms.every(m => finished(m, season) || ((kickoff(m) || 0) - last > 7*864e5));
+  };
+  const rounds = [...new Set(league.map(m => +m.round || 0))].filter(r => r >= VOTE_FROM_ROUND).sort((a, b) => b - a);
+  const r = rounds.find(played); if(!r) return null;
+  if((season.tots || []).some(t => +t.r === r && (t.comp || 'الدوري') === 'الدوري')) return null;
+  const raw = await fetch(`${DOCS}/seasons/${SEASON}?mask.fieldPaths=tots`, { headers:auth });
+  if(!raw.ok) throw new Error('tots read ' + raw.status);
+  const d = await raw.json(), tots = (fields(d.fields).tots) || [];
+  if(tots.some(t => +t.r === r && (t.comp || 'الدوري') === 'الدوري')) return null;
+  tots.push({ r, comp:'الدوري', open:true, done:false, auto:true });
+  const w = await fetch(`${DOCS}/seasons/${SEASON}?updateMask.fieldPaths=tots&currentDocument.updateTime=${encodeURIComponent(d.updateTime)}`,
+    { method:'PATCH', headers:{ ...auth, 'Content-Type':'application/json' }, body:JSON.stringify({ fields:{ tots:enc(tots) } }) });
+  if(!w.ok){ if(w.status === 400 || w.status === 409 || w.status === 412) return { round:r, retry:true }; throw new Error('tots write ' + w.status); }
+  const key = encodeURIComponent(`${r}|الدوري`);
+  const l = await fetch(`${DOCS}/totlock/${key}`, { method:'PATCH', headers:{ ...auth, 'Content-Type':'application/json' },
+    body:JSON.stringify({ fields:enc({ open:true, r, comp:'الدوري', at:new Date().toISOString(), auto:true }).mapValue.fields }) });
+  if(!l.ok) throw new Error('totlock ' + l.status);
+  return { round:r, opened:true };
+}
+
 async function isStaff(uid, auth){
   if(uid === OWNER) return true;
   const s = await get('seasons/staff', auth);
@@ -207,6 +239,7 @@ async function isStaff(uid, auth){
 }
 
 exports.run = run;
+exports._openFansVote = openFansVote;
 exports.handler = async (event) => {
   if(event.httpMethod === 'OPTIONS') return { statusCode:204, headers:H, body:'' };
   if(event.httpMethod !== 'POST') return out(405, { ok:false, err:'POST فقط' });
