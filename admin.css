@@ -346,3 +346,8 @@ html .squadbox .sqrow{grid-template-columns:40px 50px minmax(0,1fr) 96px 132px 4
 .mx-pkz{grid-column:3/-1;justify-self:start;margin-top:-2px;padding:4px 10px;border-radius:999px;border:1px dashed rgba(143,166,196,.45);background:none;color:inherit;font:inherit;font-size:.78rem;opacity:.85;cursor:pointer}
 .mx-pkz b{font-weight:700}.mx-pkz.set{border-style:solid;border-color:rgba(231,208,147,.6)}.mx-pkz.open{opacity:1;border-color:#E7D093}
 .mx-pkpick .pen-pick{max-width:340px;margin:2px auto 6px}
+
+/* استيراد من استوديو MF */
+.mx-stimp{position:fixed;inset:0;z-index:100000;background:rgba(3,8,20,.66);display:grid;place-items:center;padding:16px}
+.mx-stimp .mx-card{width:min(600px,100%);max-height:88vh;overflow:auto}
+.mx-stimp textarea{width:100%;box-sizing:border-box;min-height:110px;border-radius:12px;border:1px solid var(--mx-ln);background:rgba(0,0,0,.18);color:inherit;padding:10px;font:13px/1.5 monospace;direction:ltr;margin-bottom:8px}

@@ -1408,6 +1408,67 @@ ADMX.rma = __admRenderMatchAdmin;
       <p class="mx-hint">النتيجة تُحتسب تلقائياً من الأهداف في تبويب الأحداث.</p>`;
   }
 
+  /* استيراد التشكيلة من «استوديو MF AR» (محمد 2026-12-06): يُلصق ما نسخه الاستوديو → معاينة → «اعتماد ونشر».
+     يضع الأساسيين ومواضعهم في الملعب، ويجعل من ليس في القائمة (أساسي أو احتياط) غائباً عن المباراة، ثم يحفظ. */
+  const stNk=s=>String(s||"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ـ/g,"").replace(/[\s\-–.]+/g,"");
+  function studioSiteName(club,n,num){
+    const ent=squadEntriesOf(club,[club]), k=stNk(n);
+    const e=ent.find(x=>stNk(x.n)===k) || (num?ent.filter(x=>+x.s===+num):[]).find((x,_,a)=>a.length===1);
+    return e?e.n:null;
+  }
+  function openStudioImport(){
+    if(!EDIT||!EDIT.match) return;
+    const ov=document.createElement("div"); ov.className="mx-stimp";
+    ov.innerHTML=`<div class="mx-card"><h3>استيراد من استوديو MF<small>الصق ما نسخته بزر «إرسال للموقع»</small></h3>
+      <textarea data-stx rows="5" placeholder="الصق هنا"></textarea><div data-stprev></div>
+      <div class="mx-ptools" style="margin:10px 0 0"><button class="mx-ghost" data-stclose="1">إلغاء</button><span class="sp"></span>
+        <button class="mx-ghost" data-stread="1">معاينة</button><button class="mx-save" data-stok="1" disabled>${SV.save}اعتماد ونشر</button></div></div>`;
+    document.body.appendChild(ov);
+    const ta=ov.querySelector("[data-stx]"), prev=ov.querySelector("[data-stprev]"), ok=ov.querySelector("[data-stok]");
+    let plan=null;
+    const bad=t=>{ prev.innerHTML=`<p class="mx-hint" style="color:#e5484d">${t}</p>`; };
+    const read=()=>{
+      plan=null; ok.disabled=true; let d;
+      try{ d=JSON.parse(ta.value.trim()); }catch(e){ bad("النص غير صالح — انسخه من زر «إرسال للموقع» في الاستوديو."); return; }
+      if(!d||d.type!=="mf-studio-lineup"||!Array.isArray(d.teams)){ bad("هذا ليس تشكيلة من استوديو MF."); return; }
+      const sides=[EDIT.match.home,EDIT.match.away].filter(Boolean), rows=[]; plan=[];
+      d.teams.forEach(t=>{
+        const club=sides.find(c=>stNk(c)===stNk(t.club));
+        if(!club){ rows.push(`<p class="mx-hint" style="color:#ffb547">${esc(t.club)} ليس طرفاً في هذه المباراة — يُتجاهل.</p>`); return; }
+        const miss=[], map=p=>{ const n=studioSiteName(club,p.n,p.s); if(!n) miss.push(p.n); return {...p, site:n||p.n}; };
+        const xi=(t.xi||[]).map(map), bench=(t.bench||[]).map(map);
+        plan.push({club, xi, bench, f:t.formation});
+        rows.push(`<div class="mx-grp">${esc(club)} — ${xi.length} أساسي · ${bench.length} احتياط${t.formation?" · "+esc(t.formation):""}</div>
+          <p class="mx-hint">${xi.map(p=>esc(p.site)).join("، ")}</p>${bench.length?`<p class="mx-hint">الاحتياط: ${bench.map(p=>esc(p.site)).join("، ")}</p>`:""}
+          ${miss.length?`<p class="mx-hint" style="color:#ffb547">غير موجودين في كشف الموقع (يُسجَّلون بالاسم كما هو): ${miss.map(esc).join("، ")}</p>`:""}`);
+      });
+      prev.innerHTML=rows.join("")||`<p class="mx-hint">لا شيء للاستيراد.</p>`; ok.disabled=!plan.length;
+    };
+    ov.querySelector("[data-stread]").onclick=read;
+    ta.oninput=()=>{ ok.disabled=true; };
+    ta.onpaste=()=>setTimeout(read,30);
+    ov.querySelector("[data-stclose]").onclick=()=>ov.remove();
+    ok.onclick=()=>{
+      if(!plan||!plan.length) return;
+      EDIT.shapes=EDIT.shapes||{};
+      plan.forEach(({club,xi,bench,f})=>{
+        EDIT.lineup=(EDIT.lineup||[]).filter(x=>x.club!==club).concat(xi.map(p=>({club,p:p.site})));
+        const pos={}; xi.forEach(p=>{ if(isFinite(p.x)&&isFinite(p.y)) pos[p.site]={x:+(+p.x).toFixed(1),y:+(+p.y).toFixed(1)}; });
+        EDIT.shapes[club]={f:FORMATIONS.includes(f)?f:"",pos};
+        if(bench.length){   /* قائمة المباراة = الأساسيون + الاحتياط؛ البقية غائبون عن هذه المباراة */
+          const keep=new Set([...xi,...bench].map(p=>_natKey(club,p.site)));
+          const A=(EDIT.match.abs||[]).filter(x=>x.c!==club);
+          squadEntriesOf(club,[club]).forEach(e=>{ if(!keep.has(_natKey(club,e.n))) A.push({c:club,p:e.n}); });
+          EDIT.match.abs=A;
+        }
+      });
+      ov.remove(); MX.tab="lineup"; MX.sel=null; rerender();
+      toast("تم استيراد التشكيلة — جاري الحفظ…","busy");
+      Promise.resolve(saveMatch({quiet:true})).then(()=>toast("تم اعتماد التشكيلة ونشرها","ok")).catch(()=>toast("تعذّر الحفظ — اضغط «حفظ الآن»","err"));
+    };
+    setTimeout(()=>ta.focus(),50);
+  }
+
   function tabLineup(){
     const club=sideClub(MX.side);
     const sideBtn=s=>{ const c=sideClub(s), n=c?starters(c).length:0;
@@ -1428,6 +1489,7 @@ ADMX.rma = __admRenderMatchAdmin;
         ${face(e.n,club)}<span class="tx"><b>${esc(e.n)}</b><small>${esc(w||readyTag(e.n)||posLabel(e.p)||"—")}</small></span>${CUP_CLUBS.includes(club)?`<span class="num ed" data-msqnumed="${esc(e.n)}" title="تعديل الرقم">${e.s||"#"}</span>`:e.s?`<span class="num">${e.s}</span>`:""}</button>`; };
     const clubSubs=(EDIT.subs||[]).map((s,i)=>({s,i})).filter(o=>o.s.club===club);
     return `<div class="mx-sides">${sideBtn("home")}${sideBtn("away")}</div>
+      <div class="mx-ptools"><button class="mx-ghost" data-mimport="1">استيراد من استوديو MF</button></div>
       <div class="mx-xi">
         <div class="mx-pitchwrap"><div class="mx-card">
           <div class="mx-ptools">
@@ -1981,6 +2043,7 @@ ADMX.rma = __admRenderMatchAdmin;
     q("[data-mxsel]",b=>b.onclick=()=>{ MX.sel=null; rerender(); });
     q("[data-mxout]",b=>b.onclick=()=>{ const cl=sideClub(MX.side), n=MX.sel; removeStarter(cl,n); MX.sel=null; rerender(); });
     q("[data-mabs]",b=>b.onclick=()=>{ MX.abs=!MX.abs; MX.sel=null; rerender(); });
+    q("[data-mimport]",b=>b.onclick=openStudioImport);
     q("[data-mpl]",b=>b.onclick=()=>{ const cl=sideClub(MX.side), n=b.dataset.mpl, xi=starters(cl);
       if(MX.abs){   /* وضع «تحديد الغائبين»: الضغط يستبعد اللاعب من قائمة هذه المباراة أو يرجعه */
         if(xi.includes(n)){ toast("لاعب أساسي — أخرجه من التشكيلة أولاً","err"); return; }
