@@ -9375,6 +9375,8 @@ function stData(){
     });
     rows = Object.values(d).sort((x,y)=>y.v-x.v || x.ga-y.ga);
   }
+  /* الجداول التي يُحسم فيها التساوي بالدقائق تعرض الدقائق بدل المباريات، وإلا بدا الترتيب عشوائياً (منصور 2026-12-07) */
+  if (["g","a","ga","y","r","cs"].includes(T)){ sub = "الدقائق"; rows.forEach(r=>{ r.sv = r.mins+"′"; }); }
   if (ST_CLUB) rows = rows.filter(r=>r.c===ST_CLUB);
   if (["gpm","mpg","shr","gca","mpy"].includes(T)){ let k=0; rows.forEach((r,i)=>{ if(!i || r.rv!==rows[i-1].rv) k++; r.rk = k; }); }
   else rows.forEach((r,i)=>{ r.rk = i+1; });
@@ -9395,7 +9397,7 @@ function stTableHTML(){
         <span class="st-rk">${r.rk}</span>
         <span class="st-nm"><span class="st-ph">${face(r)}</span><b>${esc(r.n)}</b></span>
         <span class="st-tm">${crest(r.c)}<i>${esc(r.c)}</i></span>
-        <span class="st-num">${fmt(r.v)}</span><span class="st-num st-sub">${r.apps}</span></div>`;
+        <span class="st-num">${fmt(r.v)}</span><span class="st-num st-sub">${r.sv ?? r.apps}</span></div>`;
   const head = team
     ? `<div class="st-head"><span></span><span>الفريق</span><span>${col}</span><span>${sub}</span></div>`
     : `<div class="st-head"><span></span><span>الاسم</span><span class="st-tm-h">الفريق</span><span>${col}</span><span>${sub}</span></div>`;
