@@ -6868,7 +6868,7 @@ function roundCoaches(round, comp){
 function coachVoteCard(t, p, vtxt){
   if(!p) return "";
   const k=(typeof CLUB_COACH!=="undefined") && CLUB_COACH[p.club];
-  const img=k&&k.img ? `<img class="pcut" src="${k.img}_s.webp?v=32" alt="" loading="lazy" decoding="async" draggable="false">` : "";
+  const img=k&&k.img ? `<img class="pcut" src="${k.img}_s.webp?v=33" alt="" loading="lazy" decoding="async" draggable="false">` : "";
   return `<div class="fx-card"><div class="fx-t">${t}</div>
       <div class="fx-p" data-coach="${esc(p.club)}" role="button" tabindex="0">${img}${crest(p.club)}<b>${esc(p.n)}</b></div>
       <div class="fx-v">${esc(p.club)}${vtxt||""}</div></div>`;
@@ -12990,7 +12990,7 @@ function kfaMatchesHTML(sq){
 }
 function kfaTeamPanel(sq){
   return `<div class="card pad kfa-coach">
-      ${sq.coachImg?`<div class="kfa-coach-ph"><img src="${sq.coachImg}_s.webp?v=32" alt="" loading="lazy" decoding="async"></div>`:""}
+      ${sq.coachImg?`<div class="kfa-coach-ph"><img src="${sq.coachImg}_s.webp?v=33" alt="" loading="lazy" decoding="async"></div>`:""}
       <div class="kfa-coach-ttl"><small>المدرب</small><b>${esc(sq.coach)}</b></div>
       <div class="kfa-coach-sub">${esc(sq.camp)} · ${sq.gk.length+sq.out.length} لاعباً</div>
     </div>
@@ -13998,7 +13998,7 @@ function coachFlag(nat, cls){ if(!nat) return "";
 function coachCardHTML(c){
   const k=(typeof CLUB_COACH!=="undefined") && CLUB_COACH[c]; if(!k) return "";
   return `<div class="pcard sq-coach" role="button" tabindex="0" data-coach="${esc(c)}" aria-label="المدرب ${esc(k.n)}">
-    <div class="ph">${k.img?`<img src="${k.img}_s.webp?v=32" alt="" loading="lazy" decoding="async" draggable="false">`
+    <div class="ph">${k.img?`<img src="${k.img}_s.webp?v=33" alt="" loading="lazy" decoding="async" draggable="false">`
                            :`<img class="noph" src="${crestSrcOf(c)}" alt="" loading="lazy" draggable="false">`}</div>
     ${coachFlag(k.nat)}
     <div class="nm">${esc(k.n)}</div>
@@ -14353,7 +14353,7 @@ function coachProfileHTML(D){
     <button type="button" class="pprof-close" aria-label="إغلاق" onclick="closePlayer()">✕</button>
     <div class="pprof-hero">
       <div class="wm" style="background-image:url('${crestSrcOf(D.club)}')"></div>
-      <div class="ph">${D.img?`<img class="cph" src="${D.img}.webp?v=32" alt="" decoding="async" onload="fitNatFlag(this)" onerror="var f=this.parentNode.querySelector('.natf');if(f)f.classList.add('placed')">`:`<img class="noph" src="${crestSrcOf(D.club)}" alt="">`}${coachFlag(D.nat,"pprof-flag")}</div>
+      <div class="ph">${D.img?`<img class="cph" src="${D.img}.webp?v=33" alt="" decoding="async" onload="fitNatFlag(this)" onerror="var f=this.parentNode.querySelector('.natf');if(f)f.classList.add('placed')">`:`<img class="noph" src="${crestSrcOf(D.club)}" alt="">`}${coachFlag(D.nat,"pprof-flag")}</div>
       <div class="pprof-id">
         <div class="club" data-club-link="${esc(D.club)}">${crest(D.club)}<span>${esc(D.club)}</span></div>
         <h3>${esc(D.name)}</h3>

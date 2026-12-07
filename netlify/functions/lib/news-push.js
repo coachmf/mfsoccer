@@ -13,6 +13,7 @@ const DOCS = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/
 const WAIT = 3 * 60e3, GIVE_UP = 60 * 60e3, MAX_SINGLE = 3;
 const COND = "'all' in topics || 'gen' in topics";
 const SITE = 'https://mfsoccer.com/';
+const FIRST = 'mxdir1v6uhy1bjca';   /* خبر سفيكو نزل قبل تشغيل الميزة: يُرسل إشعاره عند أول تشغيل (منصور 2026-12-08) */
 
 const str = v => (v && typeof v.stringValue === 'string') ? v.stringValue : '';
 const arr = v => ((v && v.arrayValue && v.arrayValue.values) || []);
@@ -48,7 +49,7 @@ async function run(at, now){
     stamp = (await r.json()).updateTime;
   };
 
-  if(first){ items.filter(due).forEach(x => sent.add(x.id)); await save(); return { ok:true, first:true, n:sent.size }; }
+  if(first){ items.filter(x => due(x) && x.id !== FIRST).forEach(x => sent.add(x.id)); await save(); return { ok:true, first:true, n:sent.size }; }
 
   let changed = false;
   const fresh = items.filter(x => due(x) && !sent.has(x.id)), ids = new Set(fresh.map(x => x.id));
