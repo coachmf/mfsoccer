@@ -9376,7 +9376,7 @@ function stData(){
     rows = Object.values(d).sort((x,y)=>y.v-x.v || x.ga-y.ga);
   }
   /* الجداول التي يُحسم فيها التساوي بالدقائق تعرض الدقائق وتحتها المباريات بنفس الخانة، وإلا بدا الترتيب عشوائياً (منصور 2026-12-07) */
-  if (["g","a","ga","y","r","cs"].includes(T)){ sub = "الدقائق"; rows.forEach(r=>{ const n=r.apps||0; r.sv = `${r.mins}′<small><b>${n}</b> <i>${n>=3&&n<=10?"مباريات":"مباراة"}</i></small>`; }); }
+  if (["g","a","ga","y","r","cs"].includes(T)){ sub = "الدقائق"; rows.forEach(r=>{ const n=r.apps||0; r.sv = `${r.mins}′<small><b>${n}</b> ${n>10 ? `<i class="st-ar">مباراة</i><i class="st-lt">مباريات</i>` : `<i>${n===1?"مباراة":"مباريات"}</i>`}</small>`; }); }
   if (ST_CLUB) rows = rows.filter(r=>r.c===ST_CLUB);
   if (["gpm","mpg","shr","gca","mpy"].includes(T)){ let k=0; rows.forEach((r,i)=>{ if(!i || r.rv!==rows[i-1].rv) k++; r.rk = k; }); }
   else rows.forEach((r,i)=>{ r.rk = i+1; });
@@ -16315,7 +16315,10 @@ html .st-band .st-sel select{background:transparent!important;color:#fff!importa
 .st-num.st-sub{font-weight:600;font-size:.86rem;color:var(--slate)}
 .st-num.st-sub small{display:block;margin-top:3px;font-size:.6rem;font-weight:600;line-height:1.5;white-space:nowrap;direction:ltr}
 html[dir="rtl"] .st-num.st-sub small{direction:rtl}
-html:not([dir="rtl"]) .st-num.st-sub small{font-size:.54rem}
+html:not([dir="rtl"]) .st-num.st-sub small{font-size:.56rem;text-transform:lowercase}
+html[dir="rtl"] .st-lt,html:not([dir="rtl"]) .st-ar{display:none}   /* 11 مباراة بالعربية، 11 matches بغيرها */
+@media (max-width:719px){ html:not([dir="rtl"]) .st-table:not(.team) .st-head,html:not([dir="rtl"]) .st-table:not(.team) .st-row{grid-template-columns:20px minmax(0,1.6fr) minmax(0,1fr) 46px 56px;gap:6px} }
+@media (max-width:360px){ html:not([dir="rtl"]) .st-table:not(.team) .st-head,html:not([dir="rtl"]) .st-table:not(.team) .st-row{grid-template-columns:20px minmax(0,1fr) 24px 42px 56px} }
 .st-num.st-sub small b,.st-num.st-sub small i{font:inherit;font-style:normal;color:inherit}
 .st-empty{padding:28px 16px;text-align:center;color:var(--slate);font-size:.85rem}
 .st-more{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:12px;border:0;border-top:1px solid var(--line);background:var(--navy-800);color:var(--head);font-family:var(--display);font-weight:700;font-size:.82rem;cursor:pointer}
