@@ -171,6 +171,8 @@ const sd = (id, yt, match, h, a, date, cat, title, dur, pub, o) => Object.assign
 const R9 = (h, a) => ["الدوري", 9, h, a].map(v=>encodeURIComponent(String(v))).join("/");
 const R10 = (h, a) => ["الدوري", 10, h, a].map(v=>encodeURIComponent(String(v))).join("/");
 const SEED = [
+  /* 2026-12-07 منصور: «نزل تحليل العربي و الساحل بالموقع» — الدوري الجولة 10: حالات العربي×الساحل (يوتيوب @mfsoccerkw lyAiajI4T0s، 147 ث) */
+  sd("arbsah", "lyAiajI4T0s", R10("العربي","الساحل"), "العربي", "الساحل", "2026-12-05", "transitions", "تحليل حالات مباراة العربي والساحل", 147, "2026-12-07T05:18:00.000Z", {comp:"الدوري", pinned:true, thumb:"/assets/video/arbsah.webp"}),
   /* 2026-12-07 منصور: «فيه فيديو تحليل انرفع عاليوتيوب حطه بالموقع» — الدوري الجولة 10: حالات الشباب×الكويت (يوتيوب @mfsoccerkw MVwQ3Og2-o0، 148 ث) */
   sd("kuwshb", "MVwQ3Og2-o0", R10("الشباب","الكويت"), "الشباب", "الكويت", "2026-12-05", "transitions", "تحليل حالات مباراة الكويت والشباب", 148, "2026-12-06T20:17:00.000Z", {comp:"الدوري", pinned:true, thumb:"/assets/video/kuwshb.webp"}),
   /* 2026-12-04 منصور: «انرفع الفيديو على اليوتيوب… حطه بالموقع» — الدوري الجولة 9: حالات الكويت×السالمية (يوتيوب @mfsoccerkw gdyKo-pirlM، 109 ث) */
