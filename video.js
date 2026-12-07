@@ -171,6 +171,9 @@ const sd = (id, yt, match, h, a, date, cat, title, dur, pub, o) => Object.assign
 const R9 = (h, a) => ["الدوري", 9, h, a].map(v=>encodeURIComponent(String(v))).join("/");
 const R10 = (h, a) => ["الدوري", 10, h, a].map(v=>encodeURIComponent(String(v))).join("/");
 const SEED = [
+  /* 2026-12-08 منصور: «اذا نزلهم حطهم بالموقع» — الدوري الجولة 10: حالات الفحيحيل×السالمية (يوتيوب BMK6jRPb994) وحالات الجهراء×التضامن (vre96-nfGj0) */
+  sd("fahsal", "BMK6jRPb994", R10("الفحيحيل","السالمية"), "الفحيحيل", "السالمية", "2026-12-06", "goals", "تحليل حالات مباراة الفحيحيل والسالمية", 45, "2026-12-07T23:17:57.000Z", {comp:"الدوري", pinned:true, thumb:"/assets/video/fahsal.webp"}),
+  sd("jahtad", "vre96-nfGj0", R10("الجهراء","التضامن"), "الجهراء", "التضامن", "2026-12-06", "transitions", "تحليل حالات مباراة الجهراء والتضامن", 134, "2026-12-07T23:16:15.000Z", {comp:"الدوري", pinned:true, thumb:"/assets/video/jahtad.webp"}),
   /* 2026-12-07 منصور: «نزل تحليل العربي و الساحل بالموقع» — الدوري الجولة 10: حالات العربي×الساحل (يوتيوب @mfsoccerkw lyAiajI4T0s، 147 ث) */
   sd("arbsah", "lyAiajI4T0s", R10("العربي","الساحل"), "العربي", "الساحل", "2026-12-05", "transitions", "تحليل حالات مباراة العربي والساحل", 147, "2026-12-07T05:18:00.000Z", {comp:"الدوري", pinned:true, thumb:"/assets/video/arbsah.webp"}),
   /* 2026-12-07 منصور: «فيه فيديو تحليل انرفع عاليوتيوب حطه بالموقع» — الدوري الجولة 10: حالات الشباب×الكويت (يوتيوب @mfsoccerkw MVwQ3Og2-o0، 148 ث) */
