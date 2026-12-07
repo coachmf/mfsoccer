@@ -94,7 +94,8 @@ const DB = {
     /* سياسة التغييرات الحرة من الكود دائماً (تسري فوراً بلا إعادة نشر) */
     if(st.rules && typeof SEED_RULES!=='undefined'){ st.rules.scoringFromGW = SEED_RULES.scoringFromGW; }
     if(game.scoring) st.scoring = game.scoring;
-    if(game.clubs)   st.clubs   = game.clubs;
+    /* اسم النادي من data.js دائماً: نسخة السحابة قد تحمل كتابة أقدم (الصليبخات — منصور 2026-12-07) */
+    if(game.clubs)   st.clubs   = game.clubs.map(c=>{ const s=(typeof SEED_CLUBS!=='undefined') && c && SEED_CLUBS.find(x=>x.id===c.id); return s ? {...c, name:s.name, short:s.short} : c; });
     if(game.coaches) st.coaches = game.coaches;                    // المدربون وأسعارهم — ينشرها المدير مع اللعبة
     this.syncCoaches();
     if(game.news)    st.news    = game.news;
