@@ -2327,11 +2327,11 @@ html[dir="ltr"] .tl-ev.a .tl-card{text-align:right;align-items:flex-end}
 </style>
 <!-- اللغة الإنجليزية والوضع الداكن -->
 <link rel="stylesheet" href="site-theme.css?v=7">
-<script src="fantasy/js/i18n-more.js?v=18" defer></script>
+<script src="fantasy/js/i18n-more.js?v=19" defer></script>
 <script src="site-i18n.js?v=38" defer></script>
 <script>/* أداء 2026-11-14: i18n-data.js (913KB) لغير العربية فقط — العربي لا يقرأه. التبديل من العربية يحمّله عند الطلب (I18N.loadData في i18n-langs.js) */
-(function(){ try{ var q=new URLSearchParams(location.search).get('lang'), l=String(q||localStorage.getItem('mf_lang')||'ar').toLowerCase(); if(l!=='ar') document.write('<script src="i18n-data.js?v=50" defer><\/script>'); }catch(e){} })();</script>   <!-- إضافات الإنجليزية + البرتغالية (البرازيل/البرتغال) + الإسبانية + الصربية/الكرواتية -->
-<script src="i18n-langs.js?v=22" defer></script>   <!-- قائمة اللغات بالأعلام + البرتغالية والإسبانية والصربية/الكرواتية فوق محرك الإنجليزية -->
+(function(){ try{ var q=new URLSearchParams(location.search).get('lang'), l=String(q||localStorage.getItem('mf_lang')||'ar').toLowerCase(); if(l!=='ar') document.write('<script src="i18n-data.js?v=51" defer><\/script>'); }catch(e){} })();</script>   <!-- إضافات الإنجليزية + البرتغالية (البرازيل/البرتغال) + الإسبانية + الصربية/الكرواتية -->
+<script src="i18n-langs.js?v=23" defer></script>   <!-- قائمة اللغات بالأعلام + البرتغالية والإسبانية والصربية/الكرواتية فوق محرك الإنجليزية -->
 <!-- غرفة التحكم (live.js / live-admin.js / live.css) مخفية منذ 2026-10-10 بطلب منصور — الملفات باقية؛ للإرجاع أعد السطرين:
      <link rel="stylesheet" href="live.css?v=9"> و <script src="live.js?v=21" defer></script> -->
 <!-- تبويبات لوحة الإدارة: إعادة تنظيم للأقسام الموجودة فقط -->
@@ -12840,7 +12840,7 @@ const CLUB_COACH = {
   "الكويت":    {n:"فراس الخطيب",       nat:"سوريا",    img:"assets/coaches/kuwait"},      /* خلف ألكسندر سانتوس 23/8/2026 */
   "العربي":    {n:"داركو نيستروفيتش",   nat:"البوسنة", img:"assets/coaches/arabi-nestorovic", from:5, prev:[{n:"محمد عبدالنبي", nat:"الكويت", img:"assets/coaches/arabi-abdulnabi"}]},   /* خلف محمد عبدالنبي 23/10/2026 (حساب النادي) */
   "كاظمة":     {n:"دراغان تاديتش",     nat:"كرواتيا",  img:"assets/coaches/kazma"},
-  "السالمية":  {n:"علي عاشور",         nat:"البحرين",  img:"assets/coaches/salmiya"},
+  "السالمية":  {n:"روسمير سفيكو",      nat:"البوسنة", img:"assets/coaches/salmiya-cviko", from:11, since:"2026-12-08", prev:[{n:"علي عاشور", nat:"البحرين", img:"assets/coaches/salmiya"}]},   /* خلف علي عاشور — أعلنه النادي 08/12/2026 — منصور: «مدرب نادي السالمية اليديد بوسني»؛ since للمباراة المؤجلة من الجولة 5 (17/12) */
   "النصر":     {n:"ظاهر العدواني",     nat:"الكويت", img:"assets/coaches/nasr"},
   "الجهراء":   {n:"أحمد عبدالكريم",    nat:"الكويت", img:"assets/coaches/jahra"},
   "الساحل":    {n:"سعود ضميد الشمري",  nat:"الكويت", img:"assets/coaches/sahel-shammari", from:8, prev:[{n:"علي عبدالرضا", nat:"الكويت", img:"assets/coaches/sahel"}]}   /* خلف علي عبدالرضا 02/11/2026 (خبر النادي) */,
@@ -12851,6 +12851,7 @@ const CLUB_COACH = {
 };
 /* مدرب النادي في مباراة بعينها: مباريات الدوري قبل جولة from تعرض المدرب السابق (prev)، وغيرها حسب التاريخ لا يُعرف فيُعرض الحالي */
 function coachAt(club, m){ const k=CLUB_COACH[club]; if(!k) return null;
+  if(k.since && m && m.date) return (m.date<k.since && k.prev && k.prev[0]) ? k.prev[0] : k;   /* بالتاريخ: المؤجلة من جولة قديمة للمدرب الجديد */
   const r=+(m&&m.round)||0, lg=m && (typeof compOf!=="function" || compOf(m)==="الدوري");
   return (lg && r && k.from && r<+k.from && k.prev && k.prev[0]) ? k.prev[0] : k; }
 
