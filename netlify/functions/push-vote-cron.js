@@ -10,6 +10,7 @@
 const { accessToken } = require('./lib/google');
 const { condition } = require('./lib/topics');
 const REG = require('./lib/reg');
+const NEWS = require('./lib/news-push');
 
 const PROJECT = 'mfsoccer-c7ee4';
 const SEASON = '2026-2027';
@@ -131,8 +132,16 @@ async function run(){
   return { ok:true, first, matches:matches.length, seen:seen.size, motm:out.motm, round:out.round, dry:DRY };
 }
 
+/* إشعار الأخبار الجديدة (lib/news-push.js) في التشغيل نفسه بلا دالة مجدولة إضافية — خطأ أحدهما لا يوقف الآخر */
+async function news(){
+  if(DRY) return { dry:true };
+  return NEWS.run(await accessToken('https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/firebase.messaging'));
+}
 exports.handler = async () => {
-  try{ const r = await run(); console.log('push-vote', JSON.stringify(r)); return { statusCode:200, body:JSON.stringify(r) }; }
-  catch(e){ console.error('push-vote failed', e); return { statusCode:500, body:String(e.message || e) }; }
+  const [v, n] = await Promise.allSettled([run(), news()]);
+  if(v.status === 'fulfilled') console.log('push-vote', JSON.stringify(v.value)); else console.error('push-vote failed', v.reason);
+  if(n.status === 'fulfilled') console.log('push-news', JSON.stringify(n.value)); else console.error('push-news failed', n.reason);
+  const bad = [v, n].find(x => x.status === 'rejected');
+  return bad ? { statusCode:500, body:String((bad.reason && bad.reason.message) || bad.reason) } : { statusCode:200, body:JSON.stringify({ vote:v.value, news:n.value }) };
 };
 exports._t = { roundDone, kickoff, sigM };

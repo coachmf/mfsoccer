@@ -583,6 +583,8 @@ document.addEventListener("input", e=>{
   clearTimeout(fT); fT = setTimeout(paintAdmin, f.type==="search" ? 220 : 0);
 });
 
+/* الإشعار يرسله الخادم (netlify/functions/lib/news-push.js) بعد 3 دقائق من النشر، ولا يُرسل إن أُلغي النشر قبلها */
+const PUB_MSG = "نُشر الخبر، ويصل إشعاره للناس بعد 3 دقائق";
 /* حفظ المقال + الفهرس معاً */
 async function persist(a, opt){
   opt = opt || {};
@@ -620,7 +622,7 @@ document.addEventListener("click", async e=>{
   if(act==="view"){ if(typeof go==="function") open({r:"art", id:a.id}); return; }
   const work = async (fn, ok) => { b.disabled = true; try{ await fn(); if(ok) say(ok, "ok"); }catch(x){ console.error(x); say("تعذّر: "+errMsg(x), "err"); } b.disabled = false; paintAdmin(); };
   if(act==="pub"){ if(!a.title || !a.cat){ say("أكمل العنوان والتصنيف أولاً", "err"); return; }
-    return work(()=>persist(Object.assign(clone(a), {status:"published", pub:a.pub || nowISO()})), "نُشر الخبر"); }
+    return work(()=>persist(Object.assign(clone(a), {status:"published", pub:a.pub || nowISO()})), a.pub ? "نُشر الخبر" : PUB_MSG); }
   if(act==="unpub"){ if(!confirm(`إلغاء نشر «${a.title}»؟ يختفي من الموقع ويبقى في اللوحة.`)) return;
     return work(()=>persist(Object.assign(clone(a), {status:"unpublished"})), "أُلغي النشر"); }
   if(act==="feat") return work(()=>persist(Object.assign(clone(a), {featured:!a.featured})), a.featured ? "لم يعد الخبر الرئيسي" : "أصبح الخبر الرئيسي في "+(SECS[a.sec]?.t||""));
@@ -834,7 +836,7 @@ async function saveEditor(status, btn){
     /* صور أُزيلت أو استُبدلت */
     if(ED.orig){ const keep = new Set(imagesOf(out)); await Promise.all(imagesOf(ED.orig).filter(id=>!keep.has(id)).map(id=>store.delImage(id).catch(()=>{}))); }
     ids.forEach(id=>{ delete pending[id]; delete pending[id+"_t"]; });
-    say(status==="published" ? (a.status==="published" ? "حُفظت التعديلات" : "نُشر الخبر") : status==="draft" ? "حُفظ كمسودة" : "أُلغي النشر", "ok");
+    say(status==="published" ? (a.status==="published" ? "حُفظت التعديلات" : a.pub ? "نُشر الخبر" : PUB_MSG) : status==="draft" ? "حُفظ كمسودة" : "أُلغي النشر", "ok");
     ED.dirty = false; closeEditor(true);
   }catch(x){
     console.error(x); say("تعذّر الحفظ: "+errMsg(x), "err");
