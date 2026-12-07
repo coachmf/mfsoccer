@@ -66,7 +66,7 @@ const NAMES_EN = {
   'عبدالعزيز أحمد عاشور':'Abdulaziz Ahmad Ashour',
   'أسعد أحمد البنوان':'Asaad Ahmad Al-Banwan',
   'الشيخ تركي أحمد اليوسف الصباح':'Sheikh Turki Ahmad Al-Yousef Al-Sabah',
-  'خالد شريدة المطيري':'Khaled Shuraida Al-Mutairi',
+  'خالد شريدة المطيري':'Khaled Shuraida Al-Mutairi', 'يوسف فلاح البعيص':'Yousef Falah Al-Buais',
   'يوسف كريم العنزي':'Yousef Karim Al-Enezi',
   'خالد خليفة العازمي':'Khaled Khalifa Al-Azmi',
   'حمد الدبوس':'Hamad Al-Dabbous',
