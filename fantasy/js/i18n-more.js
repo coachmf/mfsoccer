@@ -53,7 +53,7 @@ const NAMES_EN = {
   'فراس الخطيب':'Firas Al-Khatib',
   'غوران سابليتش':'Goran Sablic', 'محمد عبدالنبي':'Mohammed Abdulnabi', 'داركو نيستروفيتش':'Darko Nestorovic',
   'دراغان تاديتش':'Dragan Tadic',
-  'علي عاشور':'Ali Ashour',
+  'علي عاشور':'Ali Ashour', 'روسمير سفيكو':'Rusmir Cviko',
   'ظاهر العدواني':'Dhaher Al-Adwani',
   'أحمد عبدالكريم':'Ahmad Abdulkarim',
   'علي عبدالرضا':'Ali Abdulridha', 'سعود ضميد الشمري':'Saud Dhumaid Al-Shammari',
