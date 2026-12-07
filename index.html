@@ -7461,7 +7461,7 @@ function admLoad(){
   if(ADMX_P) return ADMX_P;
   return (ADMX_P = new Promise((res, rej)=>{
     const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "admin.css?v=6";
-    const s = document.createElement("script"); s.src = "admin.js?v=15";
+    const s = document.createElement("script"); s.src = "admin.js?v=16";
     s.onload = ()=>{ ADMX.ready = true; res(); };
     s.onerror = ()=>{ ADMX_P = null; css.remove(); s.remove(); rej(new Error("admin.js")); };
     document.head.appendChild(css); document.head.appendChild(s);
@@ -8523,7 +8523,7 @@ function goalsTimeline(m,gs,mc){
         <div class="tl-card">
           <div class="tl-name" data-player="${esc(goalWho(g))}" data-club="${esc(og?(g.cd||""):g.sc)}">${ICO_BALL}${esc(goalWho(g))}${og?`<i class="tl-og">هدف عكسي</i>`:""}</div>
           ${!og && g.a?`<div class="tl-assist" data-player="${esc(g.a)}" data-club="${esc(g.sc)}">${ICO_BOOT}${esc(g.a)}</div>`:""}
-          ${g.det?`<div class="tl-det">${g.det==="ركلة جزاء"&&!og?"هدف":esc(goalDetTxt(g))}</div>`:""}   <!-- ركلة الجزاء صفّها قبله، فالهدف يُكتب «هدف» -->
+          ${g.det?`<div class="tl-det">${g.det==="ركلة جزاء"&&!og?"هدف - ركلة جزاء":esc(goalDetTxt(g))}</div>`:""}   <!-- «هدف - ركلة جزاء» (منصور 2026-12-07) -->
         </div>
         <div class="tl-score" dir="ltr">${isH?`<b>${h}</b> - ${a}`:`${h} - <b>${a}</b>`}</div>
       </div>`;

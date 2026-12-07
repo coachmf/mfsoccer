@@ -86,7 +86,7 @@ function matchFormHTML(){
       ${pfld("صانع الهدف","goals."+i+".a",g.sc,sides,g.a)}
       ${fld("الدقيقة","goals."+i+".m","number",null,g.m)}
       ${fld("إضافي","goals."+i+".x","number",null,g.x)}
-      ${fld("تفصيل طريقة التسجيل","goals."+i+".det","select",LIST.det,g.det)}
+      ${fld("تفصيل طريقة التسجيل","goals."+i+".det","select",LIST.det.filter(v=>v!=="ركلة جزاء"||g.det===v),g.det)}
       ${fld("وضعية التسجيل","goals."+i+".bp","select",LIST.bp,g.bp)}
       ${g.bp==="هدف عكسي" ? pfld("ارتدت عن (لاعب الفريق الخصم)","goals."+i+".og",
            sides.find(c=>c!==g.sc)||"", sides, g.og) : ""}
@@ -1773,9 +1773,10 @@ ADMX.rma = __admRenderMatchAdmin;
       return `<div class="mx-detpick mx-plpick" role="dialog" aria-modal="true"><div class="hd"><h3>${key==="a"?"صانع الهدف":"المسجّل"}</h3><button type="button" data-mplclose="1" aria-label="إغلاق">${SV.x}</button></div>
         <div class="bd">${g}</div></div>`; })() : "";
     /* تفصيل الهجمة بشاشة كاملة بدل القائمة المنسدلة (منصور 2026-10-22) — نفس قيم LIST.det */
-    const detPick=k==="goal"&&S.detOpen ? (()=>{ const L=LIST.det, cut=L.indexOf("ركنية"), grp=(t,a)=>`<span class="mx-lbl">${t}</span><div class="mx-detgrid">${a.map(v=>`<button type="button" class="mx-detopt${d.det===v?" on":""}" data-mdet="${esc(v)}">${esc(v)}</button>`).join("")}</div>`;
+    /* «ركلة جزاء» ليست خياراً في الهدف العادي: هدفها يأتي فقط من «نتيجة ركلة جزاء» وإلا بقيت الركلة معلّقة بلا منفّذ (منصور 2026-12-07). تبقى ظاهرة عند تعديل هدف جزاء قائم */
+    const detPick=k==="goal"&&S.detOpen ? (()=>{ const pk0=i>=0 && (EDIT.goals[i]||{}).det==="ركلة جزاء", L=LIST.det.filter(v=>v!=="ركلة جزاء"||pk0), cut=L.indexOf("ركنية"), grp=(t,a)=>`<span class="mx-lbl">${t}</span><div class="mx-detgrid">${a.map(v=>`<button type="button" class="mx-detopt${d.det===v?" on":""}" data-mdet="${esc(v)}">${esc(v)}</button>`).join("")}</div>`;
       return `<div class="mx-detpick" role="dialog" aria-modal="true"><div class="hd"><h3>تفصيل الهجمة</h3><button type="button" data-mdetclose="1" aria-label="إغلاق">${SV.x}</button></div>
-        <div class="bd">${grp("لعب مفتوح",L.slice(0,cut))}${grp("كرات ثابتة",L.slice(cut))}</div></div>`; })() : "";
+        <div class="bd">${grp("لعب مفتوح",L.slice(0,cut))}${grp("كرات ثابتة",L.slice(cut))}${pk0?"":`<p class="mx-hint">هدف ركلة الجزاء يُسجَّل من زر «نتيجة ركلة جزاء».</p>`}</div></div>`; })() : "";
     return `${detPick}${plPick}<div class="mx-sheet${k==="goal"?" goal":""}" data-mclose="bg"><div class="box" role="dialog" aria-modal="true">
       <div class="hd"><h3>${i>=0?"تعديل":"إضافة"} ${TITLE[k]}</h3><button data-mclose="x" aria-label="إغلاق">${SV.x}</button></div>
       <div class="bd">${S.err?`<div class="mx-err">${SV.warn}${esc(S.err)}</div>`:""}${body}</div>
@@ -1833,7 +1834,14 @@ ADMX.rma = __admRenderMatchAdmin;
     /* ركلة جزاء مسجّلة = هدف تلقائياً (منصور 2026-11-04: «حطيت البلنتي… النتيجة 0-0 المفروض 1-0»)، ما لم يوجد هدفها أصلاً */
     if((k==="pen"||k==="penr") && d.res==="سجلت" && d.p){
       const gm=+d.rm||+d.m||0;
-      const has=EDIT.goals.some(g=>g.sc===d.by && g.p===d.p && g.det==="ركلة جزاء" && (Math.abs((+g.m||0)-gm)<=2 || Math.abs((+g.m||0)-(+d.m||0))<=2));
+      let has=EDIT.goals.some(g=>g.sc===d.by && g.p===d.p && g.det==="ركلة جزاء" && (Math.abs((+g.m||0)-gm)<=2 || Math.abs((+g.m||0)-(+d.m||0))<=2));
+      /* ركلة كانت معلّقة وهدفها مسجّل يدوياً بفارق أكبر (52' ثم 55'): نربطها به وبدقيقته بدل هدف مكرر، ما لم يكن لركلة أخرى مسجّلة (منصور 2026-12-07) */
+      if(!has && penNews){
+        const gt=g=>(+g.m||0)+(+g.x||0);
+        const g=EDIT.goals.find(g=>g.sc===d.by && g.p===d.p && g.det==="ركلة جزاء" && gt(g)>=(+d.m||0) && gt(g)-(+d.m||0)<=10
+          && !EDIT.pens.some(r=>r!==d && r.res==="سجلت" && r.by===d.by && r.p===d.p && Math.abs((+r.rm||+r.m||0)-gt(g))<=2));
+        if(g){ d.rm=String(gt(g)); has=true; }
+      }
       if(!has){ const gu=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
         EDIT.goals.push({sc:d.by, p:d.p, a:"", m:String(gm), x:0, det:"ركلة جزاء", bp:"", zone:"علامة الجزاء", og:"", uid:gu});
         if(wasSaved && window.LIVEPUSH && LIVEPUSH.noPush) LIVEPUSH.noPush(gu); }
