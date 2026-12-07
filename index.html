@@ -16303,7 +16303,7 @@ html .st-band .st-sel select{background:transparent!important;color:#fff!importa
 .st-row:last-child{border-bottom:0}
 .st-rk{font-family:var(--display);font-weight:800;font-size:.8rem;color:var(--slate);text-align:center;font-variant-numeric:tabular-nums}
 .st-nm{display:flex;align-items:center;gap:9px;min-width:0}
-.st-nm b{font-family:var(--display);font-weight:800;font-size:.8rem;color:var(--head);line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.st-nm b{font-family:var(--display);font-weight:800;font-size:.8rem;color:var(--head);line-height:1.4;min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;padding-block:1px 2px}
 .st-ph{flex:none;width:44px;height:52px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
 .st-ph img{width:44px;height:52px;object-fit:cover;object-position:center top}
 .st-ph img.fb{width:28px;height:28px;object-fit:contain;margin-bottom:12px;opacity:.9}
@@ -16317,8 +16317,11 @@ html .st-band .st-sel select{background:transparent!important;color:#fff!importa
 html[dir="rtl"] .st-num.st-sub small{direction:rtl}
 html:not([dir="rtl"]) .st-num.st-sub small{font-size:.56rem;text-transform:lowercase}
 html[dir="rtl"] .st-lt,html:not([dir="rtl"]) .st-ar{display:none}   /* 11 مباراة بالعربية، 11 matches بغيرها */
-@media (max-width:719px){ html:not([dir="rtl"]) .st-table:not(.team) .st-head,html:not([dir="rtl"]) .st-table:not(.team) .st-row{grid-template-columns:20px minmax(0,1.6fr) minmax(0,1fr) 46px 56px;gap:6px} }
-@media (max-width:360px){ html:not([dir="rtl"]) .st-table:not(.team) .st-head,html:not([dir="rtl"]) .st-table:not(.team) .st-row{grid-template-columns:20px minmax(0,1fr) 24px 42px 56px} }
+/* الجوال: شعار النادي بلا اسمه، والمساحة لاسم اللاعب كاملاً (منصور 2026-12-07 «بعض الاسامي الطويله ليش مقصوصه») */
+@media (max-width:719px){ .st-table:not(.team) .st-head,.st-table:not(.team) .st-row{grid-template-columns:20px minmax(0,1fr) 22px 48px 54px;gap:6px;padding:0 8px} .st-table:not(.team) .st-nm{gap:7px} .st-table:not(.team) .st-tm{justify-content:center} .st-table:not(.team) .st-tm i{display:none} .st-table:not(.team) .st-tm-h{font-size:0} .st-table:not(.team) .st-head span:nth-child(n+4){font-size:.66rem} html:not([dir="rtl"]) .st-table:not(.team) .st-head span:nth-child(n+4){font-size:.58rem} html:not([dir="rtl"]) .st-table:not(.team) .st-nm b{font-size:.74rem} }
+/* أصغر الشاشات: الشعار على زاوية الصورة بدل عمود مستقل */
+@media (max-width:374px){ .st-table:not(.team) .st-head,.st-table:not(.team) .st-row{grid-template-columns:18px minmax(0,1fr) 46px 54px} .st-table:not(.team) .st-tm-h{display:none} .st-table:not(.team) .st-row>*{grid-row:1} .st-table:not(.team) .st-tm{grid-column:2;justify-self:start;align-self:end;margin:0 0 5px;z-index:1;pointer-events:none} .st-table:not(.team) .st-tm .crest{width:17px;height:17px} .st-table:not(.team) .st-row>.st-num{grid-column:3} .st-table:not(.team) .st-row>.st-num.st-sub{grid-column:4} .st-table:not(.team) .st-nm{grid-column:2} .st-table:not(.team) .st-head span:nth-child(n+4){text-align:center} }
+@media (max-width:345px){ .st-table:not(.team) .st-nm b{font-size:.74rem} html:not([dir="rtl"]) .st-table:not(.team) .st-nm b{font-size:.68rem} .st-table:not(.team) .st-ph,.st-table:not(.team) .st-ph img:not(.fb){width:38px} }
 .st-num.st-sub small b,.st-num.st-sub small i{font:inherit;font-style:normal;color:inherit}
 .st-empty{padding:28px 16px;text-align:center;color:var(--slate);font-size:.85rem}
 .st-more{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:12px;border:0;border-top:1px solid var(--line);background:var(--navy-800);color:var(--head);font-family:var(--display);font-weight:700;font-size:.82rem;cursor:pointer}
