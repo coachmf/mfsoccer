@@ -252,9 +252,18 @@ const DB = {
     /* تدقيق 2026-11-09 (H5): رفعتان في نفس الوقت كانت تصل فيهما النسخة الأقدم أخيراً — رفع واحد في كل مرة، والطلب أثناءه يُعاد بعده */
     if(this._pushing){ this._pushAgain=true; return false; }
     this._pushing=true;
+    /* «تم التبديل / فُعّل الكرت» تظهر قبل تأكيد الخادم (منصور 2026-12-08: «يقول سيفتها وهي ما تسيفت»): الحفظ المعتاد يكتمل في لحظات بلا رسائل؛
+       وإن طال نقول إنه جارٍ، ثم نؤكد بعد وصوله فعلاً */
+    const uidS=CLOUD.user && CLOUD.user.uid, had=()=>!!(uidS && (this.state.unsaved||{})[uidS]);
+    const hadS=had() && !GWADMIN.deadlinePassed(this.state.currentGW);
+    const slowT=hadS && !this._saySaved ? setTimeout(()=>{ if(had()){ this._saySaved=uidS; if(typeof UI!=='undefined') UI.toast('جارٍ حفظ فريقك — أبقِ التطبيق مفتوحاً'); } }, 4000) : 0;
     let ok=false; try{ ok = await this.pushTeamNow(); }catch(e){ console.warn('push failed', e); }
     finally{ this._pushing=false; if(this._pushAgain){ this._pushAgain=false; setTimeout(()=>this.pushTeam(), 0); } }
+    clearTimeout(slowT);
     const uid=CLOUD.user && CLOUD.user.uid;
+    if(this._saySaved && this._saySaved!==uid) this._saySaved=null;
+    if(ok===true && this._saySaved && !had()){ this._saySaved=null; if(typeof UI!=='undefined') UI.toast('حُفظ فريقك على الخادم'); }
+    else if(ok!==true && hadS && had()) this._saySaved=uid;   /* فشلت محاولة: نؤكد عند نجاح التالية */
     if(ok===true || !uid || !(this.state.unsaved||{})[uid] || GWADMIN.deadlinePassed(this.state.currentGW)){ this._retryN=0; return ok; }
     this._retryN=(this._retryN||0)+1;
     if(this._retryN===2 && typeof UI!=='undefined') UI.toast('تشكيلتك لم تُحفظ على الخادم بعد — نعيد المحاولة تلقائياً، لا تسكّر التطبيق', true);

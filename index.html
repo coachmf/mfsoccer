@@ -2328,10 +2328,10 @@ html[dir="ltr"] .tl-ev.a .tl-card{text-align:right;align-items:flex-end}
 <!-- اللغة الإنجليزية والوضع الداكن -->
 <link rel="stylesheet" href="site-theme.css?v=7">
 <script src="fantasy/js/i18n-more.js?v=19" defer></script>
-<script src="site-i18n.js?v=40" defer></script>
+<script src="site-i18n.js?v=41" defer></script>
 <script>/* أداء 2026-11-14: i18n-data.js (913KB) لغير العربية فقط — العربي لا يقرأه. التبديل من العربية يحمّله عند الطلب (I18N.loadData في i18n-langs.js) */
-(function(){ try{ var q=new URLSearchParams(location.search).get('lang'), l=String(q||localStorage.getItem('mf_lang')||'ar').toLowerCase(); if(l!=='ar') document.write('<script src="i18n-data.js?v=54" defer><\/script>'); }catch(e){} })();</script>   <!-- إضافات الإنجليزية + البرتغالية (البرازيل/البرتغال) + الإسبانية + الصربية/الكرواتية -->
-<script src="i18n-langs.js?v=26" defer></script>   <!-- قائمة اللغات بالأعلام + البرتغالية والإسبانية والصربية/الكرواتية فوق محرك الإنجليزية -->
+(function(){ try{ var q=new URLSearchParams(location.search).get('lang'), l=String(q||localStorage.getItem('mf_lang')||'ar').toLowerCase(); if(l!=='ar') document.write('<script src="i18n-data.js?v=55" defer><\/script>'); }catch(e){} })();</script>   <!-- إضافات الإنجليزية + البرتغالية (البرازيل/البرتغال) + الإسبانية + الصربية/الكرواتية -->
+<script src="i18n-langs.js?v=27" defer></script>   <!-- قائمة اللغات بالأعلام + البرتغالية والإسبانية والصربية/الكرواتية فوق محرك الإنجليزية -->
 <!-- غرفة التحكم (live.js / live-admin.js / live.css) مخفية منذ 2026-10-10 بطلب منصور — الملفات باقية؛ للإرجاع أعد السطرين:
      <link rel="stylesheet" href="live.css?v=9"> و <script src="live.js?v=21" defer></script> -->
 <!-- تبويبات لوحة الإدارة: إعادة تنظيم للأقسام الموجودة فقط -->
@@ -10349,28 +10349,88 @@ async function saveFanName(name){
 }
 
 /* ===== التوقعات ===== */
+/* 2026-12-08 (بلوغ حصة القاعدة — منصور: «احد يقولي سيفتها وهي ما تسيفت»):
+   - كل إرسال يُكتب أولاً على الجهاز، ولا يُعدّ محفوظاً إلا بتأكيد الخادم؛ المتأخر أو المرفوض مؤقتاً يُعاد تلقائياً، حتى بعد إغلاق الصفحة وفتحها.
+   - فشل قراءة توقعاته المسجّلة لا يُعرض كاستمارة فارغة (كان الإرسال فوقها يمسح المحفوظ بـ 0-0).
+   PREDST: "" | load | ok | pending (على الجهاز ولم تصل) | err (تعذّرت القراءة ولا نسخة على الجهاز) */
+let PREDST = "", PREDID = "", PREDFLY = "", PREDT = 0, PREDN = 0;
+const predId = o => roundKey(o.round) + "_" + FAN.uid;
+const predCopy = x => JSON.parse(JSON.stringify(x));
+const PREDMEM = {};   /* احتياط لمتصفح يمنع التخزين */
+const predBox = {
+  get(uid, id){ let d = PREDMEM[uid]; if(d===undefined) try{ d = JSON.parse(localStorage.getItem("mf_pred_"+uid)||"null"); }catch(e){} return d && d.id===id && d.body ? d : null; },
+  set(uid, id, body, ok){ const d = PREDMEM[uid] = {id, body:predCopy(body), ok:!!ok}; try{ localStorage.setItem("mf_pred_"+uid, JSON.stringify(d)); }catch(e){} },
+  del(uid){ PREDMEM[uid] = null; try{ localStorage.removeItem("mf_pred_"+uid); }catch(e){} }
+};
+const predLate = ms => new Promise(r=>setTimeout(()=>r("slow"), ms));
 async function loadMyPred(){
   const o = predRound();
-  if(!o || !FAN || !fbDb){ MYPRED=null; return; }
+  if(!o || !FAN || !fbDb){ MYPRED=null; PREDST=""; PREDID=""; return; }
+  const id = predId(o), uid = FAN.uid;
+  PREDID = id; PREDST = "load";
+  let doc;   /* undefined = تعذّرت القراءة · null = لا توقعات */
   try{
-    const id = roundKey(o.round) + "_" + FAN.uid;
-    const s = await fbDb.collection("preds").doc(id).get();
-    MYPRED = s.exists ? s.data() : null;
-  }catch(e){ MYPRED=null; }
+    const s = await Promise.race([fbDb.collection("preds").doc(id).get({source:"server"}), predLate(12000)]);
+    if(s!=="slow") doc = s.exists ? s.data() : null;
+  }catch(e){}
+  if(!FAN || FAN.uid!==uid || PREDID!==id || PREDST!=="load") return;   /* تبدّل الحساب أو أرسل المشترك أثناء القراءة */
+  const d = predBox.get(uid, id);
+  if(d && !d.ok && !isLocked(o) && (!doc || String(doc.ts||"") < String(d.body.ts||""))){
+    MYPRED = predCopy(d.body); PREDST = "pending"; predRetry(1500);
+  }else if(doc===undefined){
+    MYPRED = d && d.ok ? predCopy(d.body) : null; PREDST = d && d.ok ? "ok" : "err";
+  }else{
+    MYPRED = doc; PREDST = "ok";
+    if(doc) predBox.set(uid, id, doc, true);
+  }
+}
+/* يعيد: ok (أكّده الخادم) | slow (لم يرد بعد، وFirestore يواصل المحاولة) | denied | fail */
+function predSend(id, body){
+  const uid = FAN.uid, ts = body.ts;
+  const mine = () => { const d = predBox.get(uid, id); return !!d && d.body.ts===ts; };
+  const here = () => !!FAN && FAN.uid===uid && PREDID===id;
+  let late = false; PREDFLY = ts;
+  const done = fbDb.collection("preds").doc(id).set(body).then(()=>"ok", e=>(e&&e.code)==="permission-denied" ? "denied" : "fail").then(r=>{
+    if(PREDFLY===ts) PREDFLY = "";
+    if(!mine()) return r;                       /* أرسل نسخة أحدث بعدها */
+    if(r==="ok"){ predBox.set(uid, id, body, true); PREDN = 0; if(here()){ PREDST = "ok"; const n=$("#predNote"); if(n) n.remove(); } }
+    else if(r==="denied"){ predBox.del(uid); if(here()) PREDST = ""; }
+    else if(here()){ PREDST = "pending"; predRetry(); }
+    if(late && here()){
+      if(r==="ok") toast("سُجّلت توقعاتك ✅","ok");
+      else if(r==="denied"){ toast("أُقفلت التوقعات لهذه الجولة","err"); PREDID = ""; if($("#v-predict").classList.contains("on")) renderPredict(); }
+    }
+    return r;
+  });
+  return Promise.race([done, predLate(15000)]).then(r=>{ if(r==="slow") late = true; return r; });
+}
+function predRetry(ms){
+  clearTimeout(PREDT);
+  PREDT = setTimeout(async()=>{
+    const o = predRound(); if(!o || !FAN || !fbDb || isLocked(o)) return;
+    const id = predId(o), d = predBox.get(FAN.uid, id);
+    if(!d || d.ok || PREDFLY===d.body.ts) return;
+    const r = await predSend(id, d.body);
+    if(r==="ok") toast("سُجّلت توقعاتك ✅","ok");
+    else if(r==="denied"){ toast("أُقفلت التوقعات لهذه الجولة","err"); PREDID = ""; if($("#v-predict").classList.contains("on")) renderPredict(); }
+  }, ms || Math.min(60000, 10000 * ++PREDN));
 }
 async function savePred(picks, scorer, scorerClub){
   const o = predRound();
   if(!o || !FAN) return false;
   if(isLocked(o)){ toast("أُقفلت التوقعات — بدأت مباريات الجولة","err"); return false; }
-  const id = roundKey(o.round) + "_" + FAN.uid;
-  const body = {uid:FAN.uid, name:FAN.name, rk:roundKey(o.round), round:o.round,
+  const id = predId(o);
+  const body = predCopy({uid:FAN.uid, name:FAN.name, rk:roundKey(o.round), round:o.round,
                 month:o.month, picks, scorer:scorer||"", scorerClub:scorerClub||"",
-                ts:new Date().toISOString()};
-  try{ await fbDb.collection("preds").doc(id).set(body); MYPRED=body; return true; }
-  catch(e){
-    toast((e&&e.code)==="permission-denied" ? "أُقفلت التوقعات لهذه الجولة" : "تعذّر الحفظ — أعد المحاولة","err");
-    return false;
-  }
+                ts:new Date().toISOString()});
+  clearTimeout(PREDT); PREDID = id; PREDST = "pending";
+  predBox.set(FAN.uid, id, body, false);
+  const r = await predSend(id, body);
+  if(r==="denied"){ toast("أُقفلت التوقعات لهذه الجولة","err"); return false; }
+  MYPRED = predCopy(body);
+  if(r==="ok") return true;
+  toast("توقعاتك لم تصل الخادم بعد","err");
+  return "pending";
 }
 
 /* ===== أصوات تشكيلة الجمهور — قراءة وكتابة ===== */
@@ -10631,6 +10691,9 @@ function renderPredict(){
     return;
   }
   if(!FAN){ box.innerHTML = authCard(); wireAuth(); return; }
+  /* لم تُقرأ توقعاته لهذه الجولة بعد (أو أُقفلت ولديه نسخة لم تصل): نقرأ المسجّل على الخادم أولاً */
+  if(o && fbDb && (PREDID!==predId(o) || (locked && PREDST==="pending")))
+    loadMyPred().then(()=>{ if(FAN && box.classList.contains("on")) renderPredict(); });
 
   const picks = (MYPRED && MYPRED.picks) || {};
   /* من أرسل توقعاته قبل إضافة المؤجلات: تنبيه بإكمالها (المفاتيح المحفوظة فقط — wirePredict يملأ الناقص بـ 0-0) */
@@ -10668,6 +10731,8 @@ function renderPredict(){
       ${o.lockAt && !locked ? `<div class="lockbar">تُقفل ${esc(stampLabel(o.lockAt))}${
         o.lockMatch?` — مع انطلاق ${esc(o.lockMatch.home)} ضد ${esc(o.lockMatch.away)}`:""}</div>` : ""}
 
+      ${!locked && PREDST==="pending" ? `<div class="lockbar" id="predNote">توقعاتك لم تصل الخادم بعد: محفوظة على جهازك ونعيد إرسالها تلقائياً، أبقِ الصفحة مفتوحة</div>` : ""}
+      ${PREDST==="err" ? `<div class="lockbar">تعذّر تحميل توقعاتك المسجّلة</div>` : ""}
       ${missN ? `<div class="lockbar">توقعاتك ناقصة: أكمل المباريات المضافة ثم اضغط «تحديث توقعاتي»</div>` : ""}
       ${o.matches.map((m,i)=>{
         const k = m.home+"|"+m.away, v = picks[k] || [0,0];
@@ -10712,7 +10777,7 @@ function renderPredict(){
       })()}
 
       ${locked ? "" : `<div style="height:12px"></div>
-        <button class="btn" id="sendPred" style="width:100%">${MYPRED?"تحديث توقعاتي":"أرسل توقعاتي"}</button>`}
+        ${PREDST==="err" ? `<button class="btn" id="predReload" style="width:100%">إعادة المحاولة</button>` : `<button class="btn" id="sendPred" style="width:100%" ${PREDST==="load"?"disabled":""}>${MYPRED?"تحديث توقعاتي":"أرسل توقعاتي"}</button>`}`}
     `}
 
     <h2 class="sec">ترتيب الجمهور</h2>
@@ -10912,8 +10977,11 @@ function wirePredict(o, locked){
     busy(sp,true,"جارٍ الإرسال…");
     const ok = await savePred(picks, $("#predScorer").value, club);
     busy(sp,false);
-    if(ok){ toast("سُجّلت توقعاتك ✅","ok"); renderPredict(); }
+    if(ok===true) toast("سُجّلت توقعاتك ✅","ok");
+    if(ok) renderPredict();
   };
+  const pl=$("#predReload");
+  if(pl) pl.onclick=async()=>{ busy(pl,true,"جارٍ التحميل…"); await loadMyPred(); renderPredict(); };
 }
 
 

@@ -207,7 +207,7 @@ const DICT_MORE = {
   'أُغلقت الجولة — لا انتقالات بعد الموعد':'Gameweek locked — no transfers after the deadline',
   'أُغلقت الجولة — الانتقالات تفتح بعد احتساب النتائج.':'Gameweek locked — transfers reopen after results are scored.',
   'اختر اللاعب الذي تريد التبديل معه':'Choose the player to swap with', 'تغيّر فريقك أثناء التعديل — أعد اختيار الصفقات':'Your team changed while editing — pick your transfers again',
-  'تم اعتماد فريقك!':'Your team is confirmed!', 'حاول مرة أخرى':'Try again', 'تم الحفظ':'Saved', 'تم':'Done', 'حسناً':'OK', 'تأكيد':'Confirm', 'مسح':'Clear',
+  'تم اعتماد فريقك!':'Your team is confirmed!', 'حاول مرة أخرى':'Try again', 'تم الحفظ':'Saved', 'جارٍ حفظ فريقك — أبقِ التطبيق مفتوحاً':'Saving your team — keep the app open', 'حُفظ فريقك على الخادم':'Your team is saved on the server', 'تم':'Done', 'حسناً':'OK', 'تأكيد':'Confirm', 'مسح':'Clear',
   'الخطة تتغيّر تلقائياً حسب من تُدخله من الدكة (مثلاً مدافع مكان مهاجم = خطة جديدة). التبديل التلقائي يدخل البدلاء بترتيبهم 1 ثم 2 ثم 3 عند غياب أساسي. لتغيير الترتيب: اضغط بديلاً ثم «تبديل» ثم بديلاً آخر.':
     'The formation changes automatically based on who you bring on from the bench (e.g. a defender for a forward = new formation). Auto-subs come on in bench order 1, 2, 3 when a starter does not play. To reorder: tap a sub, then "Substitute", then another sub.',
   'اضغط أي لاعب لعرض خياراته: إزالة أو اختيار بديل.':'Tap any player to see options: remove or choose a replacement.',
