@@ -600,6 +600,16 @@ const CLOUD = {
         const sv = await this.serverSave({...patch, team: nt, expectRev});
         if(sv === true) return true;
         if(sv === 'conflict') return {conflict:true};
+        /* 2026-12-08 (بلوغ حصة القاعدة): المعاملات ومسار الخادم يُرفضان بينما القراءة والكتابة العاديتان تعملان —
+           نقرأ رقم النسخة من الخادم مباشرة، فإن لم يتغيّر نكتب كتابة عادية (القواعد نفسها تُطبَّق)، وإن تغيّر يُدمج كالمعتاد */
+        if(tr.timeout || (tr.err && tr.err.code === 'resource-exhausted')){
+          const g = await this.race(ref.get({source:'server'}), 10000);
+          if(!g.ok || !g.v || !g.v.exists || !same()) return false;
+          const d = g.v.data();
+          if((+((d.team||{}).rev)||0) !== expectRev) return {conflict:true, doc:d};
+          const w = await this.race(ref.update({...patch, team: nt}), 15000);
+          return w.ok === true;
+        }
         return false;
       }
       patch.team = nt;                                   // ملف مفقود/لا صلاحية: المسار القديم أدناه يصلحه أو يوضّح السبب
