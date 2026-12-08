@@ -139,6 +139,11 @@ const UI = {
   },
   /* أرض/خارج بالشكل التقليدي: (H) على أرضه، (A) خارج أرضه */
   ha(home){ return `<span class="ha">${home?'(H)':'(A)'}</span>`; },
+  /* خصم الجولة تحت اسم اللاعب — سطر لكل مباراة في الجولة المزدوجة */
+  oppLines(list){
+    const one=x=>x.postponed? `<span class="pp-off">مؤجلة</span>` : `${DB.club(x.opp).short} ${UI.ha(x.home)}`;
+    return list.length>1 ? list.map(x=>`<span class="dgl">${one(x)}</span>`).join('') : list.length ? one(list[0]) : '';
+  },
   fdrPill(f){
     return `<span class="fdr l${f.lvl}" title="${f.label}${f.home?' — على أرضه':' — خارج أرضه'}">${DB.club(f.opp).short} ${UI.ha(f.home)}</span>`;
   },

@@ -48,9 +48,12 @@ async function siteAhead(io, root, cur, roundFx){
   const ids = {}; (root.clubs || []).forEach(c => { if(c && c.id){ ids[nz(c.name)] = c.id; if(c.short) ids[nz(c.short)] = c.id; } });
   const s = await io.get(`seasons/${SEASON}`); if(!s) return false;
   return (s.data.matches || []).some(m => {
-    if((m.comp && m.comp !== 'الدوري') || +m.round !== cur || m.status !== 'ft') return false;
+    if((m.comp && m.comp !== 'الدوري') || m.status !== 'ft') return false;
     const h = ids[nz(m.home)], a = ids[nz(m.away)]; if(!h || !a) return false;
-    const f = roundFx.find(x => (x.h === h && x.a === a) || (x.h === a && x.a === h));
+    /* مؤجلة من جولة سابقة تُحسب في الجولة الحالية (الجولة المزدوجة 2026-12-08): نفس الطرفين ونفس اليوم */
+    const f = +m.round === cur ? roundFx.find(x => (x.h === h && x.a === a) || (x.h === a && x.a === h))
+      : roundFx.find(x => x.h === h && x.a === a && m.date && String(x.date || '').slice(0, 10) === String(m.date).slice(0, 10));
+    if(+m.round !== cur && !f) return false;
     if(!f || f.status !== 'F' || f.over === false) return true;
     const hs = f.h === h ? +f.hs : +f.as, as = f.h === h ? +f.as : +f.hs;
     return hs !== +m.hg || as !== +m.ag;

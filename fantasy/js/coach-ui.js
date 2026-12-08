@@ -85,8 +85,8 @@ Object.assign(VIEWS, {
     if(opt.mode==='picker' || opt.mode==='transfer') sub=fmtM(c.price);
     else {
       const ct=TEAM.coachContract(team, st);
-      const next=FDR.next(c.club,1)[0];
-      sub = next ? `${DB.club(next.opp).short} ${UI.ha(next.home)}` : 'تغيير مجاني';
+      const next=FDR.nextGW(c.club).filter(x=>!x.postponed);
+      sub = UI.oppLines(next) || 'تغيير مجاني';
     }
     const click = opt.view ? `onclick="VIEWS.openCoach('${c.id}')"` : `onclick="VIEWS.coachSheet('${c.id}','${opt.mode||'team'}')"`;
     return `<div class="pslot cslot" ${click} data-testid="coach-slot">
@@ -112,7 +112,7 @@ Object.assign(VIEWS, {
         <div class="cb-txt"><div class="cb-lbl">المدرب</div><b>اختر مدرباً</b><span>نقاطه من نتائج ناديه وصعوبة المنافس</span></div>
         <div class="cb-side"><span class="pill cb-pill">إضافة</span></div></div>`;
     }
-    const club=DB.club(c.club), next=FDR.next(c.club,1)[0];
+    const club=DB.club(c.club), next=FDR.nextGW(c.club).filter(x=>!x.postponed);
     const rec=(+c.replacedGW ? COACH_UI.recordFrom(st, c.club, +c.replacedGW) : STANDINGS.record(st, c.club))||{form:[]}, rank=COACH_UI.rankNow(c.club);
     const formHTML=`<div class="cb-form" title="آخر 5 مباريات">${COACH_UI.formPills(rec.form.slice(-5))||'<span class="cb-cap">لا مباريات بعد</span>'}</div>`;
     let side='', sub=`${UI.crest(c.club)} ${esc(club.short)}${rank? ` · المركز ${rank}` : ''}`, click='', ctLine='';   // الشريط: صورة واسم وسطر النادي (+ سطر العقد) — منصور
@@ -120,18 +120,18 @@ Object.assign(VIEWS, {
       const cp=opt.coachPts;
       const txt = !cp ? '—' : cp.gone ? 'غادر النادي' : cp.pending && !cp.rows.length ? 'لم تُلعب' : !cp.matches.length ? 'بلا مباراة' : String(cp.total);
       const cls = !cp || cp.gone || (cp.pending && !cp.rows.length) || !cp.matches.length ? 'pend' : cp.total<0 ? 'neg' : '';
-      const m = cp && cp.matches[0];
-      if(m) sub += ` · ${DB.club(m.opp).short} ${UI.ha(m.home)}${m.pending? '' : ` ${m.gf}-${m.ga}`}`;
+      const ms = (cp && cp.matches) || [];
+      ms.forEach(m=>{ sub += ` · ${DB.club(m.opp).short} ${UI.ha(m.home)}${m.pending? '' : ` ${m.gf}-${m.ga}`}`; });
       side=`<span class="cb-pts ${cls}">${txt}</span><span class="cb-cap">نقطة</span>`;
       click=`onclick="VIEWS.coachPointsSheet('${c.id}',${opt.gw})"`;
     } else if(opt.view){
-      if(next) sub += ` · ${DB.club(next.opp).short} ${UI.ha(next.home)}`;
+      next.forEach(x=>{ sub += ` · ${DB.club(x.opp).short} ${UI.ha(x.home)}`; });
       click=`onclick="VIEWS.openCoach('${c.id}')"`;
     } else if(mode==='picker' || mode==='transfer'){
       sub += ` · ${fmtM(c.price)}`;
       click=`onclick="VIEWS.coachSheet('${c.id}','${mode}')"`;
     } else {
-      if(next) sub += ` · ${DB.club(next.opp).short} ${UI.ha(next.home)}`;
+      next.forEach(x=>{ sub += ` · ${DB.club(x.opp).short} ${UI.ha(x.home)}`; });
       click=`onclick="VIEWS.coachSheet('${c.id}','team')"`;
       const ct=TEAM.coachContract(team, st);
       ctLine = 'التغيير مجاني في أي وقت قبل إغلاق الجولة';

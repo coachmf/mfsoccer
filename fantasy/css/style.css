@@ -1701,3 +1701,6 @@ html.mff:not([data-theme="dark"]) .chips-strip .cs-t.used span{color:#8B6C3C}
 .chip-card.spent .cs{opacity:1;color:#E7D093;font-weight:800}
 .chip-card.on .cs{opacity:1;color:var(--accent);font-weight:800}
 html.mff:not([data-theme="dark"]) .chip-card.spent .cs{color:#8B6C3C}
+
+/* الجولة المزدوجة: سطر لكل مباراة تحت اسم اللاعب (منصور 2026-12-08) */
+.pslot .pt .dgl{display:block;line-height:1.32;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

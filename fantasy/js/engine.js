@@ -1082,7 +1082,7 @@ const FDR = {
     const st=DB.state;
     return st.fixtures
       .filter(f=>(f.h===clubId||f.a===clubId) && f.status==='U')
-      .sort((a,b)=>a.gw-b.gw).slice(0,n||5)
+      .sort((a,b)=>a.gw-b.gw || String(a.date||'~').localeCompare(String(b.date||'~'))).slice(0,n||5)
       .map(f=>{
         const home=f.h===clubId; const opp=home?f.a:f.h;
         return { gw:f.gw, opp, home, ...this.rate(opp,home) };
@@ -1094,11 +1094,18 @@ const FDR = {
     const st=DB.state, cur=+st.currentGW||1;
     return st.fixtures
       .filter(f=>(f.h===clubId||f.a===clubId) && (f.status==='U' || (f.status==='P' && f.gw>=cur)))
-      .sort((a,b)=>a.gw-b.gw).slice(0,n||5)
+      .sort((a,b)=>a.gw-b.gw || String(a.date||'~').localeCompare(String(b.date||'~'))).slice(0,n||5)
       .map(f=>{
         const home=f.h===clubId; const opp=home?f.a:f.h;
         return { gw:f.gw, opp, home, postponed:f.status==='P', ...this.rate(opp,home) };
       });
+  },
+  /* كل مباريات النادي في جولته القادمة (منصور 2026-12-08: المؤجلات الثلاث في الجولة 11 = مباراتان في جولة واحدة) —
+     المؤجلة تظهر فقط إن لم تكن له مباراة غيرها في الجولة */
+  nextGW(clubId){
+    const all=this.upcoming(clubId,99); if(!all.length) return [];
+    const g=all.filter(x=>x.gw===all[0].gw), on=g.filter(x=>!x.postponed);
+    return on.length ? on : g.slice(0,1);
   },
   avgNext(clubId, n){
     const fx=this.next(clubId,n||3);

@@ -117,14 +117,19 @@ Object.assign(VIEWS, {
   },
 
   /* معلومات كل لاعب على بطاقة النقاط: نقاطه، الكابتن، دخل/خرج بالتبديل التلقائي، مباراته لم تُلعب */
+  clubFx(club, gw){
+    const l=DB.state.fixtures.filter(f=>f.gw===gw && (f.h===club||f.a===club)).sort((a,b)=>String(a.date||'~').localeCompare(String(b.date||'~')));
+    const on=l.filter(f=>f.status!=='P'); return on.length ? on : l.slice(0,1);
+  },
   pointsSlotInfo(res, picks, gw){
     const st=DB.state, info={};
     const origXI = picks ? (picks.xi||[]) : [];
     const mult = res.chip==='triplecap' ? 3 : 2;
-    const fxOf = club => st.fixtures.find(f=>f.gw===gw && (f.h===club||f.a===club));
+    /* كل مباريات النادي في الجولة (مزدوجة = اثنتان) — المؤجلة لا تُحسب إن كانت له غيرها */
+    const fxsOf = club => this.clubFx(club, gw);
     res.rows.forEach(r=>{
       const p=DB.player(r.pid); if(!p) return;
-      const fx=fxOf(p.club), s=DB.pgw(r.pid,gw);
+      const fxs=fxsOf(p.club), fx=fxs[0], s=DB.pgw(r.pid,gw);
       const inOrig=origXI.includes(r.pid);
       const counted = !r.bench || res.chip==='benchboost';
       info[r.pid]={
@@ -132,9 +137,10 @@ Object.assign(VIEWS, {
         vice: !r.cap && !!picks && picks.vice===r.pid,
         mult: r.cap ? mult : (counted ? 1 : 0),
         sub: (!r.bench && origXI.length && !inOrig) ? 'in' : (r.bench && inOrig) ? 'out' : '',
-        pending: !!fx && fx.status!=='F', noMatch: !fx, played: !!(s && s.min>0),
+        pending: !!fx && fxs.every(f=>f.status!=='F'), noMatch: !fx, played: !!(s && s.min>0),
         /* مباراته لم تُلعب: نعرض خصمها (منصور 2026-10-10: «تحته الجولة اللي بتنلعب مثلاً القادسية (A)») */
         opp: fx ? (fx.h===p.club ? fx.a : fx.h) : null, home: !!fx && fx.h===p.club, postponed: !!fx && fx.status==='P',
+        opps: fxs.map(f=>({ opp:f.h===p.club?f.a:f.h, home:f.h===p.club, postponed:f.status==='P' })),
       };
     });
     return info;
@@ -145,7 +151,7 @@ Object.assign(VIEWS, {
     const p=DB.player(pid); if(!p) return '';
     i=i||{};
     const shown = i.counted ? i.eff : i.pts;
-    const txt = i.pending ? (i.postponed ? 'مؤجلة' : i.opp ? `${DB.club(i.opp).short} ${UI.ha(i.home)}` : 'لم تُلعب') : i.noMatch ? 'بلا مباراة' : String(shown);
+    const txt = i.pending ? (i.postponed ? 'مؤجلة' : i.opp ? UI.oppLines(i.opps) : 'لم تُلعب') : i.noMatch ? 'بلا مباراة' : String(shown);
     const cls = (i.pending||i.noMatch) ? 'pend' : !i.counted ? 'bn' : shown<0 ? 'neg' : shown===0 ? 'zero' : '';
     /* التبديل التلقائي: سهم أخضر للداخل وأحمر للخارج بدل كلمتي «دخل/خرج» (منصور 2026-10-12) */
     const tag = i.sub==='in' ? `<div class="sub in" title="دخل" aria-label="دخل">${SUB_ARROW.in}</div>` : i.sub==='out' ? `<div class="sub out" title="خرج" aria-label="خرج">${SUB_ARROW.out}</div>` : '';
@@ -185,7 +191,7 @@ Object.assign(VIEWS, {
       const s=DB.pgw(r.pid,gw), i=info[r.pid]||{};
       return `<tr onclick="VIEWS.pointsSheet('${p.id}',${gw},${i.mult==null?1:i.mult},'${i.sub||''}')" style="cursor:pointer">
         <td><div class="row">${UI.playerAvatar(p,28)} <div><b>${esc(p.name)}</b> ${r.cap?'<span class="pill gold">C</span>':''} ${i.sub==='in'?`<span class="sub-ar in" title="دخل">${SUB_ARROW.in}</span>`:i.sub==='out'?`<span class="sub-ar out" title="خرج">${SUB_ARROW.out}</span>`:''}<div class="tiny">${DB.club(p.club).short} · ${POS_AR[p.pos]}</div></div></div></td>
-        <td class="tiny">${i.pending? (i.postponed ? 'مؤجلة' : i.opp ? `${DB.club(i.opp).short} ${UI.ha(i.home)}` : 'لم تُلعب') : s? s.min+"'" : '—'}</td><td class="tiny">${s? s.g:0}/${s? s.a:0}</td><td class="tiny">${s&&s.bonus? '+'+s.bonus:'—'}</td>
+        <td class="tiny">${i.pending? (i.postponed ? 'مؤجلة' : i.opp ? UI.oppLines(i.opps) : 'لم تُلعب') : s? s.min+"'" : '—'}</td><td class="tiny">${s? s.g:0}/${s? s.a:0}</td><td class="tiny">${s&&s.bonus? '+'+s.bonus:'—'}</td>
         <td class="num" style="color:var(--accent)">${r.cap? r.eff+' ('+r.pts+'×'+mult+')' : (i.counted? r.eff : r.pts)}</td></tr>`;
     };
     return `<div class="card"><h3>التشكيلة الأساسية — الكابتن: ${esc(res.capName)}</h3>
@@ -252,10 +258,10 @@ Object.assign(VIEWS, {
     gw=+gw; mult = (mult==null) ? 1 : +mult; sub=sub||'';
     const c=DB.club(p.club);
     const POS_FULL={G:'حارس مرمى',D:'مدافع',M:'لاعب وسط',F:'مهاجم'};
-    const fx=st.fixtures.find(f=>f.gw===gw && (f.h===p.club||f.a===p.club));
+    const fxs=this.clubFx(p.club, gw), fx=fxs[0];
     const r=DB.pgw(pid,gw);
     const played = !!(r && r.min>0);
-    const done = !!fx && fx.status==='F';
+    const done = fxs.some(f=>f.status==='F');
     /* مركز خاص بهذا المشترك في هذه الجولة (TEAM.posFor — كنول الجولة 6) */
     const vt = (this.ui && this.ui.managerDoc && this.ui.managerDoc.team) || (DB.myTeam && DB.myTeam()) || null;
     const ovPos = vt ? TEAM.posFor(vt, pid, gw, st) : p.pos;
@@ -273,7 +279,7 @@ Object.assign(VIEWS, {
     const side=id=>`<span class="tm ${id===p.club?'me':''}">${UI.crest(id)}<b>${DB.club(id).short}</b></span>`;
     const match = !fx
       ? `<div class="bd-match"><span class="muted">لا مباراة لناديه في هذه الجولة</span></div>`
-      : `<div class="bd-match">${side(fx.h)}${(done||fx.status==='L') ? `<span class="sc"><i>${fx.hs}</i><i>-</i><i>${fx.as}</i></span>` : `<span class="sc tm">${fx.status==='P'? 'مؤجلة' : UI.fmtDateShort(fx.date)}</span>`}${side(fx.a)}</div>`;
+      : fxs.map(fx=>`<div class="bd-match">${side(fx.h)}${(fx.status==='F'||fx.status==='L') ? `<span class="sc"><i>${fx.hs}</i><i>-</i><i>${fx.as}</i></span>` : `<span class="sc tm">${fx.status==='P'? 'مؤجلة' : UI.fmtDateShort(fx.date)}</span>`}${side(fx.a)}</div>`).join('');
     let body='', tot='';
     if(!fx) body=`<tr><td colspan="3" class="muted">لا مباراة — لا نقاط في هذه الجولة</td></tr>`;
     else if(!done && !played) body=`<tr><td colspan="3" class="muted">${fx.status==='L' ? 'المباراة جارية' : 'لم تُلعب المباراة بعد'} — النقاط تظهر بعد تسجيل المباراة</td></tr>`;
