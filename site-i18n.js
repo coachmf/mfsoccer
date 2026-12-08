@@ -242,7 +242,7 @@ const I18N = {
     'كيف يُحسب التقييم':'How the rating is calculated',
     'حارس مرمى':'Goalkeeper',
     'لاعب وسط':'Midfielder',
-    'الشباك النظيفة':'Clean sheets',
+    'الشباك النظيفة':'Clean sheets', 'الشباك النظيفة للمدافعين':'Defender clean sheets',
     'منع الأهداف':'Goal prevention',
     'نتائج الفريق':'Team results',
     'الحضور':'Availability',

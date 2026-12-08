@@ -2328,10 +2328,10 @@ html[dir="ltr"] .tl-ev.a .tl-card{text-align:right;align-items:flex-end}
 <!-- اللغة الإنجليزية والوضع الداكن -->
 <link rel="stylesheet" href="site-theme.css?v=7">
 <script src="fantasy/js/i18n-more.js?v=19" defer></script>
-<script src="site-i18n.js?v=38" defer></script>
+<script src="site-i18n.js?v=39" defer></script>
 <script>/* أداء 2026-11-14: i18n-data.js (913KB) لغير العربية فقط — العربي لا يقرأه. التبديل من العربية يحمّله عند الطلب (I18N.loadData في i18n-langs.js) */
-(function(){ try{ var q=new URLSearchParams(location.search).get('lang'), l=String(q||localStorage.getItem('mf_lang')||'ar').toLowerCase(); if(l!=='ar') document.write('<script src="i18n-data.js?v=52" defer><\/script>'); }catch(e){} })();</script>   <!-- إضافات الإنجليزية + البرتغالية (البرازيل/البرتغال) + الإسبانية + الصربية/الكرواتية -->
-<script src="i18n-langs.js?v=24" defer></script>   <!-- قائمة اللغات بالأعلام + البرتغالية والإسبانية والصربية/الكرواتية فوق محرك الإنجليزية -->
+(function(){ try{ var q=new URLSearchParams(location.search).get('lang'), l=String(q||localStorage.getItem('mf_lang')||'ar').toLowerCase(); if(l!=='ar') document.write('<script src="i18n-data.js?v=53" defer><\/script>'); }catch(e){} })();</script>   <!-- إضافات الإنجليزية + البرتغالية (البرازيل/البرتغال) + الإسبانية + الصربية/الكرواتية -->
+<script src="i18n-langs.js?v=25" defer></script>   <!-- قائمة اللغات بالأعلام + البرتغالية والإسبانية والصربية/الكرواتية فوق محرك الإنجليزية -->
 <!-- غرفة التحكم (live.js / live-admin.js / live.css) مخفية منذ 2026-10-10 بطلب منصور — الملفات باقية؛ للإرجاع أعد السطرين:
      <link rel="stylesheet" href="live.css?v=9"> و <script src="live.js?v=21" defer></script> -->
 <!-- تبويبات لوحة الإدارة: إعادة تنظيم للأقسام الموجودة فقط -->
@@ -2366,7 +2366,7 @@ html[dir="ltr"] .tl-ev.a .tl-card{text-align:right;align-items:flex-end}
 <link rel="stylesheet" href="mf-brand.css?v=30">
 <link rel="stylesheet" href="notif-prefs.css?v=1">
 <script>document.documentElement.classList.add("mf")</script>
-<script src="mf-shell.js?v=55" defer></script>
+<script src="mf-shell.js?v=56" defer></script>
 <script src="app-shell.js?v=3" defer></script>   <!-- تجربة التطبيق: تعمل مع html.mfa فقط -->
 <link rel="stylesheet" href="fmx.css?v=4">
 <script src="fmx.js?v=11" defer></script>   <!-- أفكار FM27: fmx.js يلفّ صفحات المباراة والنادي واللاعب والمباريات والتحليل -->
@@ -9287,7 +9287,7 @@ function wireTS(box){
 let ST_TAB = "g", ST_CLUB = "";
 const ST_TABS = [
   {k:"g",  t:"الهدافون"},       {k:"a",  t:"صناعة الأهداف"},  {k:"ga", t:"المساهمات"}, {k:"gpm", t:"المساهمات لكل مباراة"}, {k:"mpg", t:"دقائق لكل هدف"},
-  {k:"y",  t:"الإنذارات"}, {k:"mpy", t:"دقائق لكل إنذار"},      {k:"r",  t:"الطرد"},           {k:"cs", t:"الشباك النظيفة"}, {k:"gca", t:"استقبال الحارس لكل مباراة"},
+  {k:"y",  t:"الإنذارات"}, {k:"mpy", t:"دقائق لكل إنذار"},      {k:"r",  t:"الطرد"},           {k:"cs", t:"الشباك النظيفة"}, {k:"csd", t:"الشباك النظيفة للمدافعين"}, {k:"gca", t:"استقبال الحارس لكل مباراة"},
   {k:"mn", t:"دقائق اللعب"}, {k:"shr", t:"نسبة المشاركة"},    {k:"pk", t:"ركلات الجزاء"},    {k:"rt", t:"التقييم"},    {k:"tm", t:"الفرق"}   /* التقييم: منصور 2026-11-07 */
 ];
 const ST_SHOW = 20;
@@ -9354,6 +9354,10 @@ function stData(){
   } else if (T==="cs"){
     col = "شباك نظيفة";
     rows = Object.values(PP).filter(p=>p.gk && p.cs>0).map(p=>({...p, v:p.cs})).sort((x,y)=>y.v-x.v || x.mins-y.mins);   /* الحراس فقط (الدفاع والوسط صار لهم عدّاد منذ 2026-12-02) */
+  } else if (T==="csd"){
+    /* المدافعون (منصور 2026-12-08، نفس بوست TOP 3): عدّاد playerPlay نفسه — ثلثا المباراة فأكثر بلا هدف على الفريق */
+    col = "شباك نظيفة";
+    rows = Object.values(PP).filter(p=>!p.gk && p.ln==="D" && p.cs>0).map(p=>({...p, v:p.cs})).sort((x,y)=>y.v-x.v || x.mins-y.mins);
   } else if (T==="mn"){
     col = "الدقائق";
     rows = Object.values(PP).map(p=>({...p, v:p.mins})).sort((x,y)=>y.v-x.v);
@@ -9376,7 +9380,7 @@ function stData(){
     rows = Object.values(d).sort((x,y)=>y.v-x.v || x.ga-y.ga);
   }
   /* الجداول التي يُحسم فيها التساوي بالدقائق تعرض الدقائق وتحتها المباريات بنفس الخانة، وإلا بدا الترتيب عشوائياً (منصور 2026-12-07) */
-  if (["g","a","ga","y","r","cs"].includes(T)){ sub = "الدقائق"; rows.forEach(r=>{ const n=r.apps||0; r.sv = `${r.mins}′<small><b>${n}</b> ${n>10 ? `<i class="st-ar">مباراة</i><i class="st-lt">مباريات</i>` : `<i>${n===1?"مباراة":"مباريات"}</i>`}</small>`; }); }
+  if (["g","a","ga","y","r","cs","csd"].includes(T)){ sub = "الدقائق"; rows.forEach(r=>{ const n=r.apps||0; r.sv = `${r.mins}′<small><b>${n}</b> ${n>10 ? `<i class="st-ar">مباراة</i><i class="st-lt">مباريات</i>` : `<i>${n===1?"مباراة":"مباريات"}</i>`}</small>`; }); }
   if (ST_CLUB) rows = rows.filter(r=>r.c===ST_CLUB);
   if (["gpm","mpg","shr","gca","mpy"].includes(T)){ let k=0; rows.forEach((r,i)=>{ if(!i || r.rv!==rows[i-1].rv) k++; r.rk = k; }); }
   else rows.forEach((r,i)=>{ r.rk = i+1; });
