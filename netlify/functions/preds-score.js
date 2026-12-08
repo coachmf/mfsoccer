@@ -83,6 +83,20 @@ function started(m){
   const k = kickoff(m); return k !== null && Date.now() >= k;
 }
 
+/* المؤجلة تُتوقَّع وتُحتسب في جولة موعدها الجديد مثل الفانتسي (منصور 2026-12-08: العربي×السالمية والقادسية×الساحل ج5 والكويت×كاظمة ج7 ← الجولة 11):
+   بعيدة أكثر من 4 أيام عن منتصف جولتها ← آخر جولة بدأت قبل موعدها. من الجولة 11 فقط، فلا تتغير جولات محتسبة. نفس الدالة في index.html */
+const PRED_MOVE_FROM = 11;
+function predRoundMap(matches){
+  const L = (matches||[]).filter(m=>(m.comp||"الدوري")==="الدوري" && +m.round), by = {}, day = m=>Date.parse(String(m.date||"").slice(0,10)+"T12:00:00Z"), D = 864e5;
+  L.forEach(m=>{ const t = day(m); if(!isNaN(t)) (by[+m.round] = by[+m.round]||[]).push(t); });
+  const win = {}; Object.keys(by).forEach(r=>{ const a = by[r].sort((x,y)=>x-y), med = a[Math.floor(a.length/2)]; win[r] = {med, start:Math.min(...a.filter(t=>Math.abs(t-med)<=4*D))}; });
+  const rounds = Object.keys(win).map(Number).sort((a,b)=>a-b);
+  return m=>{ const r = +m.round||0, t = day(m), w = win[r];
+    if(isNaN(t) || !w || Math.abs(t-w.med)<=4*D) return r;
+    let g = r; rounds.forEach(n=>{ if(win[n].start<=t) g = n; });
+    return g>=PRED_MOVE_FROM ? g : r; };
+}
+
 async function get(path, auth){
   const r = await fetch(`${DOCS}/${path}`, { headers:auth });
   if(r.status === 404) return null;
@@ -110,17 +124,17 @@ async function run(){
   const rows = (board && board.rows) ? JSON.parse(JSON.stringify(board.rows)) : {};
   let lastRound = lastR, lastMonth = board && board.lastMonth || '', scored = [], changed = all;
   const picksDocs = {};
+  const prOf = predRoundMap(season.matches);
 
   for(const r of rounds){
-    const rms = (season.matches || []).filter(m => compOf(m) === 'الدوري' && (+m.round || 0) === r);
+    const rms = (season.matches || []).filter(m => compOf(m) === 'الدوري' && prOf(m) === r);
     const ms = rms.filter(m => finished(m, season));
     if(!ms.length && !rms.some(started)) continue;   /* لا نتيجة بعد لكن الجولة انطلقت: ننشر التوقعات وحدها بلا احتساب */
     const scoreIt = ms.length > 0;
-    const keys = new Set(ms.map(m => m.home + '|' + m.away));
     const actual = {}; ms.forEach(m => actual[m.home + '|' + m.away] = [+m.hg || 0, +m.ag || 0]);
     /* هداف الجولة: صاحب أكثر الأهداف في المباريات المنتهية فقط */
-    const scorers = topScorers((season.goals || []).filter(g => compOf(g) === 'الدوري' && +g.r === r
-      && (keys.has(g.sc + '|' + g.cd) || keys.has(g.cd + '|' + g.sc))));
+    const scorers = topScorers((season.goals || []).filter(g => compOf(g) === 'الدوري'
+      && ms.some(m => +m.round === +g.r && ((m.home === g.sc && m.away === g.cd) || (m.home === g.cd && m.away === g.sc)))));
     const month = String((ms[0] || rms[0]).date || '').slice(0, 7);
     const preds = await predsOf(`${SEASON}_${r}`, auth);
     const pub = {};   /* توقعات كل مشترك — تظهر في بروفايله (boards/{season}_p{round})؛ الجولة مقفلة فلا ضرر من نشرها */
@@ -152,6 +166,8 @@ async function run(){
     scored.push({ round:r, matches:ms.length, preds:preds.length });
     if(r >= lastRound){ lastRound = r; lastMonth = month; }
   }
+  let relock = null; try{ relock = await syncLock(season, cur, auth); }catch(e){ relock = { error:String(e.message || e).slice(0, 120) }; }
+  if(relock) console.log('preds lock', JSON.stringify(relock));
   const opened = await openNext(season, cur, auth);
   let fans = null; try{ fans = await openFansVote(season, auth); }catch(e){ fans = { error:String(e.message || e).slice(0, 120) }; }
   /* توقعات الجولات المنطلقة/المحتسبة (للبروفايلات وصفحة المباراة) — تُكتب كل مرة تتغير فيها النقاط أو النتائج أو لم تُنشر بعد */
@@ -172,6 +188,24 @@ async function run(){
   return { ok:true, scored, written:true, lastRound, opened, fans };
 }
 
+/* إقفال الجولة المفتوحة تلقائياً يتبع جدول الموقع (2026-12-08): جولة فُتحت قبل تحديد وقت مبارياتها تأخذ 23:59، فإن كُتب الوقت
+   أو تغيّر موعد أول مباراة يتعدّل الإقفال. ما فتحه المدير يدوياً (بلا auto) لا يُلمس، ولا تُفتح جولة أُقفلت. */
+async function syncLock(season, cur, auth){
+  if(!cur || !cur.rk || cur.open === false) return null;
+  const d = await get(`rounds/${cur.rk}`, auth);
+  if(!d || d.auto !== true || d.open !== true) return null;
+  const was = Date.parse(d.lockAt); if(!(Date.now() < was)) return null;
+  const prOf = predRoundMap(season.matches);
+  const ks = (season.matches || []).filter(m => compOf(m) === 'الدوري' && prOf(m) === +cur.round).map(kickoff).filter(k => k !== null);
+  const first = ks.length ? Math.min(...ks) : null;
+  if(first === null || first === was) return null;
+  const iso = new Date(first).toISOString();
+  const w = await fetch(`${DOCS}/rounds/${cur.rk}?updateMask.fieldPaths=lockAt&updateMask.fieldPaths=lockLabel`, { method:'PATCH',
+    headers:{ ...auth, 'Content-Type':'application/json' }, body:JSON.stringify({ fields:{ lockAt:{ timestampValue:iso }, lockLabel:{ stringValue:iso } } }) });
+  if(!w.ok) throw new Error('lock ' + w.status);
+  return { round:+cur.round, lockAt:iso };
+}
+
 /* فتح توقعات الجولة التالية تلقائياً (منصور 2026-10-11: «بعد اخر مباره بالجوله… ينحسب و يفتح توقعات الجوله الي بعدها»).
    الجولة الحالية «انتهت» إذا انتهت كل مبارياتها التي موعدها قبل أول مباراة في الجولة التالية (المؤجلة لما بعدها لا توقفها).
    الإقفال = أول مباراة في الجولة التالية. لا نغيّر شيئاً إن كانت التالية مفتوحة أصلاً. */
@@ -179,12 +213,12 @@ async function openNext(season, cur, auth){
   const curR = cur && +cur.round || 0;
   if(!curR) return null;
   const league = (season.matches || []).filter(m => compOf(m) === 'الدوري');
-  const nextR = curR + 1;
-  const nextMs = league.filter(m => (+m.round || 0) === nextR).map(m => ({ m, k:kickoff(m) })).filter(x => x.k !== null).sort((a, b) => a.k - b.k);
+  const nextR = curR + 1, prOf = predRoundMap(season.matches);
+  const nextMs = league.filter(m => prOf(m) === nextR).map(m => ({ m, k:kickoff(m) })).filter(x => x.k !== null).sort((a, b) => a.k - b.k);
   if(!nextMs.length) return null;
   const firstNext = nextMs[0].k;
   if(Date.now() >= firstNext) return null;                       /* فات موعدها — لا نفتح جولة مقفلة */
-  const curMs = league.filter(m => (+m.round || 0) === curR);
+  const curMs = league.filter(m => prOf(m) === curR);
   const pending = curMs.filter(m => { const k = kickoff(m); return k !== null && k < firstNext && !finished(m, season); });
   if(!curMs.length || pending.length) return null;
   const rk = `${SEASON}_${nextR}`;
@@ -240,6 +274,8 @@ async function isStaff(uid, auth){
 
 exports.run = run;
 exports._openFansVote = openFansVote;
+exports._openNext = openNext;
+exports._map = predRoundMap;
 exports.handler = async (event) => {
   if(event.httpMethod === 'OPTIONS') return { statusCode:204, headers:H, body:'' };
   if(event.httpMethod !== 'POST') return out(405, { ok:false, err:'POST فقط' });

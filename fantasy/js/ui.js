@@ -139,10 +139,10 @@ const UI = {
   },
   /* أرض/خارج بالشكل التقليدي: (H) على أرضه، (A) خارج أرضه */
   ha(home){ return `<span class="ha">${home?'(H)':'(A)'}</span>`; },
-  /* خصم الجولة تحت اسم اللاعب — سطر لكل مباراة في الجولة المزدوجة */
+  /* خصم الجولة تحت اسم اللاعب — شعار الخصم دائماً حتى لو مباراة وحدة، والجولة المزدوجة يم بعض (منصور 2026-12-08: «اعتمد ان دايما يطلع الشعار حتى لو بروحه») */
   oppLines(list){
-    const one=x=>x.postponed? `<span class="pp-off">مؤجلة</span>` : `${DB.club(x.opp).short} ${UI.ha(x.home)}`;
-    return list.length>1 ? list.map(x=>`<span class="dgl">${one(x)}</span>`).join('') : list.length ? one(list[0]) : '';
+    const one=x=>x.postponed? `<span class="pp-off">مؤجلة</span>` : `<span class="dgl" title="${DB.club(x.opp).short}">${UI.crest(x.opp)}${UI.ha(x.home)}</span>`;
+    return !list.length ? '' : list[0].postponed ? one(list[0]) : `<span class="dgw">${list.map(one).join('')}</span>`;
   },
   fdrPill(f){
     return `<span class="fdr l${f.lvl}" title="${f.label}${f.home?' — على أرضه':' — خارج أرضه'}">${DB.club(f.opp).short} ${UI.ha(f.home)}</span>`;

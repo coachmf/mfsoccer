@@ -1702,5 +1702,12 @@ html.mff:not([data-theme="dark"]) .chips-strip .cs-t.used span{color:#8B6C3C}
 .chip-card.on .cs{opacity:1;color:var(--accent);font-weight:800}
 html.mff:not([data-theme="dark"]) .chip-card.spent .cs{color:#8B6C3C}
 
-/* الجولة المزدوجة: سطر لكل مباراة تحت اسم اللاعب (منصور 2026-12-08) */
-.pslot .pt .dgl{display:block;line-height:1.32;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* الجولة المزدوجة: المباراتان يم بعض بسطر واحد، لكل مباراة نصف الكرت (منصور 2026-12-08) */
+.dgw{display:flex;align-items:center;width:100%;direction:ltr}
+html[dir="rtl"] .dgw{direction:rtl}
+.dgw .dgl{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:1px;line-height:1}
+.dgw .dgl+.dgl{border-inline-start:1px solid rgba(13,21,50,.2)}
+.dgw .dgl .crest{width:clamp(13px,1.6em,20px)!important;height:clamp(13px,1.6em,20px)!important;flex:none;margin:0!important}
+.dgw .dgl .ha{letter-spacing:0}
+html body .pslot.pslot .pt.pt.pt:has(.dgw){padding-left:0!important;padding-right:0!important}
+@media (max-width:860px){ .dgw .dgl .crest{width:13px!important;height:13px!important} .dgw .dgl .ha{font-size:7.5px} }

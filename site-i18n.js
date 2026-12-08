@@ -138,7 +138,7 @@ const I18N = {
     // التوقعات والحساب
     'لا نتائج.':'No results.', 'مخفي':'Hidden', 'إخفاء':'Hide', 'إظهار':'Show', 'ترتيبك في الموسم:':'Your season rank:', 'لم تُحتسب لك نقاط بعد':'No points counted for you yet', 'تغيير الاسم':'Change name',
     'نقاطك محفوظة على هذا المتصفح فقط — أضف بريداً لتدخل بها من أي جهاز.':'Your points are saved on this browser only — add an email to sign in from any device.', 'أضف بريداً':'Add email',
-    'لا توجد جولة مفتوحة للتوقع حالياً.':'No round is open for predictions right now.', 'أُقفلت هذه الجولة ببداية أول مباراة. هذي توقعاتك المسجّلة.':'This round locked when the first match kicked off. These are your saved predictions.',
+    'توقعاتك ناقصة: أكمل المباريات المضافة ثم اضغط «تحديث توقعاتي»':'Your predictions are incomplete: fill in the added matches, then tap “Update my predictions”', 'لا توجد جولة مفتوحة للتوقع حالياً.':'No round is open for predictions right now.', 'أُقفلت هذه الجولة ببداية أول مباراة. هذي توقعاتك المسجّلة.':'This round locked when the first match kicked off. These are your saved predictions.',
     'نتيجة مطابقة ⟨x⟩ نقاط · اتجاه صحيح نقطتان · هداف الجولة ⟨x⟩ نقاط. تُقفل التوقعات مع صافرة أول مباراة.':'Exact score ⟨x⟩ points · correct outcome 2 points · round top scorer ⟨x⟩ points. Predictions lock at the first kick-off.',
     'هداف الجولة':'Round top scorer', 'اختر النادي أولاً، وتظهر لك قائمة لاعبيه.':'Choose the club first and its players appear.', '— اختر النادي —':'— choose club —',
     'أرسل توقعاتي':'Submit my predictions', 'تحديث توقعاتي':'Update my predictions', 'ترتيب الجمهور':"Fans' table", '— اختر النادي أولاً —':'— choose the club first —',
