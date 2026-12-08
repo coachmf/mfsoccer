@@ -192,7 +192,15 @@ const DB = {
         /* تدقيق 2026-11-09 (H4): نشر المدير (نتيجة/خبر) كان يمسح صفقة لم تُرفع بعد — نحتفظ بها ونعيدها فوق نسخة الخادم */
         const lt=this.state.teams[uid];
         const keep = doc && lt && (this.state.unsaved||{})[uid] && !GWADMIN.deadlinePassed(this.state.currentGW) ? JSON.parse(JSON.stringify(lt)) : null;
-        if(doc){ await this.adoptManager(uid, doc); if(keep && this.reapplyLocal(uid, keep, doc.team||{})) this.pendingPush=true; } }
+        /* فريق الخادم هو نفسه الذي بُني عليه التعديل (لا احتساب ولا تصحيح ولا جهاز آخر): يبقى تعديل الجهاز كاملاً — الكرت والمدرب أيضاً،
+           وreapplyLocal يعيد الصفقات والترتيب فقط (2026-12-08) */
+        const base=(this.state.syncedSig||{})[uid], rt=doc && doc.team;
+        if(keep && base && rt && (rt.squad||[]).length && this.teamSig(rt)===base && +(rt.rolledGW||0)===+(keep.rolledGW||0)
+           && (rt.repairedAt||null)===(keep.repairedAt||null)){
+          await this.adoptManager(uid, {...doc, team:keep}); this.state.syncedSig[uid]=base; this.pendingPush=true;
+          try{ localStorage.setItem(this.KEY, JSON.stringify(this.state)); }catch(e){}
+        }
+        else if(doc){ await this.adoptManager(uid, doc); if(keep && this.reapplyLocal(uid, keep, doc.team||{})) this.pendingPush=true; } }
     }catch(e){ console.warn('refresh failed', e); }
     this.muted = false;
     if(this.pendingPush){ this.pendingPush=false; this.pushTeam(); }
@@ -265,7 +273,11 @@ const DB = {
     if(remote===undefined){ this.pendingPush=true; return false; }    // تعذّرت قراءة الخادم: لا نرفع على العمياني
     if(this.noPush){                                                    // كان الإقلاع بلا قراءة ناجحة: أول قراءة ناجحة تُعتمد أولاً
       this.noPush=false;
-      if(remote){ this.muted=true; try{ await this.adoptManager(uid, remote); } finally{ this.muted=false; } this.clearUnsaved(uid);
+      /* 2026-12-08 (توقّف قاعدة البيانات لبلوغ الحصة): من عدّل والخادم واقف كانت أول قراءة ناجحة تمسح تعديله بنسخة الخادم.
+         الآن: تعديل لم يُحفظ على فريق سبق اعتماده من الخادم والجولة مفتوحة = نكمل للفحوص أدناه (احتساب، تصحيح، جهاز آخر) ثم نرفع */
+      const keepMine = (this.state.unsaved||{})[uid] && (t.squad||[]).length && (this.state.syncedSig||{})[uid]!==undefined
+        && !GWADMIN.deadlinePassed(this.state.currentGW);
+      if(remote && !keepMine){ this.muted=true; try{ await this.adoptManager(uid, remote); } finally{ this.muted=false; } this.clearUnsaved(uid);
         if(typeof APP!=='undefined') APP.render(); return false; }
     }
     if(remote && remote.lastGW>0 && remote.lastGW!==(t.rolledGW||0) && remote.team && (remote.team.squad||[]).length){
