@@ -4,7 +4,7 @@
 const { accessToken } = require('./lib/google');
 const { makeIO } = require('./lib/fsrest');
 const bk = require('./lib/backup');
-const { notifyStaff } = require('./lib/staff-alert');
+const { notifyMe } = require('./lib/staff-alert');
 
 exports.handler = async () => {
   const at = await accessToken('https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/firebase.messaging');
@@ -13,7 +13,7 @@ exports.handler = async () => {
     const msg = String(e && e.message || e).slice(0, 160);
     const day = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
     if(new Date(Date.now() + 3 * 3600e3).getUTCHours() >= 12)   /* تنبيه فقط إن ظل يفشل حتى منتصف اليوم */
-      await notifyStaff(at, `bkfail|${day}`, 'تنبيه للإدارة: تعذّرت النسخة الاحتياطية للفانتسي اليوم', msg).catch(() => null);
+      await notifyMe(at, `bkfail|${day}`, 'تنبيه للإدارة: تعذّرت النسخة الاحتياطية للفانتسي اليوم', msg).catch(() => null);
     console.error('fantasy-backup failed', e); return { statusCode:500, body:msg };
   }
 };

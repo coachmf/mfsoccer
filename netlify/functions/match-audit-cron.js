@@ -3,12 +3,12 @@
    - بدأت (بعد الانطلاق بربع ساعة) وتشكيلة أحد الفريقين أقل من 11 في الموقع ← «التشكيلة ناقصة»
    - انتهت في الموقع ولم تصل الفانتسي على الخادم (غير منتهية أو النتيجة مختلفة) بعد 20 دقيقة ← «لم تُنشر في الفانتسي»
    - انتهت منذ ساعتين ونصف وبلا 3 بونص في الفانتسي ← «بلا بونص»
-   يرسل إشعاراً لأجهزة الإدارة (المالك + أعضاء فريق العمل بصلاحية «مدير») من pushprefs، مرة واحدة لكل مشكلة (pushlog/audit). */
+   يرسل إشعاراً لأجهزة منصور وحده (ALERT_UIDS، 2026-12-08) من pushprefs، مرة واحدة لكل مشكلة (pushlog/audit). */
 'use strict';
 const { accessToken } = require('./lib/google');
+const { ALERT_UIDS } = require('./lib/staff-alert');
 
 const PROJECT = 'mfsoccer-c7ee4', SEASON = '2026-2027';
-const OWNER_UID = 'iiTgVfDryXNLb9IrOyLkkNMHDxq2';
 const DOCS = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
 const LIVE = ['h1','ht','h2','e1','e2','etb','pso','ft'];
 
@@ -67,11 +67,8 @@ async function run(){
   const fresh = issues.filter(i => seen.indexOf(i.sig) < 0);
   if(!fresh.length) return { ok:true, issues:issues.length, fresh:0 };
 
-  /* أجهزة الإدارة: المالك + فريق العمل بصلاحية مدير */
-  const staff = await get('seasons/staff'); const mem = (staff && staff.members) || {};
-  const uids = [OWNER_UID].concat(Object.keys(mem).filter(u => mem[u] && mem[u].active !== false && mem[u].perm !== 'matches'));
   const tokens = new Set();
-  for(const u of [...new Set(uids)]){ const p = await get(`pushprefs/${u}`, ['tokens']).catch(() => null); ((p && p.tokens) || []).forEach(t => t && tokens.add(t)); }
+  for(const u of ALERT_UIDS){ const p = await get(`pushprefs/${u}`, ['tokens']); ((p && p.tokens) || []).forEach(t => t && tokens.add(t)); }
   const body = fresh.map(i => '• ' + i.t).join('\n').slice(0, 230);
   let sent = 0;
   await Promise.all([...tokens].map(async token => {
