@@ -141,6 +141,8 @@ Object.assign(VIEWS, {
         /* مباراته لم تُلعب: نعرض خصمها (منصور 2026-10-10: «تحته الجولة اللي بتنلعب مثلاً القادسية (A)») */
         opp: fx ? (fx.h===p.club ? fx.a : fx.h) : null, home: !!fx && fx.h===p.club, postponed: !!fx && fx.status==='P',
         opps: fxs.map(f=>({ opp:f.h===p.club?f.a:f.h, home:f.h===p.club, postponed:f.status==='P' })),
+        /* جولة مزدوجة لُعبت إحدى مباراتيها: الباقي يظهر في خانة ثانية بجانب النقاط (منصور 2026-12-08) */
+        left: fxs.some(f=>f.status==='F') ? fxs.filter(f=>f.status!=='F').map(f=>({ opp:f.h===p.club?f.a:f.h, home:f.h===p.club })) : [],
       };
     });
     return info;
@@ -160,8 +162,8 @@ Object.assign(VIEWS, {
       ${tag}
       <div class="club-tag">${DB.club(p.club).short}</div>
       ${UI.pitchKit(p, 54)}
-      <div class="nm">${esc(p.name.split(' ').slice(-1)[0])}</div>
-      <div class="pt score ${cls}">${txt}</div>
+      <div class="nm">${esc(UI.pitchName(p))}</div>
+      ${(i.left||[]).length ? `<div class="pt-two"><div class="pt score ${cls}">${txt}</div><div class="pt score pend">${UI.oppLines(i.left)}</div></div>` : `<div class="pt score ${cls}">${txt}</div>`}
     </div>`;
   },
 
@@ -191,7 +193,7 @@ Object.assign(VIEWS, {
       const s=DB.pgw(r.pid,gw), i=info[r.pid]||{};
       return `<tr onclick="VIEWS.pointsSheet('${p.id}',${gw},${i.mult==null?1:i.mult},'${i.sub||''}')" style="cursor:pointer">
         <td><div class="row">${UI.playerAvatar(p,28)} <div><b>${esc(p.name)}</b> ${r.cap?'<span class="pill gold">C</span>':''} ${i.sub==='in'?`<span class="sub-ar in" title="دخل">${SUB_ARROW.in}</span>`:i.sub==='out'?`<span class="sub-ar out" title="خرج">${SUB_ARROW.out}</span>`:''}<div class="tiny">${DB.club(p.club).short} · ${POS_AR[p.pos]}</div></div></div></td>
-        <td class="tiny">${i.pending? (i.postponed ? 'مؤجلة' : i.opp ? UI.oppLines(i.opps) : 'لم تُلعب') : s? s.min+"'" : '—'}</td><td class="tiny">${s? s.g:0}/${s? s.a:0}</td><td class="tiny">${s&&s.bonus? '+'+s.bonus:'—'}</td>
+        <td class="tiny">${i.pending? (i.postponed ? 'مؤجلة' : i.opp ? UI.oppLines(i.opps) : 'لم تُلعب') : (s? s.min+"'" : '—')+((i.left||[]).length? UI.oppLines(i.left) : '')}</td><td class="tiny">${s? s.g:0}/${s? s.a:0}</td><td class="tiny">${s&&s.bonus? '+'+s.bonus:'—'}</td>
         <td class="num" style="color:var(--accent)">${r.cap? r.eff+' ('+r.pts+'×'+mult+')' : (i.counted? r.eff : r.pts)}</td></tr>`;
     };
     return `<div class="card"><h3>التشكيلة الأساسية — الكابتن: ${esc(res.capName)}</h3>

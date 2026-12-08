@@ -478,7 +478,7 @@ const VIEWS = {
         ${UI.statusFlag(p)}
         <div class="club-tag">${DB.club(p.club).short}</div>
         ${UI.pitchKit(p, 54)}
-        <div class="nm">${esc(p.name.split(' ').slice(-1)[0])}</div>
+        <div class="nm">${esc(UI.pitchName(p))}</div>
         <div class="pt">${sub}</div>
       </div>`;
     }
@@ -488,7 +488,7 @@ const VIEWS = {
       ${UI.statusFlag(p)}
       <div class="club-tag">${DB.club(p.club).short}</div>
       ${UI.pitchKit(p, 54)}
-      <div class="nm">${esc(p.name.split(' ').slice(-1)[0])}</div>
+      <div class="nm">${esc(UI.pitchName(p))}</div>
       <div class="pt">${sub}</div>
     </div>`;
   },

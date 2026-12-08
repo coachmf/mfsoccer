@@ -29,7 +29,7 @@ Object.assign(VIEWS, {
         cells+= p? `<div class="pslot" onclick="VIEWS.playerSheet('${p.id}','picker')">
             <div class="club-tag">${DB.club(p.club).short}</div>
             ${UI.pitchKit(p, 50)}
-            <div class="nm">${esc(p.name.split(' ').slice(-1)[0])}</div>
+            <div class="nm">${esc(UI.pitchName(p))}</div>
             <div class="pt">${fmtM(p.price)}</div></div>`
           : `<div class="pslot empty" onclick="VIEWS.openAddPlayer({ctx:'picker',pos:'${pos}'})">
               <div class="empty-shirt">${UI.icon('plus',20)}</div>
@@ -98,7 +98,7 @@ Object.assign(VIEWS, {
         return `<div class="pslot tin" onclick="VIEWS.playerSheet('${p.id}','tin')">
           <div class="club-tag">${DB.club(p.club).short}</div>
           ${UI.pitchKit(p,50)}
-          <div class="nm">${esc(p.name.split(' ').slice(-1)[0])}</div>
+          <div class="nm">${esc(UI.pitchName(p))}</div>
           <div class="pt">صفقة جديدة</div></div>`;
       }
       const p=DB.player(pid);
@@ -112,7 +112,7 @@ Object.assign(VIEWS, {
       return `<div class="pslot" onclick="VIEWS.playerSheet('${pid}','transfer')">
         <div class="club-tag">${DB.club(p.club).short}</div>
         ${UI.pitchKit(p,50)}
-        <div class="nm">${esc(p.name.split(' ').slice(-1)[0])}</div>
+        <div class="nm">${esc(UI.pitchName(p))}</div>
         <div class="pt">${UI.oppLines(next) || fmtM(p.price)}</div></div>`;
     };
     const board=['G','D','M','F'].map(pos=>

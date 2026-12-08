@@ -1,0 +1,85 @@
+/* ملعب الفانتسي بصور اللاعبين (منصور 2026-12-08: «تخليه بالموقع بالضبط نفس الصوره الي فيها صور الاعبين و الخطوط»)
+   نفس ستوري c-dgw11-pitch: الملعب 962×1196، وكل المقاسات بوحدة --u (1/962 من عرض الملعب) فتكبر وتصغر معه.
+   للرجوع للقمصان: احذف سطر هذا الملف وسطر js/pitch-photo.js من index.html. */
+html body .pitch.pitch{aspect-ratio:962/1196!important;container-type:inline-size;padding:0!important;min-height:0!important;
+  background:#37994f url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 560%22 preserveAspectRatio=%22none%22%3E%0A%3Cdefs%3E%3Cpattern id=%22net%22 width=%225%22 height=%225%22 patternUnits=%22userSpaceOnUse%22%3E%3Cpath d=%22M0 0H5M0 0V5%22 stroke=%22%23fff%22 stroke-width=%22.9%22 opacity=%22.55%22/%3E%3C/pattern%3E%0A%3ClinearGradient id=%22sh%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23000%22 stop-opacity=%22.18%22/%3E%3Cstop offset=%22.35%22 stop-color=%22%23000%22 stop-opacity=%220%22/%3E%3Cstop offset=%221%22 stop-color=%22%23000%22 stop-opacity=%22.12%22/%3E%3C/linearGradient%3E%3C/defs%3E%0A%3Crect width=%22400%22 height=%22560%22 fill=%22%232f8f47%22/%3E%0A%3Cpath d=%22M52.0,66.0 L348.0,66.0 L355.4,136.6 L44.6,136.6 Z%22 fill=%22%233ea757%22/%3E%3Cpath d=%22M44.6,136.6 L355.4,136.6 L362.9,207.1 L37.1,207.1 Z%22 fill=%22%2337994f%22/%3E%3Cpath d=%22M37.1,207.1 L362.9,207.1 L370.3,277.7 L29.7,277.7 Z%22 fill=%22%233ea757%22/%3E%3Cpath d=%22M29.7,277.7 L370.3,277.7 L377.7,348.3 L22.3,348.3 Z%22 fill=%22%2337994f%22/%3E%3Cpath d=%22M22.3,348.3 L377.7,348.3 L385.1,418.9 L14.9,418.9 Z%22 fill=%22%233ea757%22/%3E%3Cpath d=%22M14.9,418.9 L385.1,418.9 L392.6,489.4 L7.4,489.4 Z%22 fill=%22%2337994f%22/%3E%3Cpath d=%22M7.4,489.4 L392.6,489.4 L400.0,560.0 L0.0,560.0 Z%22 fill=%22%233ea757%22/%3E%0A%3Cpath d=%22M52.0,66.0 L348.0,66.0 L400.0,560.0 L0.0,560.0 Z%22 fill=%22url(%23sh)%22/%3E%0A%3Cg fill=%22none%22 stroke=%22%23fff%22 stroke-width=%222.2%22 stroke-linejoin=%22round%22 opacity=%22.92%22%3E%0A%3Cpath d=%22M52.0,66.0 L348.0,66.0 L400.0,560.0 L0.0,560.0 Z%22/%3E%3Cpath d=%22M102.3,66.0 L94.6,177.2 L305.4,177.2 L297.7,66.0%22/%3E%3Cpath d=%22M164.9,177.2 C173.8,214.2 226.2,214.2 235.1,177.2%22/%3E%0A%3Ccircle cx=%22200%22 cy=%22560%22 r=%2274%22/%3E%3Cpath d=%22M0 560 H400%22/%3E%0A%3C/g%3E%0A%3Ccircle cx=%22200.0%22 cy=%22147.5%22 r=%222.2%22 fill=%22%23fff%22 opacity=%22.9%22/%3E%0A%3C/svg%3E") center top / 100% 100% no-repeat!important}
+html body .bench-strip.bench-strip{container-type:inline-size}
+.pitch .pslot,.bench-strip .pslot,.pitch .pitch-row{--u:calc(100cqw / 962)}
+
+/* الصفوف */
+html body .pitch .pitch-row.pitch-row{gap:calc(var(--u)*18)!important}
+html body .pitch .pitch-row:has(> .pslot:nth-child(5)){gap:calc(var(--u)*10)!important}
+html body .pitch .row-g.row-g{top:21.5%} html body .pitch .row-d.row-d{top:43%} html body .pitch .row-m.row-m{top:65%} html body .pitch .row-f.row-f{top:87.5%}
+
+/* البطاقة */
+html body :is(.pitch,.bench-strip) .pslot.pslot.pslot{width:calc(var(--u)*172)!important;flex:none;border-radius:calc(var(--u)*14) calc(var(--u)*14) calc(var(--u)*10) calc(var(--u)*10);
+  background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(0,40,15,.22))}
+html body .pitch .pitch-row:has(> .pslot:nth-child(5)) .pslot.pslot.pslot{width:calc(var(--u)*178)!important}
+html body .bench-strip .pslot.pslot.pslot{--u:calc(100cqw / 820)}
+html body :is(.pitch,.bench-strip) .pslot.pslot .pk.pk{height:calc(var(--u)*136)!important;margin:0!important;padding:0!important;display:flex!important;align-items:flex-start!important;justify-content:center;overflow:hidden!important;
+  background:none!important;border-radius:calc(var(--u)*12) calc(var(--u)*12) 0 0!important;position:relative}
+html body :is(.pitch,.bench-strip) .pslot.pslot .pk .pk-ph{width:calc(var(--u)*190);height:calc(var(--u)*238);max-width:none;flex:none;object-fit:cover;object-position:50% 0;margin-top:calc(var(--u)*6);filter:drop-shadow(0 calc(var(--u)*6) calc(var(--u)*8) rgba(0,0,0,.35))}
+html body :is(.pitch,.bench-strip) .pslot.pslot .pk.pk .kit.kit{width:calc(var(--u)*140)!important;height:calc(var(--u)*140)!important;margin:calc(var(--u)*12) 0 0!important;outline:none!important}
+html body .pslot .pk .pk-cr{position:absolute;z-index:3;top:calc(var(--u)*8);right:calc(var(--u)*8);width:calc(var(--u)*42);height:calc(var(--u)*42);object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+html body :is(.pitch,.bench-strip) .pslot.pslot.pslot .nm.nm{font-family:"IBM Plex Sans Arabic",Vazirmatn,sans-serif;font-weight:700;font-size:calc(var(--u)*25)!important;line-height:1.6!important;padding:calc(var(--u)*1) calc(var(--u)*4) calc(var(--u)*5)!important;
+  border-radius:calc(var(--u)*6) calc(var(--u)*6) 0 0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:none;border:0}
+html body :is(.pitch,.bench-strip) .pslot.pslot.pslot:not(.st-r) .nm.nm{background:#fff;color:#0b2540}
+html body :is(.pitch,.bench-strip) .pslot.pslot.pslot .pt.pt.pt{font-family:"IBM Plex Sans Arabic",Vazirmatn,sans-serif;font-weight:700;font-size:calc(var(--u)*21)!important;line-height:calc(var(--u)*38)!important;min-height:calc(var(--u)*50);box-sizing:border-box;
+  padding:calc(var(--u)*6) 0!important;border-radius:0 0 calc(var(--u)*8) calc(var(--u)*8)!important;box-shadow:0 calc(var(--u)*6) calc(var(--u)*14) rgba(0,30,10,.3);white-space:nowrap}
+html body :is(.pitch,.bench-strip) .pslot.pslot.pslot:not(.out):not(.tin) .pt.pt:not(.score),html body .pts-slot.pslot.pslot .pt.pt.score.pend{background:#e8eef5;color:#3d6488}
+/* خانة النقاط (منصور 2026-12-08: «خله جذي دايماً سواء سالب او ايا كان نفس اللون و الحجم»): لون وحجم واحد لكل النقاط، الملعب والدكة */
+html body .pts-slot.pslot.pslot.pslot .pt.pt.score.score:not(.pend){font-family:"Barlow Condensed",Vazirmatn,sans-serif;font-weight:800;font-size:calc(var(--u)*42)!important;direction:ltr;letter-spacing:0;font-variant-numeric:lining-nums tabular-nums;
+  color:#4c6079;background:#dbe4ee;opacity:1}
+html body .pts-slot.pslot.pslot.pslot .pt.pt.score.score.pend{background:#dbe4ee}
+/* مباراتان: النقاط في الأولى، والمباراة الباقية في الثانية */
+html body .pts-slot.pslot .pt-two{display:flex;width:100%;border-radius:0 0 calc(var(--u)*8) calc(var(--u)*8);overflow:hidden;box-shadow:0 calc(var(--u)*6) calc(var(--u)*14) rgba(0,30,10,.3)}
+html body .pts-slot.pslot.pslot.pslot .pt-two .pt.pt.pt{flex:1 1 0;min-width:0;width:auto;margin:0;border-radius:0!important;box-shadow:none}
+
+/* الخصم: شعار + (H)/(A) */
+html body .pslot.pslot .dgw .dgl{gap:calc(var(--u)*4)}
+html body .pslot.pslot .dgw .dgl .crest.crest{width:calc(var(--u)*38)!important;height:calc(var(--u)*38)!important}
+html body .pslot.pslot .dgw .dgl .ha.ha{font-family:"Barlow Condensed",sans-serif!important;font-weight:800;font-size:calc(var(--u)*24)!important;line-height:1;color:#0b2540}
+
+/* الشارات يسار الصورة لأن شعار النادي يمينها */
+html body .pslot.pslot.pslot :is(.badge,.badge.v){top:calc(var(--u)*8)!important;left:calc(var(--u)*8)!important;right:auto!important;width:calc(var(--u)*40)!important;height:calc(var(--u)*40)!important;font-size:calc(var(--u)*22)!important}
+html body .pslot.pslot.pslot .stflag{top:calc(var(--u)*8)!important;left:calc(var(--u)*8)!important}
+html body .pslot.pslot.pslot .stflag svg{width:calc(var(--u)*40);height:calc(var(--u)*40)}
+html body .pslot.pslot.pslot .sub:is(.in,.out){top:calc(var(--u)*8)!important;left:calc(var(--u)*8)!important;width:calc(var(--u)*40)!important;height:calc(var(--u)*40)!important}
+html body .pslot.pslot.pslot .badge ~ :is(.stflag,.sub){top:calc(var(--u)*56)!important}
+html body .pts-slot.out .pk-ph{opacity:.55}
+
+/* التحديد والخروج والدخول: إطار حول البطاقة كاملة */
+html body .pslot.pslot.sel{box-shadow:0 0 0 2.5px #fdb913}
+html body .pslot.pslot.out:not(.pts-slot):not(.empty){box-shadow:0 0 0 2.5px var(--red)}
+html body .pslot.pslot.tin{box-shadow:0 0 0 2.5px #12b76a}
+
+/* الخانة الفارغة بنفس ارتفاع البطاقة */
+html body .pitch .pslot.pslot.empty .empty-shirt{width:calc(var(--u)*84);height:calc(var(--u)*84);margin:calc(var(--u)*26) auto;box-sizing:border-box}
+
+/* هيكل الرعاة حول المرمى (منصور 2026-12-08: «برايم فايب… شابك معاهم بطريقة احترافية… واقعي»): صورة واحدة 962×180 بمقياس الملعب —
+   VAMOS يساراً ورتم يميناً وPRIME VIBE فوقهما بنفس الإطار، والمرمى بشبكته في الفتحة. خط المرمى عند 11.8% */
+html body .pitch .pitch-board.pitch-board.l{left:0!important;right:auto!important;top:.52cqw!important;bottom:auto!important;width:100%!important;height:18.72cqw!important;border-radius:0!important;box-shadow:none!important;transform:none!important;pointer-events:none;
+  background:url("../assets/goal-gantry.webp") center/100% 100% no-repeat!important}
+html body .pitch .pitch-board.pitch-board.r,html body .pitch .pitch-board:is(.l,.r)::before,html body .pitch .pitch-board:is(.l,.r)::after{display:none!important}
+
+/* ملعب بلا لوحات (الانتقالات): المرمى وحده */
+html body .pitch.pitch:not(:has(> .pitch-board))::before{content:"";position:absolute;left:42.6%;width:14.8%;bottom:88.2%;height:2.9cqw;box-sizing:border-box;border:.55cqw solid #f4f8f4;pointer-events:none;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 .2cqw,transparent .2cqw 1.2cqw),repeating-linear-gradient(0deg,rgba(255,255,255,.5) 0 .2cqw,transparent .2cqw 1.1cqw)}
+
+/* المصاب والموقوف: اسم أبيض على أحمر */
+html body :is(.pitch,.bench-strip) .pslot.pslot.pslot.st-r .nm.nm{background:#d92d20;color:#fff}
+/* لا فراغ بين الصورة والاسم */
+html body :is(.pitch,.bench-strip) .pslot.pslot{gap:0}
+html body :is(.pitch,.bench-strip) .pslot.pslot .nm.nm{margin:-1px 0!important}
+/* الكمبيوتر: الملعب لا يتجاوز 760 */
+@media (min-width:861px){ html body .pitch.pitch,html body .pitch-frame .bench-strip.bench-strip{width:100%;max-width:760px;margin-inline:auto!important} }
+/* بطاقات الدكة لا تتراكب على الشاشات العريضة */
+html body .bench-strip .bench-slot.bench-slot{max-width:none}
+html body .pts-slot.pslot.pslot.pslot .pt-two .pt.pt.pt + .pt{border-inline-start:1px solid rgba(13,37,64,.2)}
+/* النقاط: رقم وبوكس أصغر (منصور 2026-12-08: «جنه الارقام و البوكس كبار») */
+html body .pts-slot.pslot.pslot.pslot.pslot .pt.pt.score.score{min-height:calc(var(--u)*38);line-height:calc(var(--u)*30)!important;padding:calc(var(--u)*4) 0!important}
+html body .pts-slot.pslot.pslot.pslot.pslot .pt.pt.score.score:not(.pend){font-size:calc(var(--u)*30)!important}
+html body .pts-slot.pslot.pslot.pslot .dgw .dgl .crest.crest{width:calc(var(--u)*29)!important;height:calc(var(--u)*29)!important}
+html body .pts-slot.pslot.pslot.pslot .dgw .dgl .ha.ha{font-size:calc(var(--u)*20)!important}
+/* نت بطيء: ظل لاعب مكان الصورة حتى تصل (pitch-photo.js يشيل ld) */
+html body .pslot.pslot .pk .pk-ph.ld{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 190 238'%3E%3Cg fill='%23fff' fill-opacity='.3'%3E%3Cellipse cx='95' cy='50' rx='23' ry='29'/%3E%3Cpath d='M34 238c0-96 14-136 46-146h30c32 10 46 50 46 146z'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat;filter:none}
