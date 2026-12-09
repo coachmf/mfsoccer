@@ -20,7 +20,8 @@ exports.handler = async (event) => {
     let rows = [];
     try{ rows = JSON.parse(v.json || '[]').map(r => ({ id:r[0], name:r[1], teamName:r[2], total:r[3], live:r[4], prev:r[5], liveRank:r[6] })); }catch(e){}
     return { statusCode:200, headers:{ ...json, 'Cache-Control':'public, max-age=0, must-revalidate',
-        'Netlify-CDN-Cache-Control':'public, durable, s-maxage=60, stale-while-revalidate=120' },
+        /* صمود يوم كامل عند عجز الخادم بدل دقيقتين — انظر fantasy.js */
+        'Netlify-CDN-Cache-Control':'public, durable, s-maxage=60, stale-while-revalidate=86400' },
       body: JSON.stringify({ gw:+v.gw, at:v.at, n:+v.n || rows.length, avg:+v.avg || 0, high:+v.high || 0, played:+v.played || 0, rows }) };
   }catch(e){ return fail(502, { err:String(e.message || e).slice(0, 200) }); }
 };

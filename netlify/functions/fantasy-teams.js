@@ -57,7 +57,8 @@ exports.handler = async (event) => {
       rows.push({ id:d.name.split('/').pop(), name:v.username || 'مشترك', teamName:v.teamName || '', total:+v.total || 0, team });
     }
     return { statusCode:200, headers:{ ...json, 'Cache-Control':'public, max-age=0, must-revalidate',
-        'Netlify-CDN-Cache-Control':'public, durable, s-maxage=120, stale-while-revalidate=300' },
+        /* صمود يوم كامل عند عجز الخادم بدل خمس دقائق — انظر fantasy.js */
+        'Netlify-CDN-Cache-Control':'public, durable, s-maxage=120, stale-while-revalidate=86400' },
       body: JSON.stringify({ at:new Date().toISOString(), gw:cur, count:rows.length, rows }) };
   }catch(e){ return fail(502, {err:String(e.message||e)}); }
 };

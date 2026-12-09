@@ -61,7 +61,10 @@ exports.handler = async (event) => {
       headers: {
         ...json,
         'Cache-Control': 'public, max-age=0, must-revalidate',
-        'Netlify-CDN-Cache-Control': 'public, durable, s-maxage=30, stale-while-revalidate=120',
+        /* stale-while-revalidate=86400 مثل doc.js: نافذة الطزاجة تبقى 30 ثانية، لكن إذا
+           عجز الخادم (نفاد حصة قراءات Firestore مثلاً) يخدم CDN آخر لقطة ناجحة ليوم كامل
+           بدل 502. كانت 120 ثانية، فسقط الفانتسي بعد دقيقتين بينما صمدت بقية الموقع. */
+        'Netlify-CDN-Cache-Control': 'public, durable, s-maxage=30, stale-while-revalidate=86400',
       },
       body: JSON.stringify({ at: new Date().toISOString(), game, players: { list: pv.list || [], priceVer: +pv.priceVer || 0 }, rounds, own }),
     };
