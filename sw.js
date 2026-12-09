@@ -9,12 +9,16 @@
 
    عند كل نشر: ارفع رقم VER فتُبنى ذاكرة جديدة وتُحذف القديمة.
    ========================================================= */
-const VER   = 'mf-2026-12-08-976-save-confirm';
+const VER   = 'mf-2026-12-09-977-stale-snap';
 const SHELL = 'shell-' + VER;
 const RUN   = 'run-'   + VER;
 /* الصور (لاعبون، شعارات، خلفيات) في ذاكرة ثابتة لا ترتبط برقم النسخة (منصور 2026-11-20: «الصور قاعده تطول»):
    كانت ضمن RUN فتُمسح مع كل نشر ويعاد تنزيل كل الصور. الصورة المستبدلة تأتي برابط ?v= جديد، وما عداه يُجدَّد بعد 3 أيام. */
 const IMG   = 'mf-img-1';
+/* آخر لقطة ناجحة من /api/doc — شبكة أمان ليوم تعجز فيه قاعدة البيانات.
+   8 ديسمبر 2026: تجاوزت القراءات حصة فايرستور اليومية فردّت الدوال 502،
+   وفتح الموقع بلا مباريات ولا ترتيب ولا أخبار. الشبكة تبقى أولاً دائماً. */
+const SNAPC = 'mf-snap-1';
 const isImg = url => url.origin === location.origin && /^\/(assets|fantasy\/assets)\/.+\.(webp|png|jpe?g|svg|avif)$/i.test(url.pathname);
 
 /* الحد الأدنى ليفتح التطبيق بلا إنترنت */
@@ -89,7 +93,7 @@ self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     const keys = await caches.keys();
     /* mf-np = تفضيلات الإشعارات (notif-prefs.js) — ليست ذاكرة ملفات فلا تُحذف مع كل نسخة؛ ذاكرات run- القديمة تبقى حتى ينقل migrateOld صورها */
-    await Promise.all(keys.filter(k => k !== SHELL && k !== RUN && k !== IMG && k !== 'mf-np' && k.indexOf('run-') !== 0).map(k => caches.delete(k)));
+    await Promise.all(keys.filter(k => k !== SHELL && k !== RUN && k !== IMG && k !== SNAPC && k !== 'mf-np' && k.indexOf('run-') !== 0).map(k => caches.delete(k)));
     await self.clients.claim();
   })());
 });
@@ -175,6 +179,30 @@ self.addEventListener('fetch', e => {
     })());
     return;
   }
+  /* لقطات الوثائق: الشبكة أولاً كما هي، لكن نحتفظ بآخر نسخة ناجحة ونخدمها
+     فقط إذا انقطعت الشبكة أو ردّ الخادم بخطأ 5xx. أخطاء 4xx تمرّ كما هي
+     (404 يعني أن الوثيقة حُذفت فعلاً). الرد البديل يحمل x-mf-stale. */
+  if (url.pathname.startsWith('/api/doc/') && !url.pathname.includes('stamp~')) {
+    e.respondWith((async () => {
+      const key = pageKey(url);
+      const stale = async () => {
+        const c = await caches.open(SNAPC); const old = await c.match(key);
+        if (!old) return null;
+        const h = new Headers(old.headers); h.set('x-mf-stale', '1'); h.set('Cache-Control', 'no-store');
+        return new Response(await old.arrayBuffer(), { status: 200, headers: h });
+      };
+      try {
+        const res = await fetch(req);
+        if (res.ok) { const c = await caches.open(SNAPC); c.put(key, res.clone()); return res; }
+        if (res.status >= 500) return (await stale()) || res;
+        return res;
+      } catch (err) {
+        return (await stale()) || Response.error();
+      }
+    })());
+    return;
+  }
+
   if (url.pathname.startsWith('/api/')) return;
 
   /* فحص النسخة من الفانتسي (?vcheck): من الشبكة مباشرة بلا ذاكرة — يكشف نسخة أحدث من المحفوظة */
