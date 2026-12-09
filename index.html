@@ -4942,7 +4942,9 @@ function wireTot(){
     else toast(SYNCMSG||"تعذّر الحفظ","err");
   };
   const rf=$("#totRefresh");
-  if(rf) rf.onclick=async()=>{ busy(rf,true,"…"); ADMDRAFT=null; await paint(true); busy(rf,false); toast("حُدّثت الأصوات","ok"); renderAdmin(); };
+  if(rf) rf.onclick=async()=>{ busy(rf,true,"…"); ADMDRAFT=null; await loadTotVotes(r,comp,true);
+    const bx=$("#totReview"); if(bx){ bx.innerHTML=totReviewHTML(r,comp); wireTotReview(r,comp); }
+    busy(rf,false); toast("حُدّثت الأصوات","ok"); renderAdmin(); };
   paint(!TOTVOTES[ADMTOT]);
 }
 function wireTotReview(round, comp){
@@ -9195,7 +9197,7 @@ function votersHTML(ballots){
   if(!ballots.length) return `<h2 class="sec">المصوّتون</h2>
     <div class="card pad"><p class="hint" style="margin:0">لا أصوات بعد — كن أول المصوّتين.</p></div>`;
   const rows=[...ballots].sort((a,b)=>String(a.ts).localeCompare(String(b.ts)))
-    .map((b,i)=>`<div class="vt-row${FAN&&b.uid===FAN.uid?" me":""}">
+    .map((b,i)=>`<div class="vt-row${(b.__me || (FAN&&b.uid===FAN.uid))?" me":""}">
       <span class="vt-i">${i+1}</span>
       <b>${esc(b.name||"مشترك")}</b>
       <span class="vt-f">${esc(b.f||"")}</span>
@@ -10436,16 +10438,37 @@ async function savePred(picks, scorer, scorerClub){
 /* ===== أصوات تشكيلة الجمهور — قراءة وكتابة ===== */
 let TOTVOTES = {};      /* مفتاح الجولة ← مصفوفة الأصوات */
 let MYTOT = null;       /* صوتي في الجولة المعروضة */
+let MYTOT_TS = {};      /* طوابع أصواتي في كل جولة — لطرح القديم من لقطة CDN */
+/* لقطة الأصوات من CDN قد تحمل صوتاً قديماً لي بعد تعديله، أو لا تحمل الجديد بعد.
+   مستندي هو المرجع: نطرح من اللقطة كل صفّ يحمل أحد طوابعي ثم نضيف صوتي الحالي.
+   تستخدمها أصوات تشكيلة الجمهور وأصوات أفضل لاعب في المباراة. */
+function mergeMine(rows, mine, tsSet){
+  const out = (rows||[]).filter(v => !(tsSet && tsSet.has(String(v.ts||""))));
+  return mine ? out.concat([mine]) : out;
+}
 
-async function loadTotVotes(round, comp){
-  if(!fbDb) return [];
+/* الأصوات من CDN بدل استعلام مجموعة tots من كل متصفّح (سبب نفاد حصة القراءات).
+   bust=true يتخطّى الكاش — لزرّ «تحديث الأصوات» عند الطاقم وحده.
+   صوتي يُقرأ من مستنده وحده: قراءة واحدة لمن سجّل دخوله. */
+async function loadTotVotes(round, comp, bust){
   const k=totKey(round,comp);
   try{
-    const s = await fbDb.collection("tots")
-      .where("rk","==",k).get();
-    TOTVOTES[k] = s.docs.map(d=>d.data());
+    const r = await fetch("/api/votes/tots/"+encodeURIComponent(k) + (bust ? "?t="+Date.now() : ""));
+    if(!r.ok) throw new Error("http "+r.status);
+    const d = await r.json();
+    TOTVOTES[k] = Array.isArray(d.rows) ? d.rows : [];
   }catch(e){ TOTVOTES[k] = TOTVOTES[k] || []; }
-  MYTOT = FAN ? (TOTVOTES[k]||[]).find(v=>v.uid===FAN.uid) || null : null;
+  MYTOT = null;
+  if(FAN && fbDb){
+    try{
+      const d = await fbDb.collection("tots").doc(k+"_"+FAN.uid).get();
+      if(d.exists) MYTOT = d.data()||null;
+      if(MYTOT) (MYTOT_TS[k] = MYTOT_TS[k] || new Set()).add(String(MYTOT.ts||""));
+    }catch(e){}
+  }
+  /* لقطة CDN تتأخّر دقيقتين فقد تحمل صوتي القديم أو لا تحمل الجديد — مستندي هو
+     المرجع: نطرح أصواتي منها ونضيفه معلَّماً (uid محجوب في اللقطة). */
+  TOTVOTES[k] = mergeMine(TOTVOTES[k], MYTOT ? { ...MYTOT, __me:true } : null, MYTOT_TS[k]);
   return TOTVOTES[k];
 }
 async function saveTotVote(round, comp, body){
@@ -10458,8 +10481,10 @@ async function saveTotVote(round, comp, body){
              goal:body.goal||"", ts:new Date().toISOString()};
   try{
     await fbDb.collection("tots").doc(id).set(doc);
+    (MYTOT_TS[k] = MYTOT_TS[k] || new Set()).add(String(doc.ts||""));
     MYTOT=doc;
-    const arr=TOTVOTES[k]=(TOTVOTES[k]||[]).filter(v=>v.uid!==FAN.uid); arr.push(doc);
+    TOTVOTES[k]=mergeMine((TOTVOTES[k]||[]).filter(v=>!v.__me), { ...doc, __me:true }, MYTOT_TS[k]);
+    const arr=TOTVOTES[k];
     return true;
   }catch(e){
     toast((e&&e.code)==="permission-denied" ? "التصويت مغلق لهذه الجولة" : "تعذّر الحفظ — أعد المحاولة","err");
@@ -15431,19 +15456,37 @@ function motmOpen(m){
 /* تحميل أصوات المباراة. أول مرة يُظهر «جارٍ التحميل»؛ بعدها يحدّث في الخلفية مع إبقاء الأرقام الحالية.
    (2026-10-11) كان: يقارن MP.m===m فلا يعيد الرسم إذا تجدّدت بيانات الموسم (كائن مباراة جديد) فيعلق على «جارٍ التحميل»،
    ولا يحدّث الأصوات أبداً بعد أول تحميل، والفشل مرة واحدة يعرض «كن أول من يصوّت» بلا إعادة محاولة. */
+/* صوتي في كل مباراة — يُقرأ من مستنده وحده (قراءة واحدة لمن سجّل دخوله)،
+   بدل تنزيل كل المصوّتين لمعرفة صوتي. */
+let MYMOTM = {};
+/* طوابع أصواتي في كل مباراة — mergeMine معرَّف مع أصوات تشكيلة الجمهور */
+let MYMOTM_TS = {};
+async function loadMyMotm(mid){
+  if(MYMOTM[mid] !== undefined) return MYMOTM[mid];
+  if(!FAN || !fbDb){ MYMOTM[mid]=null; return null; }
+  try{
+    const d = await fbDb.collection("motm").doc(mid+"_"+FAN.uid).get();
+    MYMOTM[mid] = d.exists ? (d.data()||null) : null;
+    if(MYMOTM[mid]){ (MYMOTM_TS[mid] = MYMOTM_TS[mid] || new Set()).add(String(MYMOTM[mid].ts||"")); }
+  }catch(e){ MYMOTM[mid] = null; }
+  return MYMOTM[mid];
+}
 async function loadMotmVotes(m){
   const mid=motmId(m), st=MOTMT[mid]=MOTMT[mid]||{};
-  if(!fbDb){ MOTMV[mid]=[]; return; }
   if(st.busy) return;
   st.busy=true;
   if(!Array.isArray(MOTMV[mid])) MOTMV[mid]=null;
   try{
-    const q=fbDb.collection("motm").where("mid","==",mid).get();
-    const s=await Promise.race([q, new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),12000))]);
-    const got=s.docs.map(d=>d.data());
-    /* صوت المستخدم الذي حفظه للتو قد لا يظهر بعد في الاستعلام — نبقيه */
-    const mine=FAN && (MOTMV[mid]||[]).find(v=>v.uid===FAN.uid);
-    MOTMV[mid]= mine && !got.some(v=>v.uid===mine.uid) ? got.concat([mine]) : (mine ? got.map(v=>v.uid===mine.uid && (v.ts||"")<(mine.ts||"") ? mine : v) : got);
+    await loadMyMotm(mid);
+    const r = await Promise.race([
+      fetch("/api/votes/motm/"+encodeURIComponent(mid)),
+      new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),12000))]);
+    if(!r.ok) throw new Error("http "+r.status);
+    const d = await r.json();
+    const got = Array.isArray(d.rows) ? d.rows : [];
+    /* اللقطة من CDN تتأخّر دقيقتين، فقد تحمل صوتي القديم أو لا تحمل الجديد.
+       مستندي هو المرجع: نطرح أصواتي من اللقطة ونضيفه — فلا تكرار ولا اختفاء. */
+    MOTMV[mid] = mergeMine(got, MYMOTM[mid], MYMOTM_TS[mid]);
     st.at=Date.now(); st.fail=0;
   }catch(e){ if(!Array.isArray(MOTMV[mid])) MOTMV[mid]=[]; st.fail=Date.now(); }
   st.busy=false;
@@ -15468,7 +15511,10 @@ async function saveMotmVote(m, n, c){
   const mid=motmId(m), doc={uid:FAN.uid, mid, name:FAN.name||"مشترك", n, c, ts:new Date().toISOString()};
   try{
     await fbDb.collection("motm").doc(mid+"_"+FAN.uid).set(doc);
-    MOTMV[mid]=(MOTMV[mid]||[]).filter(v=>v.uid!==FAN.uid).concat([doc]);
+    /* الفرز الظاهر يتحدّث فوراً، ثم تصل لقطة CDN خلال دقيقتين بنفس النتيجة */
+    (MYMOTM_TS[mid] = MYMOTM_TS[mid] || new Set()).add(String(doc.ts||""));
+    MYMOTM[mid] = doc;
+    MOTMV[mid] = mergeMine(MOTMV[mid], doc, MYMOTM_TS[mid]);
     return true;
   }catch(e){ console.warn("motm vote", e); toast("تعذّر حفظ صوتك — حاول مرة ثانية","err"); return false; }
 }

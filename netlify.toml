@@ -117,6 +117,15 @@
   status = 200
   force = true
 
+# ——— فرز الأصوات من CDN (netlify/functions/votes.js) ———
+# كان كل زائر على صفحة مباراة يستعلم مجموعة motm كاملة كل دقيقة، ومثله tots —
+# وهو سبب نفاد حصة قراءات Firestore (8 و9 ديسمبر 2026). الآن قراءة واحدة لكل تفويت كاش.
+[[redirects]]
+  from = "/api/votes/*"
+  to = "/.netlify/functions/votes/:splat"
+  status = 200
+  force = true
+
 # ——— صور الأخبار من CDN (netlify/functions/newsimg.js) ———
 [[redirects]]
   from = "/api/newsimg/*"
