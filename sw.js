@@ -9,7 +9,7 @@
 
    عند كل نشر: ارفع رقم VER فتُبنى ذاكرة جديدة وتُحذف القديمة.
    ========================================================= */
-const VER   = 'mf-2026-12-09-977-stale-snap';
+const VER   = 'mf-2026-12-09-978-stale-snap';
 const SHELL = 'shell-' + VER;
 const RUN   = 'run-'   + VER;
 /* الصور (لاعبون، شعارات، خلفيات) في ذاكرة ثابتة لا ترتبط برقم النسخة (منصور 2026-11-20: «الصور قاعده تطول»):
@@ -182,7 +182,10 @@ self.addEventListener('fetch', e => {
   /* لقطات الوثائق: الشبكة أولاً كما هي، لكن نحتفظ بآخر نسخة ناجحة ونخدمها
      فقط إذا انقطعت الشبكة أو ردّ الخادم بخطأ 5xx. أخطاء 4xx تمرّ كما هي
      (404 يعني أن الوثيقة حُذفت فعلاً). الرد البديل يحمل x-mf-stale. */
-  if (url.pathname.startsWith('/api/doc/') && !url.pathname.includes('stamp~')) {
+  /* يغطّي /api/fantasy/ أيضاً (أضيف 2026-12-09): كان الفانتسي بلا شبكة أمان في
+     أي طبقة، فهو الوحيد الذي سقط يوم نفدت حصة قراءات Firestore. */
+  if ((url.pathname.startsWith('/api/doc/') || url.pathname.startsWith('/api/fantasy/'))
+      && !url.pathname.includes('stamp~')) {
     e.respondWith((async () => {
       const key = pageKey(url);
       const stale = async () => {
