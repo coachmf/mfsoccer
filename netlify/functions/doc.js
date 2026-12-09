@@ -91,7 +91,10 @@ exports.handler = async (event) => {
         body: JSON.stringify(fields((await rs.json()).fields)) };
     }
     const r = await readDoc(id === 'assets-lite' ? 'assets' : id);
-    if(r.status === 404) return { statusCode:404, headers:{...json, 'Cache-Control':'public, max-age=60'}, body:'null' };
+    /* الوثيقة غير موجودة: يُخزَّن على CDN كبقية الردود، وإلا ذهب كل طلب إلى Firestore
+       وكُلِّف قراءة رغم أن الوثيقة غير موجودة (كانت حالة seasons/videos). */
+    if(r.status === 404) return { statusCode:404, headers:{...json, 'Cache-Control':'public, max-age=60',
+      'Netlify-CDN-Cache-Control':'public, durable, s-maxage=60, stale-while-revalidate=86400'}, body:'null' };
     if(!r.ok){
       /* لا نخزّن الخطأ في CDN — الصفحة ترجع إلى مكتبة Firestore */
       return { statusCode:502, headers:{...json, 'Cache-Control':'no-store'}, body: JSON.stringify({err:r.status}) };

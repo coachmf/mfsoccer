@@ -97,9 +97,17 @@ const store = {
     if(LOCAL){ loading = waitMatches().then(()=>{ let d = LS.get(LKEY); if(!d){ d = demoSeed(); LS.set(LKEY, d); } setData(d); }); return loading; }
     const c = LS.get(CKEY); if(c) setData(c);
     loading = (async()=>{
-      let d = null;
-      if(typeof SNAP!=="undefined" && SNAP && SNAP.get) d = await SNAP.get("videos").catch(()=>null);
-      if(!d){ const db = await dbReady(); const s = await db.collection("seasons").doc("videos").get().catch(()=>null); d = s && s.exists ? s.data() : {items:seedCopy(), seed:true}; }
+      /* 404 من اللقطة = الوثيقة غير موجودة فعلاً (البذرة المضمّنة هي المعروضة) — لا نسأل
+         Firestore. كانت SNAP.get ترجع null لكل رد غير ناجح، فيسقط كل زائر إلى قراءة
+         مباشرة تُحتسب من حصة القراءات حتى لو لم تكن الوثيقة موجودة أصلاً. */
+      let d = null, absent = false;
+      try{
+        const r = await fetch("/api/doc/videos", { cache:"no-cache" });
+        if(r.ok) d = await r.json();
+        else if(r.status === 404) absent = true;
+      }catch(e){}
+      if(!d && !absent){ const db = await dbReady(); const s = await db.collection("seasons").doc("videos").get().catch(()=>null); d = s && s.exists ? s.data() : {items:seedCopy(), seed:true}; }
+      if(!d) d = {items:seedCopy(), seed:true};
       LS.set(CKEY, d); setData(d);
     })().catch(e=>{ console.warn("videos", e); if(!DATA) setData({items:seedCopy(), seed:true}); });
     return loading;
