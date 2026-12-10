@@ -9006,7 +9006,9 @@ function liveTallyHTML(ballots, round, comp){
 function fansPitchHTML(row, tal){
   const men=(row.xi||[]).map(p=>{
     const e=squadEntriesOf(p.club,[p.club]).find(z=>z.n===p.n)||{};
-    return {n:p.n, club:p.club, s:e.s||0, role:e.p||"CM", line:SH_LINE[e.p||"CM"]||"M"};
+    /* p.p: مركز للاعب في هذه التشكيلة فقط يغلب مركزه في القائمة (منصور 2026-12-10: «خل محمد الفارسي قلب دفاع و وهاب العوضي باك يمين») */
+    const role=p.p||e.p||"CM";
+    return {n:p.n, club:p.club, s:e.s||0, role, line:SH_LINE[role]||"M"};
   });
   if(men.length<7) return "";
   const spots=shapeSlots(men, row.f||autoForm(men));
