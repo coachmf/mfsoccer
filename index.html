@@ -10375,7 +10375,11 @@ async function loadMyPred(){
   try{
     const s = await Promise.race([fbDb.collection("preds").doc(id).get({source:"server"}), predLate(12000)]);
     if(s!=="slow") doc = s.exists ? s.data() : null;
-  }catch(e){}
+  }catch(e){
+    /* 2026-12-10 (منصور: مشترك «مو قادرين نتوقع للجولة الياية»): القاعدة تقرأ resource.data.uid، فقراءة توقع لم يُرسل بعد = permission-denied.
+       المعرّف فيه uid صاحبه، فالرفض لا يعني إلا أن المستند غير موجود → استمارة فارغة لا «تعذّر التحميل». */
+    if(e && e.code==="permission-denied") doc = null;
+  }
   if(!FAN || FAN.uid!==uid || PREDID!==id || PREDST!=="load") return;   /* تبدّل الحساب أو أرسل المشترك أثناء القراءة */
   const d = predBox.get(uid, id);
   if(d && !d.ok && !isLocked(o) && (!doc || String(doc.ts||"") < String(d.body.ts||""))){
