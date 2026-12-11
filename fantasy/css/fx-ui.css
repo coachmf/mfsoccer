@@ -1,0 +1,343 @@
+/* =========================================================================
+   نظام التصميم الجديد للفانتسي (منصور 2026-12-11) — كل شي حول الملعب. الملعب نفسه لا يُلمس:
+   ممنوع هنا أي محدِّد لـ .pitch / .pitch-frame / .pslot / .slot / .bench-strip / .bench-slot / .form-now.
+   القواعد:
+   - الأشكال: بطاقات 12px، أزرار وحقول 8px، الشرائح (الجولات/المراكز) حبة كاملة. لا غيرها.
+   - الألوان: كحلي العلامة للأسطح، الأزرق للحالة الفعّالة والزر الرئيسي فقط، الذهبي للبطل فقط،
+     ألوان FDR الموجودة (--fdr1..5) للصعوبة فقط. لا توهّج، لا زجاج.
+   - الأرقام: Barlow Condensed عريض بأرقام متساوية العرض. النص: Vazirmatn.
+   - تسلسل الأهمية بالوزن واللون الأخفت، لا بتكبير كل شي.
+   ========================================================================= */
+html.fx2{
+  --r:12px; --rc:8px; --num:'Barlow Condensed','Vazirmatn',sans-serif;
+  --hi:#4FA8FF; --ink:#081634; --ink2:#0C1F48; --gold:#F5C542;
+  --up:#1FBF75; --dn:#FF5A5F;
+}
+html.fx2[data-theme="light"]{ --hi:#1F6FE0; --up:#12965A; --dn:#E0383E; }
+html.fx2 .num, html.fx2 .fx-tbl td, html.fx2 .lgr-tot, html.fx2 .lgr-gw, html.fx2 .lgr-pos b{
+  font-family:var(--num); font-variant-numeric:tabular-nums; font-weight:800; letter-spacing:0;
+}
+
+/* ---------- الهيكل: شريط علوي وسفلي مسطّحان ---------- */
+html.fx2 #topbar{ background:var(--bg); backdrop-filter:none; border-bottom:1px solid var(--line); }
+html.fx2 .iconbtn{ border-radius:var(--rc); background:transparent; border-color:var(--line); }
+html.fx2 #bottomnav{ background:var(--surface); border-top:1px solid var(--line); box-shadow:none; backdrop-filter:none; }
+html.fx2 #bottomnav button{ position:relative; color:var(--text3); font-weight:600; background:none!important; }
+html.fx2 #bottomnav button .ic{ background:none!important; }
+html.fx2 #bottomnav button.active{ color:var(--hi); font-weight:800; }
+@media (prefers-reduced-motion:no-preference){
+  html.fx2 .fx-page, html.fx2 .fxd{ animation:fxIn .22s cubic-bezier(.16,1,.3,1) both; }
+  @keyframes fxIn{ from{ opacity:0; transform:translateY(6px); } to{ opacity:1; transform:none; } }
+}
+
+/* ---------- مكوّنات مشتركة ---------- */
+html.fx2 .fx-page, html.fx2 .fxd{ display:flex; flex-direction:column; gap:14px; }
+html.fx2 .fx-ph{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:2px 0 0; }
+html.fx2 .fx-ph h2{ font-size:1.45rem; font-weight:800; margin:0; }
+html.fx2 .fx-sec{ background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:14px; }
+html.fx2 .fx-sh{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+html.fx2 .fx-sh h3{ margin:0; font-size:1rem; font-weight:800; }
+html.fx2 .fx-link{ background:none; border:0; color:var(--hi); font-weight:700; font-size:.82rem; display:inline-flex; align-items:center; gap:2px; cursor:pointer; padding:4px 0; }
+html.fx2 .fx-btn{ display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:44px; padding:0 16px;
+  border-radius:var(--rc); border:1px solid var(--line); background:var(--surface2); color:var(--text); font:inherit; font-weight:800; font-size:.95rem; cursor:pointer;
+  transition:transform .12s, background .15s, border-color .15s; white-space:nowrap; }
+html.fx2 .fx-btn:hover{ border-color:var(--hi); }
+html.fx2 .fx-btn:active{ transform:scale(.98); }
+html.fx2 .fx-btn.pri{ background:var(--hi); border-color:var(--hi); color:#04122E; }
+html.fx2[data-theme="light"] .fx-btn.pri{ color:#fff; }
+html.fx2 .fx-btn.sm{ min-height:36px; padding:0 12px; font-size:.85rem; }
+html.fx2 .fx-btn.wide{ width:100%; margin-top:10px; }
+html.fx2 .fx-ico{ width:38px; height:38px; border-radius:var(--rc); border:1px solid var(--line); background:var(--surface); color:var(--text); cursor:pointer; font-size:.8rem; }
+html.fx2 .fx-empty{ padding:22px 12px; text-align:center; color:var(--text3); font-size:.9rem; }
+html.fx2 .fx-live{ display:inline-block; font-style:normal; font-size:.68rem; font-weight:800; color:#fff; background:var(--dn); border-radius:4px; padding:1px 6px; }
+html.fx2 .fx-tag{ font-style:normal; font-size:.72rem; font-weight:700; color:var(--text2); background:var(--surface2); border:1px solid var(--line); border-radius:999px; padding:2px 9px; }
+html.fx2 .fx-tag.ok{ color:var(--up); } html.fx2 .fx-tag.gold{ color:var(--gold); }
+html.fx2 .fx-pp{ font-size:.72rem; font-weight:700; color:var(--text3); }
+html.fx2 .fx-mv{ font-family:var(--num); font-weight:800; font-size:.82rem; margin-inline-start:6px; }
+html.fx2 .fx-mv.up{ color:var(--up); } html.fx2 .fx-mv.dn{ color:var(--dn); }
+html.fx2 .fx-pos{ font-style:normal; font-size:.66rem; font-weight:800; padding:1px 7px; border-radius:4px; background:var(--surface2); color:var(--text2); border:1px solid var(--line); }
+html.fx2 .fx-pos.G{ color:#D9A520; } html.fx2 .fx-pos.D{ color:#22A672; } html.fx2 .fx-pos.M{ color:var(--hi); } html.fx2 .fx-pos.F{ color:#F0565C; }
+html.fx2 .fdr-m{ display:inline-flex; align-items:center; height:20px; padding:0 7px; border-radius:4px; font-size:.64rem; font-weight:800; color:#fff; white-space:nowrap; }
+html.fx2 .fdr-m.l1{ background:var(--fdr1); } html.fx2 .fdr-m.l2{ background:var(--fdr2); color:#08300f; }
+html.fx2 .fdr-m.l3{ background:var(--fdr3); color:#1a2030; } html.fx2 .fdr-m.l4{ background:var(--fdr4); } html.fx2 .fdr-m.l5{ background:var(--fdr5); }
+html.fx2 .fdr-m.pp{ background:var(--surface2); color:var(--text3); border:1px dashed var(--line); }
+html.fx2 .fx-tbl{ width:100%; border-collapse:collapse; font-size:.86rem; }
+html.fx2 .fx-tbl th{ font-size:.72rem; color:var(--text3); font-weight:700; padding:6px 6px 8px; text-align:center; white-space:nowrap; }
+html.fx2 .fx-tbl td{ padding:8px 6px; text-align:center; border-top:1px solid var(--line); }
+html.fx2 .fx-tbl td.pts{ color:var(--hi); }
+
+/* عدّاد الإغلاق */
+html.fx2 .fx-cd{ display:flex; gap:6px; }
+html.fx2 .fx-cd-c{ min-width:50px; text-align:center; background:var(--surface2); border:1px solid var(--line); border-radius:var(--rc); padding:5px 4px 4px; }
+html.fx2 .fx-cd-c b{ display:block; font:800 1.45rem/1 var(--num); font-variant-numeric:tabular-nums; }
+html.fx2 .fx-cd-c i{ display:block; font-style:normal; font-size:.62rem; color:var(--text3); margin-top:3px; }
+
+/* أعمدة النقاط */
+html.fx2 .fx-bars{ width:100%; height:auto; display:block; }
+html.fx2 .fx-bar rect{ fill:color-mix(in srgb, var(--hi) 50%, var(--surface2)); }
+html.fx2 .fx-bar.hi rect{ fill:var(--hi); }
+html.fx2 .fx-bar .avg{ stroke:var(--gold); stroke-width:2.2; stroke-linecap:round; }
+html.fx2 .fx-bar text{ text-anchor:middle; font-family:var(--num); font-weight:800; }
+html.fx2 .fx-bar .v{ font-size:10.5px; fill:var(--text); }
+html.fx2 .fx-bar .l{ font-size:9.5px; fill:var(--text3); font-family:'Vazirmatn',sans-serif; font-weight:600; }
+html.fx2 .fx-legend{ display:flex; gap:16px; font-size:.72rem; color:var(--text3); margin-top:6px; }
+html.fx2 .fx-legend span::before{ content:""; display:inline-block; width:10px; height:10px; border-radius:2px; margin-inline-end:5px; vertical-align:-1px; }
+html.fx2 .fx-legend .me::before{ background:var(--hi); } html.fx2 .fx-legend .avg::before{ height:3px; background:var(--gold); vertical-align:2px; }
+
+/* ---------- الرئيسية ---------- */
+html.fx2 .fxd-hero, html.fx2 .fxl-hero, html.fx2 .squad-hero{ position:relative; overflow:hidden; border-radius:var(--r); color:#F4F7FD;
+  background:linear-gradient(118deg, var(--ink2) 0 58%, var(--ink) 58% 100%)!important; border:1px solid rgba(255,255,255,.07); box-shadow:none!important; }
+html.fx2 .fxd-id{ position:relative; z-index:1; display:flex; align-items:flex-start; justify-content:space-between; gap:10px; padding:16px 16px 0; cursor:pointer; }
+html.fx2 .fxd-team{ font-size:1.2rem; font-weight:800; line-height:1.4; }
+html.fx2 .fxd-user{ font-size:.8rem; color:rgba(244,247,253,.62); margin-top:2px; }
+html.fx2 .fxd-go{ color:rgba(244,247,253,.55); margin-top:4px; }
+html.fx2 .fxd-score{ position:relative; z-index:1; display:grid; grid-template-columns:1fr auto; gap:12px; align-items:end; padding:14px 16px 16px; cursor:pointer; }
+html.fx2 .fxd-score.empty{ display:block; }
+html.fx2 .fxd-lbl{ font-size:.8rem; font-weight:700; color:rgba(244,247,253,.75); display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+html.fx2 .fxd-lbl span{ color:rgba(244,247,253,.5); font-weight:600; }
+html.fx2 .fxd-big{ font-size:5.4rem; line-height:.86; margin-top:8px; color:#fff; }
+html.fx2 .fxd-vs{ margin-top:8px; font-size:.78rem; font-weight:800; }
+html.fx2 .fxd-vs.up{ color:#4BE09A; } html.fx2 .fxd-vs.dn{ color:#FF8A8E; }
+html.fx2 .fxd-note{ font-size:.72rem; color:rgba(244,247,253,.6); margin-top:4px; }
+html.fx2 .fxd-side{ display:flex; flex-direction:column; gap:10px; min-width:96px; padding-inline-start:14px; border-inline-start:1px solid rgba(255,255,255,.12); }
+html.fx2 .fxd-side div{ display:flex; flex-direction:column; }
+html.fx2 .fxd-side span{ font-size:.68rem; color:rgba(244,247,253,.58); font-weight:600; }
+html.fx2 .fxd-side b{ font-size:1.6rem; line-height:1; color:#fff; }
+html.fx2 .fxd-strip{ position:relative; z-index:1; display:grid; grid-template-columns:1.25fr 1fr 1fr; background:rgba(2,8,24,.45); border-top:1px solid rgba(255,255,255,.08); }
+html.fx2 .fxd-strip > div{ padding:11px 14px 12px; display:flex; flex-direction:column; cursor:pointer; }
+html.fx2 .fxd-strip > div + div{ border-inline-start:1px solid rgba(255,255,255,.08); }
+html.fx2 .fxd-strip span{ font-size:.68rem; color:rgba(244,247,253,.58); font-weight:600; }
+html.fx2 .fxd-strip b{ font-size:1.55rem; line-height:1.05; color:#fff; margin-top:2px; }
+html.fx2 .fxd-strip i{ font-style:normal; font-size:.64rem; color:rgba(244,247,253,.45); }
+html.fx2 .fxd-strip .fx-mv, html.fx2 .fxl-hero .fx-mv{ font-size:.75rem; margin:0; }
+html.fx2 .fxd-strip .fx-mv.up, html.fx2 .fxl-hero .fx-mv.up{ color:#4BE09A; } html.fx2 .fxd-strip .fx-mv.dn, html.fx2 .fxl-hero .fx-mv.dn{ color:#FF8A8E; }
+
+html.fx2 .fxd-dl{ background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:14px; display:flex; flex-direction:column; gap:12px; }
+html.fx2 .fxd-dl-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+html.fx2 .fxd-dl-t{ display:flex; flex-direction:column; gap:2px; }
+html.fx2 .fxd-dl-t b{ font-size:1.05rem; font-weight:800; }
+html.fx2 .fxd-dl-t span{ font-size:.8rem; color:var(--text2); }
+html.fx2 .fxd-act{ display:grid; grid-template-columns:1.4fr 1fr; gap:8px; }
+html.fx2 .fxd-act .fx-btn:only-child{ grid-column:1/-1; }
+html.fx2 .fxd-money{ display:grid; grid-template-columns:repeat(3,1fr); border-top:1px solid var(--line); padding-top:10px; }
+html.fx2 .fxd-money div{ display:flex; flex-direction:column; align-items:flex-start; }
+html.fx2 .fxd-money div + div{ border-inline-start:1px solid var(--line); padding-inline-start:12px; }
+html.fx2 .fxd-money span{ font-size:.68rem; color:var(--text3); font-weight:600; }
+html.fx2 .fxd-money b{ font-size:1.3rem; line-height:1.1; }
+html.fx2 .fxd-champ .champ{ margin:0; border-radius:var(--r)!important; background:var(--surface)!important; border:1px solid var(--line); color:var(--text)!important; box-shadow:none!important; }
+html.fx2 .fxd-champ .champ *{ color:inherit; }
+html.fx2 .fxd-champ .champ-ic{ color:var(--gold)!important; background:color-mix(in srgb, var(--gold) 14%, transparent)!important; }
+html.fx2 .fxd-champ .champ-l, html.fx2 .fxd-champ .champ-n, html.fx2 .fxd-champ .champ-p span{ color:var(--text3)!important; }
+html.fx2 .fxd-champ .champ-p b{ font-family:var(--num); font-size:1.8rem; }
+
+html.fx2 .fx-rail{ display:flex; gap:8px; overflow-x:auto; scroll-snap-type:x mandatory; margin:0 -14px; padding:0 14px 2px; scrollbar-width:none; }
+html.fx2 .fx-rail::-webkit-scrollbar{ display:none; }
+html.fx2 .fx-mini{ flex:0 0 auto; scroll-snap-align:start; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:6px; width:200px;
+  background:var(--surface2); border:1px solid var(--line); border-radius:var(--rc); padding:10px 8px; cursor:pointer; }
+html.fx2 .fx-tm{ display:flex; flex-direction:column; align-items:center; gap:4px; min-width:0; }
+html.fx2 .fx-tm .crest{ width:30px; height:30px; }
+html.fx2 .fx-tm b{ font-size:.74rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:64px; }
+html.fx2 .fx-mid{ display:flex; flex-direction:column; align-items:center; gap:2px; }
+html.fx2 .fx-t{ font:800 1.05rem/1 var(--num); } html.fx2 .fx-s{ font-size:1.25rem; }
+html.fx2 .fx-d{ font-size:.64rem; color:var(--text3); white-space:nowrap; }
+html.fx2 .fx-mk-g{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+html.fx2 .fx-mk h4{ margin:0 0 6px; font-size:.76rem; font-weight:800; }
+html.fx2 .fx-mk.in h4{ color:var(--up); } html.fx2 .fx-mk.out h4{ color:var(--dn); }
+html.fx2 .fx-mk-r{ display:flex; align-items:center; gap:7px; padding:6px 0; cursor:pointer; min-width:0; }
+html.fx2 .fx-mk-r + .fx-mk-r{ border-top:1px solid var(--line); }
+html.fx2 .fx-mk-r span{ flex:1; min-width:0; font-size:.8rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html.fx2 .fx-mk-r b{ font-size:.95rem; }
+html.fx2 .fx-hub{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+html.fx2 .fx-hub button{ display:flex; flex-direction:column; align-items:center; gap:6px; padding:14px 6px; border-radius:var(--r);
+  background:var(--surface); border:1px solid var(--line); color:var(--text); font:inherit; font-size:.78rem; font-weight:700; cursor:pointer; transition:border-color .15s, transform .12s; }
+html.fx2 .fx-hub button .ic{ color:var(--hi); }
+html.fx2 .fx-hub button:hover{ border-color:var(--hi); } html.fx2 .fx-hub button:active{ transform:scale(.98); }
+html.fx2 .fxd .dream-card{ border-radius:var(--r); margin:0; }
+
+/* ---------- سوق اللاعبين ---------- */
+html.fx2 .fxm-tools{ display:flex; flex-direction:column; gap:10px; }
+html.fx2 .fx-search{ display:flex; align-items:center; gap:8px; height:46px; padding:0 12px; border-radius:var(--rc); background:var(--surface); border:1px solid var(--line); color:var(--text3); }
+html.fx2 .fx-search:focus-within{ border-color:var(--hi); }
+html.fx2 .fx-search input{ flex:1; border:0!important; outline:0!important; background:none!important; height:100%; padding:0; font:inherit; font-size:.95rem; color:var(--text); }
+html.fx2 .fx-seg{ display:grid; grid-template-columns:repeat(5,1fr); background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:3px; }
+html.fx2 .fx-seg button{ border:0; background:none; border-radius:999px; height:34px; font:inherit; font-size:.82rem; font-weight:700; color:var(--text2); cursor:pointer; }
+html.fx2 .fx-seg button.on{ background:var(--hi); color:#04122E; font-weight:800; }
+html.fx2[data-theme="light"] .fx-seg button.on, html.fx2[data-theme="light"] .fx-pills button.on{ color:#fff; }
+html.fx2 .fx-sel{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+html.fx2 .fx-sel select, html.fx2 .fx-sortby select{ width:100%; height:38px; border-radius:var(--rc); background:var(--surface); border:1px solid var(--line); color:var(--text); font:inherit; font-size:.8rem; font-weight:600; padding:0 8px; }
+html.fx2 .fxm-sort{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+html.fx2 .fxm-sort > span{ font-size:.8rem; color:var(--text3); font-weight:700; }
+html.fx2 .fx-sortby{ display:flex; gap:6px; align-items:center; } html.fx2 .fx-sortby select{ width:auto; min-width:150px; }
+html.fx2 .fxm-list{ background:var(--surface); border:1px solid var(--line); border-radius:var(--r); overflow:hidden; }
+html.fx2 .fxm-r{ display:grid; grid-template-columns:auto 1fr auto; gap:10px; align-items:center; padding:11px 12px; cursor:pointer; transition:background .12s; }
+html.fx2 .fxm-r + .fxm-r{ border-top:1px solid var(--line); }
+html.fx2 .fxm-r:hover{ background:var(--surface2); }
+html.fx2 .fxm-id{ min-width:0; }
+html.fx2 .fxm-id > b{ font-size:.95rem; font-weight:800; }
+html.fx2 .fxm-meta{ display:flex; align-items:center; gap:6px; margin-top:3px; font-size:.75rem; color:var(--text2); font-weight:600; }
+html.fx2 .fxm-meta .crest{ width:16px; height:16px; }
+html.fx2 .fxm-fx{ display:flex; gap:4px; margin-top:6px; flex-wrap:wrap; }
+html.fx2 .fxm-n{ display:grid; grid-template-columns:repeat(3, 44px); gap:2px; text-align:center; }
+html.fx2 .fxm-n div{ display:flex; flex-direction:column; }
+html.fx2 .fxm-n b{ font-size:1.12rem; line-height:1.1; }
+html.fx2 .fxm-n span{ font-size:.6rem; color:var(--text3); font-weight:600; }
+html.fx2 .fxm-n .pts b{ color:var(--hi); font-size:1.3rem; }
+html.fx2 .fxm-n .wide{ display:none; }
+@media (min-width:900px){ html.fx2 .fxm-n{ grid-template-columns:repeat(6, 58px); } html.fx2 .fxm-n .wide{ display:flex; } }
+
+/* ---------- ملف اللاعب ---------- */
+html.fx2 .fxp-hero{ position:relative; overflow:hidden; display:grid; grid-template-columns:1fr 42%; min-height:208px; border-radius:var(--r); color:#fff;
+  background:linear-gradient(118deg, var(--club) 0 52%, color-mix(in srgb, var(--club2) 80%, #000) 52% 100%); }
+html.fx2 .fxp-info{ padding:16px; display:flex; flex-direction:column; gap:6px; position:relative; z-index:1; text-shadow:0 1px 2px rgba(0,0,0,.3); }
+html.fx2 .fxp-club{ display:flex; align-items:center; gap:6px; font-size:.78rem; font-weight:700; }
+html.fx2 .fxp-club .crest{ width:22px; height:22px; }
+html.fx2 .fxp-info h2{ margin:2px 0 0; font-size:1.5rem; line-height:1.3; font-weight:800; color:#fff; }
+html.fx2 .fxp-tags{ display:flex; align-items:center; gap:7px; flex-wrap:wrap; font-size:.8rem; }
+html.fx2 .fxp-tags .fx-pos{ background:rgba(0,0,0,.32); border-color:transparent; text-shadow:none; }
+html.fx2 .fxp-price{ margin-top:auto; display:flex; align-items:baseline; gap:6px; }
+html.fx2 .fxp-price b{ font-size:2.2rem; line-height:1; }
+html.fx2 .fxp-price .up{ color:#5CF0A8; } html.fx2 .fxp-price .dn{ color:#FF9EA1; }
+html.fx2 .fxp-ph{ position:relative; display:flex; align-items:flex-end; justify-content:center; }
+html.fx2 .fxp-ph img{ position:absolute; bottom:0; height:100%; max-width:none; object-fit:contain; object-position:bottom; }
+html.fx2 .fxp-ph .avatar{ margin:auto; }
+html.fx2 .fxp-act{ display:flex; gap:8px; } html.fx2 .fxp-act .fx-btn{ flex:1; }
+html.fx2 .fxp-kpi{ display:grid; grid-template-columns:1.3fr 1fr 1fr 1fr; background:var(--surface); border:1px solid var(--line); border-radius:var(--r); }
+html.fx2 .fxp-kpi div{ padding:12px 10px; display:flex; flex-direction:column; }
+html.fx2 .fxp-kpi div + div{ border-inline-start:1px solid var(--line); }
+html.fx2 .fxp-kpi b{ font-size:1.6rem; line-height:1.05; } html.fx2 .fxp-kpi .main b{ font-size:2.1rem; color:var(--hi); }
+html.fx2 .fxp-kpi span{ font-size:.66rem; color:var(--text3); font-weight:600; margin-top:2px; }
+html.fx2 .fxp-sm{ display:grid; grid-template-columns:repeat(4,1fr); row-gap:12px; }
+html.fx2 .fxp-sm div{ display:flex; flex-direction:column; padding:0 8px; }
+html.fx2 .fxp-sm div:not(:nth-child(4n+1)){ border-inline-start:1px solid var(--line); }
+html.fx2 .fxp-sm b{ font-size:1.3rem; line-height:1.1; } html.fx2 .fxp-sm span{ font-size:.64rem; color:var(--text3); font-weight:600; }
+html.fx2 .fxp-fr{ display:grid; grid-template-columns:34px 26px 1fr auto 54px; align-items:center; gap:8px; padding:9px 0; }
+html.fx2 .fxp-fr + .fxp-fr{ border-top:1px solid var(--line); }
+html.fx2 .fxp-fr .g{ font:800 .95rem var(--num); color:var(--text3); }
+html.fx2 .fxp-fr b{ font-size:.88rem; font-weight:700; }
+html.fx2 .fxp-fr .ha{ font-size:.7rem; color:var(--text3); }
+html.fx2 .fdr-bar{ height:8px; border-radius:4px; } html.fx2 .fdr-bar.l1{ background:var(--fdr1); } html.fx2 .fdr-bar.l2{ background:var(--fdr2); }
+html.fx2 .fdr-bar.l3{ background:var(--fdr3); } html.fx2 .fdr-bar.l4{ background:var(--fdr4); } html.fx2 .fdr-bar.l5{ background:var(--fdr5); }
+@media (max-width:380px){ html.fx2 .fxp-kpi{ grid-template-columns:1fr 1fr; } html.fx2 .fxp-kpi div:nth-child(3){ border-inline-start:0; } html.fx2 .fxp-kpi div:nth-child(n+3){ border-top:1px solid var(--line); } }
+
+/* ---------- المباريات ---------- */
+html.fx2 .fx-gwnav{ display:grid; grid-template-columns:44px 1fr 44px; align-items:center; background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:8px; }
+html.fx2 .fx-gwnav > div{ display:flex; flex-direction:column; align-items:center; gap:4px; }
+html.fx2 .fx-gwnav b{ font-size:1.1rem; font-weight:800; }
+html.fx2 .fx-gwnav button{ width:40px; height:40px; border-radius:50%; border:1px solid var(--line); background:var(--surface2); color:var(--text); display:grid; place-items:center; cursor:pointer; }
+html.fx2 .fx-gwnav button:not(.nx) .ic{ transform:scaleX(-1); }
+html.fx2 .fx-gwnav button:disabled{ opacity:.35; cursor:default; }
+html.fx2 .fx-pills{ display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding-bottom:2px; }
+html.fx2 .fx-pills::-webkit-scrollbar{ display:none; }
+html.fx2 .fx-pills button{ flex:0 0 auto; min-width:38px; height:32px; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--text2); font:800 .95rem var(--num); cursor:pointer; }
+html.fx2 .fx-pills button.cur{ border-color:var(--hi); color:var(--hi); }
+html.fx2 .fx-pills button.on{ background:var(--hi); border-color:var(--hi); color:#04122E; }
+html.fx2 .fxf-day h4{ margin:4px 2px 0; font-size:.82rem; color:var(--text2); font-weight:800; }
+html.fx2 .fxf-day{ display:flex; flex-direction:column; gap:8px; }
+html.fx2 .fxf-m{ background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:12px; }
+html.fx2 .fxf-m.live{ border-color:color-mix(in srgb, var(--dn) 55%, var(--line)); }
+html.fx2 .fxf-row{ display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px; }
+html.fx2 .fxf-t{ display:flex; align-items:center; gap:8px; min-width:0; }
+html.fx2 .fxf-t.a{ flex-direction:row-reverse; }
+html.fx2 .fxf-t b{ font-size:.88rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html.fx2 .fxf-t .crest{ width:32px; height:32px; }
+html.fx2 .fxf-c{ display:flex; flex-direction:column; align-items:center; gap:3px; }
+html.fx2 .fxf-sc{ font-size:1.5rem; background:var(--surface2); border:1px solid var(--line); border-radius:var(--rc); padding:2px 12px; }
+html.fx2 .fxf-time{ font-size:1.25rem; color:var(--text2); }
+html.fx2 .fxf-v{ margin-top:8px; font-size:.7rem; color:var(--text3); text-align:center; }
+html.fx2 .fxf-m .goals2{ margin-top:8px; font-size:.74rem; }
+html.fx2 .fxg td{ padding:5px 3px; } html.fx2 .fxg .fdr-m{ min-width:62px; justify-content:center; height:24px; }
+html.fx2 .fxg-c{ display:flex; align-items:center; gap:6px; font-weight:800; white-space:nowrap; font-family:'Vazirmatn',sans-serif; }
+html.fx2 .fxg td:first-child{ text-align:start; }
+
+/* ---------- الدوريات ---------- */
+html.fx2 .fxl-hero{ display:grid; grid-template-columns:1.5fr 1fr 1fr; }
+html.fx2 .fxl-hero > div{ padding:14px; display:flex; flex-direction:column; }
+html.fx2 .fxl-hero > div + div{ border-inline-start:1px solid rgba(255,255,255,.1); }
+html.fx2 .fxl-hero span{ font-size:.68rem; color:rgba(244,247,253,.6); font-weight:600; }
+html.fx2 .fxl-hero b{ font-size:1.6rem; line-height:1.1; color:#fff; }
+html.fx2 .fxl-hero .main b{ font-size:2.6rem; }
+html.fx2 .fxl-list{ margin:0 -14px; }
+html.fx2 .fxl-r{ display:grid; grid-template-columns:36px 1fr auto 16px; align-items:center; gap:10px; padding:11px 14px; cursor:pointer; }
+html.fx2 .fxl-r + .fxl-r{ border-top:1px solid var(--line); }
+html.fx2 .fxl-r:hover{ background:var(--surface2); }
+html.fx2 .fxl-ic{ width:36px; height:36px; border-radius:var(--rc); background:var(--surface2); display:grid; place-items:center; color:var(--hi); }
+html.fx2 .fxl-ic .crest{ width:26px; height:26px; }
+html.fx2 .fxl-n{ min-width:0; display:flex; flex-direction:column; }
+html.fx2 .fxl-n b{ font-size:.92rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html.fx2 .fxl-n span{ font-size:.72rem; color:var(--text3); }
+html.fx2 .fxl-rk{ display:flex; flex-direction:column; align-items:flex-end; }
+html.fx2 .fxl-rk b{ font-size:1.3rem; line-height:1.05; }
+html.fx2 .fxl-go{ color:var(--text3); }
+/* تفاصيل الدوري (منطقها القديم، شكل جديد) */
+html.fx2 .lgr-h{ font-size:.7rem; color:var(--text3); font-weight:700; }
+html.fx2 .lgr-r.me{ background:color-mix(in srgb, var(--hi) 12%, var(--surface))!important; box-shadow:inset -3px 0 0 var(--hi); }
+html.fx2 .lgr-tot{ color:var(--hi); font-size:1.1rem; } html.fx2 .lgr-gw{ font-size:1.05rem; }
+
+/* ---------- فريقي: كل ما فوق الملعب فقط ---------- */
+html.fx2 .squad-hero .sh-name{ font-weight:800; color:#fff; }
+html.fx2 .squad-hero .sh-sub{ color:rgba(244,247,253,.65); }
+html.fx2 .squad-hero .sh-stats b{ font-family:var(--num); font-variant-numeric:tabular-nums; font-weight:800; font-size:1.5rem; color:#fff; }
+html.fx2 .squad-hero .sh-stats span{ color:rgba(244,247,253,.6); }
+html.fx2 .chip-card{ border-radius:var(--r)!important; background:var(--surface)!important; border:1px solid var(--line)!important; box-shadow:none!important; }
+html.fx2 .chip-card.on{ border-color:var(--hi)!important; }
+html.fx2 .chip-card .ci{ color:var(--hi); }
+html.fx2 .chip-card .cp{ border-radius:var(--rc)!important; }
+html.fx2 .pt-toggle{ border-radius:999px!important; background:var(--surface)!important; border:1px solid var(--line); padding:3px; }
+html.fx2 .pt-toggle button{ border-radius:999px!important; font-weight:700; }
+html.fx2 .pt-toggle button.active{ background:var(--hi)!important; color:#04122E!important; }
+
+/* ---------- عناصر عامة في باقي الصفحات (الإحصائيات/النقاط/الحساب) ---------- */
+html.fx2 #main .tabs{ display:flex; gap:6px; overflow-x:auto; flex-wrap:nowrap; scrollbar-width:none; padding-bottom:4px; }
+html.fx2 #main .tabs::-webkit-scrollbar{ display:none; }
+html.fx2 #main .tabs button{ flex:0 0 auto; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--text2); font-weight:700; }
+html.fx2 #main .tabs button.active{ background:var(--hi); border-color:var(--hi); color:#04122E; }
+html.fx2 #main .card{ border-radius:var(--r); box-shadow:none; }
+html.fx2 #main h2{ font-weight:800; }
+html.fx2 .statbox{ border-radius:var(--rc); box-shadow:none; }
+html.fx2 .statbox .v{ font-family:var(--num); font-variant-numeric:tabular-nums; font-weight:800; }
+html.fx2 .btn{ border-radius:var(--rc); }
+html.fx2 .addp-c{ font-family:var(--num); font-variant-numeric:tabular-nums; font-weight:800; font-size:1rem; }
+
+/* قصّات اللاعبين في القوائم الجديدة: نفس أسلوب «القصّة تملأ ارتفاع الصف» لكن بمقاس ثابت */
+html.fx2 .fxm-r{ padding-bottom:0; align-items:end; }
+html.fx2 .fxm-r > .fxm-id, html.fx2 .fxm-r > .fxm-n{ align-self:center; padding-bottom:11px; }
+html.fx2 .fxm-ph .avatar.photo-cut{ width:54px!important; height:64px!important; margin:0!important; display:block; }
+html.fx2 .fxm-ph .avatar:not(.photo-cut){ margin-bottom:11px; }
+html.fx2 .fx-mk-r{ padding:0; overflow:hidden; align-items:end; }
+html.fx2 .fx-mk-r > span, html.fx2 .fx-mk-r > b{ align-self:center; }
+html.fx2 .fx-mk-r .avatar.photo-cut{ width:40px!important; height:46px!important; margin:4px 0 0!important; }
+html.fx2 .fdr-c{ display:inline-flex; align-items:center; gap:3px; height:22px; padding:0 5px 0 3px; border-radius:4px; background:var(--surface2); border-bottom:3px solid var(--line); }
+html.fx2 .fdr-c .crest{ width:16px; height:16px; }
+html.fx2 .fdr-c i{ font-style:normal; font:800 .7rem var(--num); color:var(--text3); }
+html.fx2 .fdr-c.l1{ border-bottom-color:var(--fdr1); } html.fx2 .fdr-c.l2{ border-bottom-color:var(--fdr2); } html.fx2 .fdr-c.l3{ border-bottom-color:var(--fdr3); }
+html.fx2 .fdr-c.l4{ border-bottom-color:var(--fdr4); } html.fx2 .fdr-c.l5{ border-bottom-color:var(--fdr5); }
+html.fx2 .fxm-fx{ flex-wrap:nowrap; }
+
+/* ======================= خلفية الصفحة نفسها =======================
+   طبقة ثابتة خلف كل شي (#fx-bg). الملعب له خلفيته الخاصة فلا يتأثر. */
+html.fx2{ background:var(--bg); }
+html.fx2 body{ background:transparent!important; }
+html.fx2 #fx-bg{ position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden; background:var(--bg); }
+html.fx2 #fx-bg::before, html.fx2 #fx-bg::after{ content:""; position:absolute; inset:0; }
+
+/* أ) ملعب ليلي من فوق (صورة مولّدة، بلا جمهور ولا ملعب مدرّجات): واضح فوق، يذوب في الكحلي تحت المحتوى */
+html.fxbg-a #fx-bg::before{ background:url('../assets/fx/bg-pitch-night.webp') center top / cover no-repeat; opacity:1; }
+html.fxbg-a #fx-bg::after{ background:linear-gradient(180deg, rgba(5,10,28,.05) 0%, rgba(5,10,28,.25) 55%, rgba(5,10,28,.6) 100%); }
+html.fxbg-a[data-theme="light"] #fx-bg::before{ opacity:.16; filter:saturate(.4); }
+html.fxbg-a[data-theme="light"] #fx-bg::after{ background:linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--bg) 70%, transparent) 45%, var(--bg) 100%); }
+
+/* ب) هوية الدوري: شعارات الأندية الـ12 نقشاً مائلاً باهتاً + شريط ألوانها أعلى الصفحة */
+html.fxbg-b .fx-bg-crests{ position:absolute; left:-25%; top:-25%; width:150%; display:grid; grid-template-columns:repeat(6, 1fr); gap:46px 30px; transform:rotate(-14deg); }
+html.fxbg-b .fx-bg-crests img{ width:58px; height:58px; object-fit:contain; margin:auto; filter:grayscale(1) brightness(2.4); opacity:.13; }
+html.fxbg-b[data-theme="light"] .fx-bg-crests img{ filter:grayscale(1); opacity:.07; }
+html.fxbg-b .fx-bg-band{ position:absolute; top:var(--fx-tb,72px); left:0; right:0; height:5px; display:flex; }
+html.fxbg-b .fx-bg-band i{ flex:1; }
+html.fxbg-b #fx-bg::after{ background:radial-gradient(120% 50% at 50% 0%, color-mix(in srgb, var(--hi) 10%, transparent) 0%, transparent 70%); }
+
+/* ج) رسم بث: خطوط ملعب كاملة مرسومة بالأزرق الرفيع + شعاعا كشاف من الزاويتين */
+html.fxbg-c #fx-bg::before{ opacity:.42;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 640' fill='none' stroke='%234FA8FF' stroke-width='1.4'%3E%3Crect x='20' y='20' width='360' height='600'/%3E%3Cline x1='20' y1='320' x2='380' y2='320'/%3E%3Ccircle cx='200' cy='320' r='58'/%3E%3Crect x='100' y='20' width='200' height='96'/%3E%3Crect x='150' y='20' width='100' height='36'/%3E%3Cpath d='M160 116a48 48 0 0 0 80 0'/%3E%3Crect x='100' y='524' width='200' height='96'/%3E%3Crect x='150' y='584' width='100' height='36'/%3E%3Cpath d='M160 524a48 48 0 0 1 80 0'/%3E%3C/svg%3E") center 40px / 118% auto no-repeat; }
+html.fxbg-c #fx-bg::after{ background:
+  linear-gradient(160deg, color-mix(in srgb, var(--hi) 22%, transparent) 0%, transparent 38%),
+  linear-gradient(200deg, color-mix(in srgb, var(--hi) 22%, transparent) 0%, transparent 35%); }
+html.fx2 #topbar{ background:color-mix(in srgb, var(--bg) 86%, transparent); }
