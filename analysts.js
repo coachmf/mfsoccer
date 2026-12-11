@@ -20,6 +20,9 @@
      born:"2004-05-01"  أو  age:22,        تاريخ الميلاد (العمر يُحسب تلقائياً) أو العمر كما أُرسل
      role:"محلل أداء",                      المسمّى إن وُجد
      bio:"نبذة قصيرة",
+     wa:"965XXXXXXXX",                     رقم واتساب المحلل بصيغة دولية (أرقام فقط بلا + أو مسافات) — لا يُعرض في الصفحة،
+                                           يُبنى رابط wa.me عند الضغط فقط. بلا رقم = لا يظهر قسم التواصل
+     waMsg:"",                              رسالة افتتاحية خاصة بالمحلل (اختياري، وإلا الرسالة العامة)
      cv:["فقرة", "فقرة"],                   السيرة الذاتية
      places:[{t:"", org:"", from:"", to:""}],  أماكن التدريب/العمل
      courses:[{t:"", org:"", year:""}],
@@ -43,7 +46,10 @@ try{ if(typeof I18N!=="undefined" && I18N.DICT){ const T = {
   "المحللون":"Analysts", "التحليلات":"Analysis", "كل المحللين":"All analysts", "المحلل":"Analyst", "تحليلات المحلل":"Analyst's videos",
   "السيرة الذاتية":"Biography", "أماكن التدريب":"Training & clubs", "الدورات التدريبية":"Courses", "الشهادات والمؤهلات":"Certificates",
   "الخبرات والمشاركات":"Experience", "تحليل":"analysis", "مباراة":"match", "مباريات":"matches", "سنة":"years",
-  "لا توجد تحليلات لهذا المحلل بعد":"No analysis by this analyst yet", "المحلل غير موجود":"Analyst not found", "ملف المحلل":"Analyst profile" };
+  "لا توجد تحليلات لهذا المحلل بعد":"No analysis by this analyst yet", "المحلل غير موجود":"Analyst not found", "ملف المحلل":"Analyst profile",
+  "تبي تحلل لقطاتك أو تطور أداء فريقك؟":"Want your clips analysed or your team's performance improved?",
+  "تواصل مع المحلل مباشرة وابدأ رحلتك في تحليل الأداء والتطوير الفني.":"Contact the analyst directly and start your performance analysis journey.",
+  "تواصل مع المحلل عبر WhatsApp":"Contact the analyst on WhatsApp" };
   for(const k in T) if(I18N.DICT[k]==null) I18N.DICT[k]=T[k]; } }catch(e){}
 
 /* ───────────── البيانات ───────────── */
@@ -63,6 +69,28 @@ const flag = (a, w) => a.country ? `<img class="an-flag" src="https://flagcdn.co
 const initials = n => (String(n||"").trim()[0] || "");   /* بلا صورة: الحرف الأول فقط إلى أن تصل صورته */
 const photo = (a, cls) => a.photo ? `<img class="${cls}" src="${H(a.photo)}" alt="${H(a.name)}" loading="lazy" decoding="async">`
   : `<span class="${cls} an-ph0" aria-hidden="true">${H(initials(a.name))}</span>`;
+
+/* ───────────── التواصل عبر واتساب (منصور 2026-12-11) ─────────────
+   لكل محلل رقمه في سجله (wa). الرقم لا يُكتب في الصفحة ولا في رابط ظاهر: الزر يحمل معرّف المحلل فقط،
+   ورابط wa.me يُبنى لحظة الضغط من سجله هو — فلا يذهب محلل إلى رقم غيره. */
+const WA_DEF_MSG = "السلام عليكم، حاب أتواصل معاك بخصوص تحليل لقطات فريقي / أدائي.";
+const waNum = a => { let n = String((a && a.wa) || "").replace(/\D/g, ""); if(n.startsWith("00")) n = n.slice(2); return /^\d{8,15}$/.test(n) ? n : ""; };
+const waIcon = () => safe(()=> typeof WA_SVG!=="undefined" ? WA_SVG : "") || "";
+function contactHTML(a){
+  if(!waNum(a)) return "";
+  return `<section class="an-ct" aria-label="التواصل مع المحلل">
+    <div class="an-ct-tx"><h3>تبي تحلل لقطاتك أو تطور أداء فريقك؟</h3>
+      <p>تواصل مع المحلل مباشرة وابدأ رحلتك في تحليل الأداء والتطوير الفني.</p></div>
+    <button type="button" class="an-ct-b" data-an-wa="${H(a.id)}"><span class="an-ct-ic" aria-hidden="true">${waIcon()}</span><span>تواصل مع المحلل عبر WhatsApp</span></button>
+  </section>`;
+}
+D.addEventListener("click", e=>{
+  const b = e.target.closest && e.target.closest("[data-an-wa]"); if(!b) return;
+  const a = byId(b.dataset.anWa), n = waNum(a); if(!n) return;
+  e.preventDefault();
+  const url = `https://wa.me/${n}?text=${encodeURIComponent((a.waMsg && String(a.waMsg).trim()) || WA_DEF_MSG)}`;
+  const w = window.open(url, "_blank", "noopener"); if(!w) location.href = url;
+});
 
 /* ───────────── القائمة ───────────── */
 function cardHTML(a){
@@ -125,6 +153,7 @@ function profileHTML(id){
       <div class="an-stats"><span><b>${L.length}</b><small>${L.length>10||L.length<3?"تحليل":"تحليلات"}</small></span><span><b>${matches}</b><small>${matches>10||matches<3?"مباراة":"مباريات"}</small></span></div>
       ${a.bio?`<p class="an-bio">${H(a.bio)}</p>`:""}
     </div></section>
+    ${contactHTML(a)}
     ${secs.length?`<div class="an-secs">${secs.join("")}</div>`:""}
     <section class="an-vids"><div class="va-sh"><h2>تحليلات المحلل<small>${L.length}</small></h2></div>
       ${L.length ? `<div class="an-ig">${L.map(tileHTML).join("")}</div>` : `<div class="va-empty"><b>لا توجد تحليلات لهذا المحلل بعد</b></div>`}</section>`;
@@ -140,7 +169,7 @@ function chipHTML(v){
 /* خيارات المحلل في نموذج إدارة الفيديو */
 const optionsHTML = sel => `<option value="">— بدون محلل —</option>` + list().map(a=>`<option value="${H(a.id)}"${a.id===sel?" selected":""}>${H(a.name)}</option>`).join("");
 
-Object.assign(AN, { list, byId, of, videosOf, ageOf, listHTML, profileHTML, chipHTML, optionsHTML,
+Object.assign(AN, { waNum, list, byId, of, videosOf, ageOf, listHTML, profileHTML, chipHTML, optionsHTML,
   title: id => { const a = id && id!=="list" ? byId(id) : null; return a ? a.name : "المحللون"; },
   has: () => list().length > 0, _data: ANALYSTS });
 })();
