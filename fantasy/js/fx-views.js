@@ -8,7 +8,7 @@
   if(/[?&]fx=0/.test(location.search) || typeof VIEWS==='undefined') return;
   document.documentElement.classList.add('fx2');
   /* خلفية الصفحة نفسها (منصور 2026-12-11: «the background itself»): ثلاث اتجاهات للمقارنة ?bg=a|b|c */
-  const BG=(location.search.match(/[?&]bg=([abc])/)||[])[1]||'b';   /* منصور اختار ب (شعارات الأندية) بدون شريط الألوان */
+  const BG=(location.search.match(/[?&]bg=([a-hp])/)||[])[1]||'p';   /* ف = صفحة سادة + شريط كحلي أعلى الرئيسية فقط (منصور 12-11 بعد مرجع FPL)؛ باقي الحروف خيارات للمقارنة */
   document.documentElement.classList.add('fxbg-'+BG);
   function mountBg(){
     if(document.getElementById('fx-bg')) return;
@@ -97,31 +97,29 @@
     }
     const vsAvg = (gwN && gwAvg!=null && gwAvg!=='—')? gwPts-(+gwAvg) : null;
 
+    /* منصور 2026-12-11: «صغر الداشبورد… خل الأرقام واضحة: الأعلى ونقاطي» → أربع خانات بنفس الوضوح بدل رقم ضخم */
+    /* لوحة النتيجة بالوسط (مرجع منصور): المتوسط | نقاطي | الأعلى */
     const board = gwN? `
-      <div class="fxd-score" ${hasSquad?`onclick="APP.go('points')"`:''}>
-        <div class="fxd-main">
-          <div class="fxd-lbl">${gwLbl} <span>الجولة ${gwN}</span>${live? '<em class="fx-live">مباشر</em>' : ''}</div>
-          <div class="fxd-big num">${gwPts}</div>
-          ${vsAvg!=null? `<div class="fxd-vs ${vsAvg>=0?'up':'dn'}">${vsAvg>=0?'+':''}${vsAvg} عن المتوسط</div>` : ''}
-          ${live? `<div class="fxd-note">${liveNote}</div>` : ''}
+      <div class="fxd-sc3" ${hasSquad?`onclick="APP.go('points')"`:''}>
+        <div class="fxd-gwl">الجولة ${gwN}${live? ' <em class="fx-live">مباشر</em>' : ''}</div>
+        <div class="fxd-row3">
+          <div class="s"><b class="num">${gwAvg ?? '-'}</b><span>المتوسط</span></div>
+          <div class="m"><b class="num">${gwPts}</b><span>${live?'نقاطك الآن':'نقاطي'} ${ic('chev',13)}</span></div>
+          <div class="s" onclick="event.stopPropagation();APP.go('champions')"><b class="num">${gwHigh ?? '-'}</b><span>الأعلى ${ic('chev',13)}</span></div>
         </div>
-        <div class="fxd-side">
-          <div><span>المتوسط</span><b class="num">${gwAvg ?? '-'}</b></div>
-          <div><span>الأعلى</span><b class="num">${gwHigh ?? '-'}</b></div>
-          ${gwRank? `<div><span>ترتيب الجولة</span><b class="num">${n(gwRank)}</b></div>` : ''}
-        </div>
-      </div>` : `<div class="fxd-score empty"><div class="fxd-lbl">الاحتساب يبدأ من الجولة ${fromGW}</div></div>`;
+        ${vsAvg!=null || live || gwRank? `<div class="fxd-sub">${vsAvg!=null? `<span class="fxd-vs ${vsAvg>=0?'up':'dn'}">${vsAvg>=0?'+':''}${vsAvg} عن المتوسط</span>` : ''}${gwRank? `<span>ترتيب الجولة ${n(gwRank)}</span>` : ''}${live? `<span class="fxd-note">${liveNote}</span>` : ''}</div>` : ''}
+      </div>`
+      : `<div class="fxd-sc3 empty"><div class="fxd-gwl">الاحتساب يبدأ من الجولة ${fromGW}</div></div>`;
 
     const strip = `<div class="fxd-strip">
-        <div onclick="APP.go('leagues')"><span>الترتيب العام</span><b class="num">${ov? n(ov.rank) : '-'}</b>${ov? moveTag(ov.move) : ''}${ov? `<i>من ${n(ov.of)}</i>` : ''}</div>
-        <div><span>مجموع النقاط</span><b class="num">${n(total)}</b></div>
-        <div onclick="APP.go('transfers')"><span>الانتقالات</span><b class="num">${hasSquad? VIEWS.ftShown(team) : '-'}</b></div>
+        <div onclick="APP.go('leagues')"><span>الترتيب العام</span><p><b class="num">${ov? n(ov.rank) : '-'}</b>${ov? moveTag(ov.move) : ''}</p>${ov? `<i>من ${n(ov.of)}</i>` : ''}</div>
+        <div><span>مجموع النقاط</span><p><b class="num">${n(total)}</b></p></div>
+        <div onclick="APP.go('transfers')"><span>الانتقالات</span><p><b class="num">${hasSquad? VIEWS.ftShown(team) : '-'}</b></p></div>
       </div>`;
 
-    const hero = `<section class="fxd-hero">
+    const hero = `<section class="fxd-hero fxd-c">
         <header class="fxd-id" onclick="APP.go('profile')">
-          <div><div class="fxd-team" data-i18n="off">${esc(m.teamName)} ${this.championBadge(m.id)}</div>
-          <div class="fxd-user" data-i18n="off">${esc(m.username)}</div></div>
+          <div class="fxd-team" data-i18n="off">${esc(m.teamName)} ${this.championBadge(m.id)}</div>
           <span class="fxd-go">${ic('chev',18)}</span>
         </header>
         ${board}
@@ -182,16 +180,40 @@
       if(a||b) market=`<section class="fx-sec"><div class="fx-sh"><h3>حركة السوق</h3><button class="fx-link" onclick="VIEWS.ui.statsTab='in';APP.go('stats')">الإحصائيات ${ic('chev',14)}</button></div><div class="fx-mk-g">${a}${b}</div></section>`;
     }catch(e){}
 
-    const champ = (!liveOn && lastFin)? this.championCard(lastFin.n) : '';
+    /* بطل الجولة واضح (منصور 2026-12-11): بطاقة ذهبية بالاسم والنقاط، تفتح تشكيلته */
+    let champ='';
+    if(!liveOn && lastFin){ const c=GWADMIN.champion(lastFin.n);
+      if(c){ const mine=c.id===m.id;
+        const go= mine? `VIEWS.ui.pointsGw=${lastFin.n};APP.go('points')` : `VIEWS.openManager('${c.id}');VIEWS.ui.mgrGw=${lastFin.n}`;
+        champ=`<section class="fxd-ch${mine?' mine':''}" onclick="${go}">
+          <div class="fxd-ch-ic">${ic('trophy',26)}</div>
+          <div class="fxd-ch-t"><span>بطل الجولة ${lastFin.n}</span><b data-i18n="off">${mine?'أنت! ':''}${esc(c.teamName)}</b><i data-i18n="off">${esc(c.name)}</i></div>
+          <div class="fxd-ch-p"><b class="num">${c.pts}</b><span>نقطة</span></div>
+          <button class="fxd-ch-all" onclick="event.stopPropagation();APP.go('champions')">كل الأبطال ${ic('chev',13)}</button>
+        </section>`; } }
+
+    /* تشكيلة الجولة مفتوحة في الرئيسية (ملعب عرض للأعلى نقاطاً، ليس ملعب فريقي) */
+    let dream='';
+    try{ const g=this.dreamGw(); const dt=g&&this.dreamTeam(g.gw);
+      if(dt){ const pts={}; dt.xi.forEach(x=>{ pts[x.id]=x.pts; }); const star=DB.player(dt.star.id);
+        dream=`<section class="fx-sec fxd-dream">
+          <div class="fx-sh"><h3>تشكيلة الجولة ${g.gw}</h3>${g.live? '<em class="fx-live">مباشر</em>' : ''}</div>
+          <div class="fxd-dsum">
+            <div><span>المجموع</span><b class="num">${dt.tot}</b></div>
+            <div><span>الخطة</span><b class="num" dir="ltr">${dt.form}</b></div>
+            <div class="st" onclick="VIEWS.openPlayer('${star.id}')"><span>نجم الجولة</span><b><bdi data-i18n="off">${esc(star.name)}</bdi> <em class="num">${dt.star.pts}</em></b></div>
+          </div>
+          <div class="pitch-frame">${this.pitchHTML({xi:dt.xi.map(x=>x.id), bench:[], cap:null, vice:null}, {view:true, pts})}</div>
+        </section>`; } }catch(e){}
     const links=[['fixtures','cal','المباريات'],['stats','stats','الإحصائيات'],['compare','users','مقارنة اللاعبين'],['leagues','trophy','الدوريات'],['guide','news','عن اللعبة'],['about','dev','الدعم والاقتراحات']];
 
     return `<div class="fxd">
       ${hero}
       ${dl}
-      ${champ? `<div class="fxd-champ">${champ}</div>` : ''}
+      ${champ}
+      ${dream}
       ${fxCard}
       ${perfCard}
-      ${this.dreamCard()}
       ${market}
       <nav class="fx-hub">${links.map(([r,i,l])=>`<button onclick="APP.go('${r}')">${ic(i,20)}<span>${l}${r==='about'&&typeof FEEDBACK!=='undefined'? FEEDBACK.badge():''}</span></button>`).join('')}</nav>
       ${this.devCard(true)}
@@ -391,7 +413,7 @@
   };
   /* بعد كل رسم: شريط الجولات يبدأ عند الجولة المختارة */
   const _r=APP.render.bind(APP);
-  APP.render=function(){ const o=_r.apply(null, arguments); mountBg();
+  APP.render=function(){ const o=_r.apply(null, arguments); mountBg(); document.documentElement.dataset.fxr=APP.route||'';
     const on=document.querySelector('.fx-pills .on'); if(on) on.scrollIntoView({block:'nearest', inline:'center'});
     return o; };
 })();

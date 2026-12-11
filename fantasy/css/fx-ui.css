@@ -346,3 +346,112 @@ html.fxbg-c #fx-bg::after{ background:
   linear-gradient(160deg, color-mix(in srgb, var(--hi) 22%, transparent) 0%, transparent 38%),
   linear-gradient(200deg, color-mix(in srgb, var(--hi) 22%, transparent) 0%, transparent 35%); }
 html.fx2 #topbar{ background:color-mix(in srgb, var(--bg) 86%, transparent); }
+
+/* ======================= الرئيسية v2 (منصور 2026-12-11) =======================
+   رأس أصغر بأرقام واضحة، بطل الجولة ذهبي، تشكيلة الجولة مفتوحة */
+html.fx2 .fxd-c .fxd-id{ align-items:center; padding:12px 14px 0; }
+html.fx2 .fxd-c .fxd-team{ font-size:1.02rem; }
+html.fx2 .fxd-gw{ flex:none; font-size:.72rem; font-weight:700; color:rgba(244,247,253,.75); border:1px solid rgba(255,255,255,.16); border-radius:999px; padding:3px 10px; display:flex; gap:6px; align-items:center; }
+html.fx2 .fxd-tiles{ position:relative; z-index:1; display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:6px; padding:12px 12px 10px; cursor:pointer; }
+html.fx2 .fxd-tiles.empty{ display:block; padding:14px; }
+html.fx2 .fxd-tl{ display:flex; flex-direction:column; align-items:center; gap:4px; padding:10px 4px 9px; border-radius:var(--rc); background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); }
+html.fx2 .fxd-tl span{ font-size:.66rem; font-weight:700; color:rgba(244,247,253,.62); white-space:nowrap; }
+html.fx2 .fxd-tl b{ font-size:1.9rem; line-height:1; color:#fff; }
+html.fx2 .fxd-tl.me{ background:var(--hi); border-color:var(--hi); }
+html.fx2 .fxd-tl.me span{ color:rgba(255,255,255,.85); } html.fx2 .fxd-tl.me b{ color:#fff; }
+html.fx2[data-theme="dark"] .fxd-tl.me{ background:#2F7FE0; border-color:#2F7FE0; }
+html.fx2 .fxd-sub{ position:relative; z-index:1; display:flex; gap:10px; justify-content:space-between; padding:0 14px 10px; font-size:.74rem; }
+html.fx2 .fxd-sub .fxd-vs{ margin:0; }
+html.fx2 .fxd-sub .fxd-note{ color:rgba(244,247,253,.6); }
+html.fx2 .fxd-c .fxd-strip > div{ padding:8px 12px 9px; }
+html.fx2 .fxd-c .fxd-strip p{ margin:2px 0 0; display:flex; align-items:baseline; gap:6px; }
+html.fx2 .fxd-c .fxd-strip b{ font-size:1.25rem; margin:0; }
+
+/* بطل الجولة */
+html.fx2 .fxd-ch{ position:relative; display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:12px; padding:14px 14px 12px; border-radius:var(--r); cursor:pointer;
+  background:linear-gradient(118deg, #2A2210 0%, #14110A 60%); border:1px solid color-mix(in srgb, var(--gold) 55%, transparent); color:#FFF6DA; }
+html.fx2[data-theme="light"] .fxd-ch{ background:linear-gradient(118deg, #FFF6D8 0%, #FFFDF5 70%); color:#3A2C06; }
+html.fx2 .fxd-ch-ic{ width:48px; height:48px; border-radius:50%; display:grid; place-items:center; background:var(--gold); color:#2A1F00; }
+html.fx2 .fxd-ch-t{ min-width:0; display:flex; flex-direction:column; }
+html.fx2 .fxd-ch-t span{ font-size:.72rem; font-weight:800; color:var(--gold); }
+html.fx2[data-theme="light"] .fxd-ch-t span{ color:#9A7300; }
+html.fx2 .fxd-ch-t b{ font-size:1.15rem; font-weight:800; line-height:1.35; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+html.fx2 .fxd-ch-t i{ font-style:normal; font-size:.74rem; opacity:.65; }
+html.fx2 .fxd-ch-p{ display:flex; flex-direction:column; align-items:center; }
+html.fx2 .fxd-ch-p b{ font-size:2.3rem; line-height:1; color:var(--gold); }
+html.fx2[data-theme="light"] .fxd-ch-p b{ color:#9A7300; }
+html.fx2 .fxd-ch-p span{ font-size:.66rem; opacity:.65; font-weight:700; }
+html.fx2 .fxd-ch-all{ grid-column:1 / -1; justify-self:start; margin-top:2px; background:none; border:0; padding:0; font:700 .72rem inherit; color:inherit; opacity:.7; display:flex; align-items:center; gap:2px; cursor:pointer; }
+html.fx2 .fxd-ch.mine{ box-shadow:0 0 0 2px var(--gold); }
+
+/* تشكيلة الجولة */
+html.fx2 .fxd-dsum{ display:grid; grid-template-columns:auto auto 1fr; gap:6px; margin-bottom:10px; }
+html.fx2 .fxd-dsum > div{ display:flex; flex-direction:column; padding:8px 12px; border-radius:var(--rc); background:var(--surface2); border:1px solid var(--line); }
+html.fx2 .fxd-dsum span{ font-size:.66rem; color:var(--text3); font-weight:700; }
+html.fx2 .fxd-dsum b{ font-size:1.25rem; line-height:1.2; }
+html.fx2 .fxd-dsum .st{ cursor:pointer; min-width:0; }
+html.fx2 .fxd-dsum .st b{ font-size:.92rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html.fx2 .fxd-dsum .st em{ font-style:normal; font-family:var(--num); font-size:1.15rem; color:var(--hi); margin-inline-start:4px; }
+
+/* د) ليلة ملعب بدون صور: كشافات باردة من فوق + خطوط قصّ العشب باهتة تذوب في الكحلي (منصور 2026-12-11: «احس فيه احسن» من الشعارات) */
+html.fxbg-d #fx-bg::before{
+  background:
+    conic-gradient(from 160deg at 6% -2%, transparent 0deg, rgba(140,185,255,.16) 10deg, transparent 26deg),
+    conic-gradient(from 174deg at 94% -2%, transparent 0deg, rgba(140,185,255,.16) 16deg, transparent 32deg),
+    radial-gradient(55% 30% at 50% -6%, rgba(120,170,255,.28), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.045) 0 46px, transparent 46px 92px);
+  -webkit-mask-image:linear-gradient(180deg,#000 0%, rgba(0,0,0,.55) 55%, rgba(0,0,0,.25) 100%); mask-image:linear-gradient(180deg,#000 0%, rgba(0,0,0,.55) 55%, rgba(0,0,0,.25) 100%); }
+html.fxbg-d #fx-bg::after{ background:linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--bg) 40%, transparent) 100%); }
+html.fxbg-d[data-theme="light"] #fx-bg::before{
+  background:radial-gradient(70% 34% at 50% -6%, rgba(31,111,224,.10), transparent 70%), repeating-linear-gradient(90deg, rgba(8,22,52,.025) 0 44px, transparent 44px 88px); }
+
+/* هـ) شعار الدوري الكبير مائي في الزاوية */
+html.fxbg-e #fx-bg::before{ background:url('../assets/ball.png') no-repeat; background-size:min(135vw,820px); background-position:-60% 78%; opacity:.11; filter:grayscale(1) brightness(1.6); }
+html.fxbg-e[data-theme="light"] #fx-bg::before{ opacity:.06; filter:grayscale(1); }
+html.fxbg-e #fx-bg::after{ background:radial-gradient(90% 40% at 50% 0%, color-mix(in srgb, var(--hi) 10%, transparent), transparent 70%); }
+
+/* و/ز/ح) باترن مرسوم خفيف (منصور 2026-12-11: «ابي الباكراوند خفيف… رسمة او باترن»)
+   الرسمة قناع (mask) فيأخذ لون الوضع: أبيض باهت بالداكن، كحلي باهت بالفاتح */
+html.fxbg-f #fx-bg::before, html.fxbg-g #fx-bg::before, html.fxbg-h #fx-bg::before{
+  background:#fff; opacity:.06; -webkit-mask-repeat:repeat; mask-repeat:repeat; }
+html.fxbg-f[data-theme="light"] #fx-bg::before, html.fxbg-g[data-theme="light"] #fx-bg::before, html.fxbg-h[data-theme="light"] #fx-bg::before{ background:#0C1F48; opacity:.05; }
+html.fxbg-f #fx-bg::before{ -webkit-mask-image:url('../assets/fx/pat-hex.svg'); mask-image:url('../assets/fx/pat-hex.svg'); -webkit-mask-size:180px auto; mask-size:180px auto; }
+html.fxbg-g #fx-bg::before{ -webkit-mask-image:url('../assets/fx/pat-tactic.svg'); mask-image:url('../assets/fx/pat-tactic.svg'); -webkit-mask-size:200px; mask-size:200px; opacity:.06; }
+html.fxbg-h #fx-bg::before{ -webkit-mask-image:url('../assets/fx/pat-pitch.svg'); mask-image:url('../assets/fx/pat-pitch.svg'); -webkit-mask-size:230px; mask-size:230px; opacity:.06; }
+html.fxbg-f #fx-bg::after, html.fxbg-g #fx-bg::after, html.fxbg-h #fx-bg::after{ background:radial-gradient(90% 40% at 50% 0%, color-mix(in srgb, var(--hi) 9%, transparent), transparent 70%); }
+
+/* ف) مثل التطبيقات العالمية (مرجع منصور 2026-12-11): الصفحة سادة، والرسمة في شريط واحد أعلى الصفحة فقط.
+   شريط الهوية: أزرق الدوري بخطوط قميص مائلة رفيعة، يذوب في لون الصفحة. لا باترن على باقي الصفحة. */
+html.fxbg-p #fx-bg{ background:var(--bg); }
+html.fxbg-p #fx-bg::before{ bottom:auto; top:var(--fx-tb,64px); height:330px;
+  background:
+    repeating-linear-gradient(115deg, rgba(255,255,255,.07) 0 2px, transparent 2px 16px),
+    radial-gradient(80% 120% at 85% 0%, #4FA8FF 0%, transparent 60%),
+    linear-gradient(160deg, #0A2462 0%, #1556C8 55%, #2E86F0 100%);
+  -webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 100%); mask-image:linear-gradient(180deg,#000 55%,transparent 100%); }
+html.fxbg-p #fx-bg::after{ display:none; }
+html.fx2 .fxd-sc3{ position:relative; z-index:1; padding:6px 14px 12px; text-align:center; cursor:pointer; }
+html.fx2 .fxd-c .fxd-id{ padding-bottom:10px; border-bottom:1px solid rgba(255,255,255,.08); margin:0 14px; padding-inline:0; }
+html.fx2 .fxd-gwl{ margin-top:8px; font-size:.82rem; font-weight:700; color:rgba(244,247,253,.72); display:flex; gap:6px; justify-content:center; align-items:center; }
+html.fx2 .fxd-row3{ display:grid; grid-template-columns:1fr 1.25fr 1fr; align-items:center; margin-top:6px; }
+html.fx2 .fxd-row3 > div{ display:flex; flex-direction:column; align-items:center; }
+html.fx2 .fxd-row3 b{ color:#fff; line-height:1; }
+html.fx2 .fxd-row3 .s b{ font-size:2.1rem; }
+html.fx2 .fxd-row3 .m b{ font-size:3.6rem; }
+html.fx2 .fxd-row3 span{ margin-top:5px; font-size:.74rem; font-weight:700; color:rgba(244,247,253,.65); display:flex; align-items:center; gap:2px; }
+html.fx2 .fxd-row3 .m span{ color:#fff; }
+html.fx2 .fxd-sc3 .fxd-sub{ justify-content:center; gap:14px; padding:8px 0 0; color:rgba(244,247,253,.6); }
+/* الشريط للرئيسية فقط، باقي الصفحات سادة مثل المرجع */
+html.fxbg-p:not([data-fxr="dashboard"]) #fx-bg::before{ display:none; }
+/* الرأس يجلس مباشرة على الشريط (بدون بطاقة كحلية فوقه) مثل المرجع */
+html.fxbg-p .fxd-hero.fxd-c{ background:transparent!important; border:0!important; box-shadow:none!important; }
+html.fxbg-p .fxd-hero.fxd-c::before, html.fxbg-p .fxd-hero.fxd-c::after{ display:none; }
+html.fxbg-p .fxd-c .fxd-id{ border-bottom-color:rgba(255,255,255,.22); }
+html.fxbg-p .fxd-c .fxd-strip{ background:rgba(4,14,44,.32); border:1px solid rgba(255,255,255,.14); border-radius:var(--rc); margin:4px 12px 0; }
+html.fxbg-p[data-fxr="dashboard"] #fx-bg::before{ height:520px; -webkit-mask-image:linear-gradient(180deg,#000 70%,transparent 100%); mask-image:linear-gradient(180deg,#000 70%,transparent 100%); }
+/* منصور 2026-12-11: «وايد فاتح ابيه هادي» → كحلي عميق، أزرق خافت، خطوط بالكاد تبين */
+html.fxbg-p #fx-bg::before{
+  background:
+    repeating-linear-gradient(115deg, rgba(255,255,255,.028) 0 2px, transparent 2px 16px),
+    radial-gradient(70% 90% at 88% 0%, rgba(60,120,220,.30) 0%, transparent 65%),
+    linear-gradient(165deg, #0B1838 0%, #10265A 60%, #143070 100%); }
