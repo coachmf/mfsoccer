@@ -1,0 +1,105 @@
+/* ===== المحللون (2026-12-11) — نفس هوية «تحليل الفيديو»: كحلي + ذهبي العلامة، زوايا 12–16px، بلا أيقونات زخرفية ===== */
+
+/* أقسام القسم: التحليلات | المحللون */
+.va-sec{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--mf-c1,#07112B);border:1px solid var(--mf-ln2,rgba(231,208,147,.2));align-self:flex-start;margin-top:-6px}
+.va-sec a{min-height:40px;display:inline-flex;align-items:center;padding:0 22px;border-radius:999px;font-weight:800;font-size:.92rem;color:var(--mf-tx2,#C5CAD8);transition:background .2s,color .2s}
+.va-sec a:hover{color:var(--mf-tx,#F6F3EA)}
+.va-sec a[aria-current="page"]{background:var(--mf-grad,#E7D093);color:var(--mf-gold-ink,#1A1306)}
+
+/* القائمة: 3 في الصف على كل المقاسات */
+.an-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (min-width:640px){ .an-grid{gap:18px} }
+@media (min-width:1000px){ .an-grid{gap:24px} }
+.an-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:18px 8px 16px;border-radius:16px;cursor:pointer;
+  border:1px solid var(--mf-ln2,rgba(231,208,147,.2));background:linear-gradient(180deg,var(--mf-c2,#0B1736),var(--mf-c1,#07112B));color:inherit;font:inherit;text-align:center;
+  transition:transform .25s var(--mf-ease,ease),border-color .25s,box-shadow .25s}
+@media (min-width:640px){ .an-card{padding:26px 14px 22px;gap:8px} }
+@media (hover:hover){ .an-card:hover{transform:translateY(-3px);border-color:var(--mf-gold-mid,#AD8F59);box-shadow:0 14px 30px rgba(0,2,10,.45)}
+  .an-card:hover .an-av{box-shadow:0 0 0 4px rgba(231,208,147,.14)} }
+.an-card:active{transform:scale(.98)}
+.an-av{display:block;width:clamp(68px,22vw,132px);aspect-ratio:1;border-radius:50%;padding:3px;background:var(--mf-grad,#E7D093);margin-bottom:6px;transition:box-shadow .25s}
+.an-img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 20%;background:var(--mf-c2,#0B1736);border:2px solid var(--mf-bg,#00061A)}
+.an-ph0{display:grid;place-items:center;color:var(--mf-gold,#E7D093);font:800 clamp(1.4rem,6vw,2.4rem) var(--mf-fh,inherit);letter-spacing:.02em}
+.an-nm{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 6px;min-width:0;max-width:100%}
+.an-nm b{font-family:var(--mf-fh,inherit);font-weight:800;font-size:clamp(.82rem,3.4vw,1.1rem);line-height:1.5;color:var(--mf-tx,#F6F3EA);overflow-wrap:anywhere}
+.an-flag{display:inline-block;flex:none;width:20px;height:auto;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.12);vertical-align:middle}
+.an-age{font-size:clamp(.72rem,2.9vw,.86rem);color:var(--mf-tx3,#8C93A8)}
+.an-n{margin-top:2px;padding:3px 10px;border-radius:999px;border:1px solid var(--mf-ln2,rgba(231,208,147,.2));font-size:.7rem;font-weight:800;color:var(--mf-gold,#E7D093)}
+
+/* الملف الشخصي */
+.an-back{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--mf-ln2,rgba(231,208,147,.2));background:transparent;color:var(--mf-tx,#F6F3EA);font:700 .85rem var(--mf-f,inherit)}
+.an-back:hover{border-color:var(--mf-gold-mid,#AD8F59)}
+.an-pro{display:flex;flex-direction:column;align-items:center;gap:18px;padding:26px 18px;border-radius:18px;text-align:center;
+  border:1px solid var(--mf-ln2,rgba(231,208,147,.2));background:radial-gradient(120% 90% at 50% 0%,rgba(231,208,147,.10),rgba(231,208,147,0) 60%),linear-gradient(180deg,var(--mf-c2,#0B1736),var(--mf-c1,#07112B))}
+.an-pro-av{width:clamp(132px,38vw,190px);aspect-ratio:1;border-radius:50%;padding:4px;background:var(--mf-grad,#E7D093);flex:none}
+.an-pro-tx{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0}
+.an-pro h2{margin:0;font-family:var(--mf-fh,inherit);font-weight:800;font-size:clamp(1.5rem,5.4vw,2.3rem);line-height:1.35;color:var(--mf-tx,#F6F3EA)}
+.an-en{margin-top:-6px;font:700 .74rem var(--mf-fh,inherit);letter-spacing:.16em;color:var(--mf-gold,#E7D093)}
+.an-pro-meta{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 14px;font-size:.9rem;color:var(--mf-tx2,#C5CAD8)}
+.an-pro-meta>span+span{padding-inline-start:14px;border-inline-start:1px solid var(--mf-ln2,rgba(231,208,147,.2))}
+.an-nat{display:inline-flex;align-items:center;gap:8px}.an-nat b{font-weight:700;color:var(--mf-tx,#F6F3EA)}
+.an-nat .an-flag{width:24px}
+.an-stats{display:flex;gap:0;margin-top:4px;border:1px solid var(--mf-ln2,rgba(231,208,147,.2));border-radius:14px;overflow:hidden}
+.an-stats span{display:flex;flex-direction:column;align-items:center;min-width:104px;padding:10px 16px}
+.an-stats span+span{border-inline-start:1px solid var(--mf-ln2,rgba(231,208,147,.2))}
+.an-stats b{font:800 1.5rem/1.2 var(--mf-fh,inherit);color:var(--mf-gold,#E7D093);font-variant-numeric:tabular-nums}
+.an-stats small{font-size:.76rem;color:var(--mf-tx3,#8C93A8)}
+.an-bio{margin:4px 0 0;max-width:60ch;font-size:.95rem;line-height:1.9;color:var(--mf-tx2,#C5CAD8);text-wrap:pretty}
+@media (min-width:760px){
+  .an-pro{flex-direction:row;align-items:center;gap:36px;padding:36px 40px;text-align:start}
+  .an-pro-tx{align-items:flex-start}
+  .an-pro-meta{justify-content:flex-start} }
+
+/* السيرة والخبرات */
+.an-secs{display:grid;grid-template-columns:1fr;gap:14px}
+@media (min-width:860px){ .an-secs{grid-template-columns:1fr 1fr;gap:18px} .an-secs>.an-sec:first-child:nth-last-child(odd){grid-column:1/-1} }
+.an-sec{padding:20px 18px;border-radius:16px;border:1px solid var(--mf-ln2,rgba(231,208,147,.2));background:var(--mf-c1,#07112B)}
+.an-sec h3{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--mf-ln2,rgba(231,208,147,.2));
+  font-family:var(--mf-fh,inherit);font-weight:800;font-size:1.08rem;color:var(--mf-tx,#F6F3EA);position:relative}
+.an-sec h3::after{content:"";position:absolute;bottom:-2px;inset-inline-start:0;width:44px;height:3px;background:var(--mf-gold,#E7D093)}
+.an-sec h3 small{font:700 .64rem var(--mf-fh,inherit);letter-spacing:.16em;color:var(--mf-tx3,#8C93A8)}
+.an-p{margin:0 0 10px;line-height:1.95;font-size:.93rem;color:var(--mf-tx2,#C5CAD8)}
+.an-p:last-child{margin-bottom:0}
+.an-tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;position:relative}
+.an-tl li{position:relative;display:flex;flex-direction:column;gap:3px;padding-inline-start:22px}
+.an-tl li::before{content:"";position:absolute;top:.62em;inset-inline-start:0;width:9px;height:9px;border-radius:50%;background:var(--mf-gold,#E7D093);box-shadow:0 0 0 3px rgba(231,208,147,.16)}
+.an-tl li+li::after{content:"";position:absolute;bottom:calc(100% - .62em);inset-inline-start:4px;width:1px;height:calc(14px + .62em);background:var(--mf-ln2,rgba(231,208,147,.25))}
+.an-tl b{font-weight:800;font-size:.95rem;line-height:1.6;color:var(--mf-tx,#F6F3EA)}
+.an-tl small{font-size:.82rem;color:var(--mf-tx2,#C5CAD8)}
+.an-tl p{margin:2px 0 0;font-size:.84rem;line-height:1.8;color:var(--mf-tx3,#8C93A8)}
+.an-yr{align-self:flex-start;font:800 .72rem var(--mf-fh,inherit);letter-spacing:.04em;color:var(--mf-gold,#E7D093);font-variant-numeric:tabular-nums}
+
+/* تحليلات المحلل: شبكة إنستغرام 3 في الصف */
+.an-vids{display:flex;flex-direction:column;gap:12px}
+.an-ig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 6px}
+@media (min-width:640px){ .an-ig{gap:22px 14px} }
+.an-tile{position:relative;display:flex;flex-direction:column;gap:8px;min-width:0}
+.an-th{position:relative;display:block;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--mf-c2,#0B1736);isolation:isolate}
+.an-th .va-img,.an-th .va-auto{width:100%;height:100%}
+.an-th .va-auto-cr img{width:34px;height:34px}
+.an-th::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,6,26,.6),rgba(0,6,26,0) 50%);pointer-events:none}
+.an-th .va-dur{bottom:6px;left:6px;font-size:.66rem}
+.an-pl{position:absolute;inset:0;z-index:1;display:grid;place-items:center;color:#fff;opacity:0;transition:opacity .2s}
+.an-pl svg{width:38px;height:38px;padding:9px;border-radius:50%;background:rgba(0,6,26,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+@media (hover:hover){ .an-tile:hover .an-pl{opacity:1} .an-tile:hover .va-img{transform:scale(1.04)} }
+.an-tx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.an-tx>b{font-weight:800;font-size:clamp(.72rem,2.8vw,.92rem);line-height:1.5;color:var(--mf-tx,#F6F3EA);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.an-tm{display:flex;align-items:center;flex-wrap:wrap;gap:3px;font-size:clamp(.64rem,2.5vw,.8rem);color:var(--mf-tx2,#C5CAD8)}
+.an-tm img,.an-tm .va-cr0{width:16px;height:16px;object-fit:contain;flex:none}
+.an-tm em{font-style:normal}.an-tm i{font-style:normal;color:var(--mf-tx3,#8C93A8);padding:0 2px}
+.an-tx small{font-size:clamp(.6rem,2.3vw,.74rem);color:var(--mf-tx3,#8C93A8)}
+@media (max-width:520px){ .an-tm em{display:none} .an-tm i{padding:0} }
+
+/* داخل مشغّل الفيديو: رابط ملف المحلل */
+.an-chips{display:flex;flex-wrap:wrap;gap:8px}
+.an-chip{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:6px 14px 6px 10px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--mf-ln2,rgba(231,208,147,.2));background:var(--mf-c1,#07112B);color:var(--mf-tx,#F6F3EA);font:inherit;transition:border-color .2s}
+.an-chip:hover{border-color:var(--mf-gold-mid,#AD8F59)}
+.an-chip-av{width:38px;height:38px;border-radius:50%;padding:2px;background:var(--mf-grad,#E7D093);flex:none}
+.an-chip-av .an-img{border-width:1px}.an-chip-av .an-ph0{font-size:.8rem}
+.an-chip-tx{display:flex;flex-direction:column;align-items:flex-start;line-height:1.35}
+.an-chip-tx small{font-size:.68rem;color:var(--mf-tx3,#8C93A8)}.an-chip-tx b{font-weight:800;font-size:.9rem}
+.an-chip .go{color:var(--mf-gold,#E7D093);font-weight:800}
+
+@media (prefers-reduced-motion:reduce){ .an-card,.an-pl,.an-th .va-img,.an-av{transition:none} .an-card:hover{transform:none} }

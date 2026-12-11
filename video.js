@@ -230,7 +230,7 @@ const forMatch = k => k ? published().filter(v=>v.matchId===k).sort((a,b)=>Strin
 VA.forMatch = forMatch;
 
 /* ═════════════════════════ الصفحة ═════════════════════════ */
-const ST = {cat:"", comp:"", club:"", match:"", sort:"new", page:1};
+const ST = {cat:"", comp:"", club:"", match:"", sort:"new", page:1, an:""};   /* an: "" = التحليلات، "list" = المحللون، أو معرّف محلل */
 const PAGE = 12;
 const isOn = () => !!D.querySelector("#v-videos.on");
 function filtered(cat){
@@ -266,8 +266,9 @@ function matchHeadHTML(k){
     ${m?`<button type="button" class="va-mh-go" data-va-match="${H(k)}">صفحة المباراة<span aria-hidden="true">‹</span></button>`:""}
   </section>`;
 }
+const hashOf = () => ST.an ? "#videos/a"+(ST.an!=="list"?"/"+encodeURIComponent(ST.an):"") : ST.match ? "#videos/m/"+encodeURIComponent(ST.match) : ST.cat ? "#videos/c/"+ST.cat : "#videos";
 function syncURL(){
-  const h = ST.match ? "#videos/m/"+encodeURIComponent(ST.match) : ST.cat ? "#videos/c/"+ST.cat : "#videos";
+  const h = hashOf();
   try{ if(location.hash!==h) history.replaceState(history.state, "", h); }catch(e){}
 }
 
@@ -343,7 +344,11 @@ function tabsHTML(){
 }
 function render(){
   const v = D.getElementById("v-videos"); if(!v) return;
-  if(!DATA){ v.innerHTML = `<div class="va">${mastHTML()}<div class="va-skel" aria-hidden="true">${"<div></div>".repeat(4)}</div></div>`; store.ensure(); return; }
+  if(!DATA){ v.innerHTML = `<div class="va">${mastHTML()}${secHTML()}<div class="va-skel" aria-hidden="true">${"<div></div>".repeat(4)}</div></div>`; store.ensure(); return; }
+  /* تبويب المحللين (analysts.js): القائمة أو ملف محلل */
+  const AN = window.VA_AN;
+  if(ST.an && AN){ v.innerHTML = `<div class="va va-an">${mastHTML()}${secHTML()}${ST.an==="list" ? AN.listHTML() : AN.profileHTML(ST.an)}</div>`;
+    D.title = `${AN.title(ST.an)} · تحليل الفيديو | MF Soccer`; return; }
   const P = published();
   let body = "";
   if(!P.length) body = `<div class="va-empty"><b>لا توجد تحليلات بعد</b><span>ستظهر الفيديوهات هنا فور نشرها من لوحة الإدارة.</span></div>`;
@@ -360,12 +365,16 @@ function render(){
       + (L.length ? `<div class="va-grid">${shown.map(x=>card(x)).join("")}</div>${L.length>shown.length?`<div class="va-more"><button type="button" data-va-more>عرض المزيد</button></div>`:""}`
       : `<div class="va-empty"><b>لا توجد تحليلات بهذه التصفية</b><span>جرّب تصنيفاً آخر أو اختر «كل المباريات».</span></div>`);
   }
-  v.innerHTML = `<div class="va">${mastHTML()}${LOCAL?localBar():""}${P.length?tabsHTML()+filtersHTML():""}${body}</div>`;
+  v.innerHTML = `<div class="va">${mastHTML()}${secHTML()}${LOCAL?localBar():""}${P.length?tabsHTML()+filtersHTML():""}${body}</div>`;
   paintArrows(v);
   D.title = `${ST.cat?catT(ST.cat)+" · ":""}تحليل الفيديو | MF Soccer`;
 }
 const mastHTML = () => `<header class="va-mast"><div><h1>تحليل الفيديو</h1><span class="va-en">VIDEO ANALYSIS</span></div>
   ${DATA && published().length ? `<span class="va-count">${published().length} ${published().length>10||published().length<3?"فيديو":"فيديوهات"}</span>` : ""}</header>`;
+/* أقسام تحليل الفيديو: التحليلات | المحللون — تبويب المحللين يظهر ما دام فيه محلل واحد على الأقل (ومحلياً دائماً) */
+const anOn = () => !!(window.VA_AN && (VA_AN.has() || LOCAL));
+const secHTML = () => anOn() ? `<nav class="va-sec" aria-label="أقسام تحليل الفيديو">
+  <a href="#videos" data-va-an=""${!ST.an?' aria-current="page"':""}>التحليلات</a><a href="#videos/a" data-va-an="list"${ST.an?' aria-current="page"':""}>المحللون</a></nav>` : "";
 const localBar = () => `<div class="va-local"><span><b>معاينة محلية</b> — ${DATA && DATA.demo ? "فيديوهات تجريبية مربوطة بمباريات حقيقية، " : ""}محفوظة في هذا المتصفح فقط ولا تصل إلى الموقع المباشر.</span>
   <span class="va-local-b"><button type="button" data-va-admin>إدارة الفيديوهات</button><button type="button" data-va-reset>إعادة البيانات التجريبية</button></span></div>`;
 
@@ -386,9 +395,10 @@ function parse(h){
   if(p[0]==="v" && p[1]) return {v:decodeURIComponent(p[1])};
   if(p[0]==="c" && CAT[p[1]]) return {cat:p[1]};
   if(p[0]==="m" && p[1]) return {cat:"", match:decodeURIComponent(p[1])};
+  if(p[0]==="a") return {cat:"", an: p[1] ? decodeURIComponent(p[1]) : "list"};   /* المحللون */
   return {cat:""};
 }
-function setCat(c){ ST.cat = c||""; ST.page = 1; syncURL(); render(); }
+function setCat(c){ ST.cat = c||""; ST.an = ""; ST.page = 1; syncURL(); render(); }
 function openView(){
   if(typeof go==="function") go("videos");
 }
@@ -413,6 +423,7 @@ function playerHTML(v){
         <div class="vap-info">
           <span class="va-tag">${H(catT(v.cat))}${v.demo?` · تجريبي`:""}</span>
           <h1>${H(v.title)}</h1>
+          ${window.VA_AN ? VA_AN.chipHTML(v) : ""}
           ${c.home ? `<button type="button" class="vap-match"${m?` data-va-match="${H(v.matchId)}"`:" disabled"}>
             <span class="t">${crestImg(c.home, 30)}<b>${H(c.home)}</b></span>
             <span class="s">${done?`<b dir="ltr">${H(m.ag)} - ${H(m.hg)}</b>`:`<b>×</b>`}<small>${H(compLabel(c.comp))}${m&&m.round&&!m.__ext?` · الجولة ${H(m.round)}`:""}</small></span>
@@ -464,7 +475,7 @@ function closePlayer(){
   if(!PL) return hidePlayer();
   if(PL.pushed && history.state && history.state.va){ history.back(); return; }   /* popstate يُغلق */
   hidePlayer();
-  if(/^#videos\/v\//.test(location.hash)){ try{ history.replaceState(null, "", isOn() ? (ST.cat?"#videos/c/"+ST.cat:"#videos") : location.pathname+location.search); }catch(e){} }
+  if(/^#videos\/v\//.test(location.hash)){ try{ history.replaceState(null, "", isOn() ? hashOf() : location.pathname+location.search); }catch(e){} }
 }
 /* التشغيل يبدأ بضغطة المستخدم فقط: عنصر الفيديو/الإطار يُنشأ الآن، لا قبل */
 function start(stage){
@@ -512,10 +523,15 @@ function hookMatchPage(){
 /* ═════════════════════════ النقرات ═════════════════════════ */
 D.addEventListener("click", e=>{
   if(e.defaultPrevented || e.button>0) return;
-  const t = e.target.closest && e.target.closest("[data-va-play],[data-va-cat],[data-va-close],[data-va-start],[data-va-match],[data-va-more],[data-va-arr],[data-va-admin],[data-va-reset]");
+  const t = e.target.closest && e.target.closest("[data-va-play],[data-va-cat],[data-va-close],[data-va-start],[data-va-match],[data-va-more],[data-va-arr],[data-va-admin],[data-va-reset],[data-va-an]");
   if(!t) return;
   if(t.closest("#vaAdmin")) return;
   if(t.dataset.vaPlay){ e.preventDefault(); e.stopPropagation(); if(e.metaKey||e.ctrlKey) return; openPlayer(t.dataset.vaPlay); return; }
+  if(t.hasAttribute("data-va-an")){ e.preventDefault(); ST.an = t.dataset.vaAn || ""; ST.page = 1;
+    /* من المشغّل: يُغلق ثم يفتح ملف المحلل مكان الفيديو في السجل */
+    if(PL){ hidePlayer(); }
+    if(!isOn()) openView();
+    syncURL(); render(); window.scrollTo({top:0, behavior:"instant"}); return; }
   if(t.hasAttribute("data-va-cat")){ e.preventDefault(); setCat(t.dataset.vaCat); window.scrollTo({top:0, behavior:"instant"}); return; }
   if(t.hasAttribute("data-va-close")){ closePlayer(); return; }
   if(t.hasAttribute("data-va-start")){ start(t.closest("[data-va-stage]")); return; }
@@ -548,7 +564,7 @@ window.addEventListener("popstate", ()=>{
   if(/^#videos\/v\//.test(h)){ const st = parse(h); const go2 = () => { if(PL && PL.id===st.v) return; openPlayer(st.v, {noHistory:true}); if(PL) PL.pushed = true; };
     DATA ? go2() : store.ensure().then(go2); return; }
   if(PL) hidePlayer();
-  if(/^#videos/.test(h)){ const st = parse(h); ST.cat = st.cat || ""; ST.match = st.match || ""; if(!isOn()) openView(); else render(); }
+  if(/^#videos/.test(h)){ const st = parse(h); ST.cat = st.cat || ""; ST.match = st.match || ""; ST.an = st.an || ""; if(!isOn()) openView(); else render(); }
 });
 
 /* ═════════════════════════ مدخل الرئيسية (منصور 2026-11-23: «هني فوق ابي tab تحليل الفيديو يكون موجود») ═════════════════════════
@@ -602,7 +618,7 @@ function hookSite(){
     const a = D.getElementById("v-news") || D.getElementById("v-matches"); (a?a.parentNode:D.querySelector("main")||D.body).insertBefore(s, a?a.nextSibling:null); }
   if(typeof RENDER==="object" && RENDER) RENDER.videos = ()=>{
     const h = location.hash;
-    if(/^#videos/.test(h) && !/^#videos\/v\//.test(h)){ const st = parse(h); ST.cat = st.cat || ""; ST.match = st.match || ""; }
+    if(/^#videos/.test(h) && !/^#videos\/v\//.test(h)){ const st = parse(h); ST.cat = st.cat || ""; ST.match = st.match || ""; ST.an = st.an || ""; }
     else if(!/^#videos/.test(h)) syncURL();
     render(); store.ensure().then(()=>{ if(isOn()) render(); });
   };
@@ -627,7 +643,7 @@ function deepLink(){
     try{ history.replaceState(null, "", "#videos"); }catch(e){}
     openView(); store.ensure().then(()=>{ if(isOn()) render(); openPlayer(vid); });
     return; }
-  ST.cat = st.cat || ""; openView();
+  ST.cat = st.cat || ""; ST.an = st.an || ""; openView();
 }
 hookNav();
 
@@ -652,7 +668,7 @@ function matchOptions(sel){
     .sort((a,b)=>{ const ua = safe(()=>isUpcoming(a.m))?1:0, ub = safe(()=>isUpcoming(b.m))?1:0;   /* الملعوبة أولاً (الأحدث)، ثم القادمة (الأقرب) */
       return ua-ub || (ua ? String(a.m.date||"").localeCompare(String(b.m.date||"")) : String(b.m.date||"").localeCompare(String(a.m.date||""))); }).map(x=>`<option value="${H(x.k)}"${x.k===sel?" selected":""}>${H(lab(x))}</option>`).join("")}</optgroup>`).join("");
 }
-const blank = () => ({id:rid(), title:"", desc:"", src:"", thumb:"", matchId:"", home:"", away:"", comp:"", mdate:"", cat:"goals", dur:0, pub:nowISO(), status:"published", pinned:false});
+const blank = () => ({id:rid(), title:"", desc:"", src:"", thumb:"", matchId:"", home:"", away:"", comp:"", mdate:"", cat:"goals", analyst:"", dur:0, pub:nowISO(), status:"published", pinned:false});
 const localInput = s => { const d = dObj(s) || new Date(); const p = n => String(n).padStart(2,"0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
 function adminHTML(){
   const L = ((DATA && DATA.items) || []).slice().sort(order).filter(v=>(!AD.cat || v.cat===AD.cat) && (!AD.q || (v.title+" "+v.home+" "+v.away).includes(AD.q)));
@@ -668,7 +684,7 @@ function adminHTML(){
     <div class="vaa-list">${L.length ? L.map(v=>{ const c = ctxOf(v); return `<div class="vaa-row">
         <span class="vaa-th">${thumbHTML(v, c)}</span>
         <span class="vaa-tx"><b>${H(v.title)}</b><small>${H(catT(v.cat))} · ${H([c.home,c.away].filter(Boolean).join(" × ") || "بدون مباراة")}${v.dur?` · <span dir="ltr">${mmss(v.dur)}</span>`:""}</small>
-          <em class="st-${v.status==="published"?"on":"off"}">${st(v)}${v.pinned?" · مثبّت":""}${v.demo?" · تجريبي":""}${v.matchId && !findMatch(v.matchId)?" · المباراة غير موجودة":""}</em></span>
+          <em class="st-${v.status==="published"?"on":"off"}">${st(v)}${v.pinned?" · مثبّت":""}${v.demo?" · تجريبي":""}${v.matchId && !findMatch(v.matchId)?" · المباراة غير موجودة":""}${v.analyst && window.VA_AN?" · "+H((VA_AN.byId(v.analyst)||{name:"محلل غير موجود"}).name):""}</em></span>
         <span class="vaa-acts"><button type="button" class="vaa-b" data-vaa="edit" data-id="${H(v.id)}">تعديل</button>
           <button type="button" class="vaa-b" data-vaa="toggle" data-id="${H(v.id)}">${v.status==="published"?"إخفاء":"نشر"}</button>
           <button type="button" class="vaa-b del" data-vaa="del" data-id="${H(v.id)}">حذف</button></span></div>`; }).join("") : `<p class="vaa-note">لا فيديوهات.</p>`}</div>`}
@@ -687,6 +703,7 @@ function editorHTML(v){
       <label><span>البطولة</span><input name="comp" value="${H(v.comp)}"></label>
       <label><span>تاريخ المباراة</span><input name="mdate" type="date" value="${H(v.mdate||"")}"></label>
       <label><span>نوع التحليل *</span><select name="cat">${CATS.map(([k,t])=>`<option value="${k}"${v.cat===k?" selected":""}>${t}</option>`).join("")}</select></label>
+      ${anOn() ? `<label><span>المحلل <small>يظهر الفيديو في ملفه</small></span><select name="analyst">${VA_AN.optionsHTML(v.analyst||"")}</select></label>` : ""}
       <label><span>المدة <small>دقائق:ثوانٍ</small></span><input name="dur" dir="ltr" value="${v.dur?mmss(v.dur):""}" placeholder="2:45"></label>
       <label><span>تاريخ النشر</span><input name="pub" type="datetime-local" value="${H(localInput(v.pub))}"></label>
       <label><span>الحالة</span><select name="status"><option value="published"${v.status==="published"?" selected":""}>منشور</option><option value="draft"${v.status!=="published"?" selected":""}>مسودة</option></select></label>
@@ -703,7 +720,7 @@ function editorHTML(v){
 function readForm(f){
   const g = n => (f.elements[n] && f.elements[n].value || "").trim();
   const v = Object.assign({}, AD.ed, {title:g("title"), desc:g("desc"), src:g("src"), matchId:g("matchId"), home:g("home"), away:g("away"), comp:g("comp"),
-    mdate:g("mdate"), cat:g("cat"), dur:parseDur(g("dur")), status:g("status"), pinned:!!f.elements.pinned.checked});
+    mdate:g("mdate"), cat:g("cat"), analyst: f.elements.analyst ? g("analyst") : (AD.ed.analyst||""), dur:parseDur(g("dur")), status:g("status"), pinned:!!f.elements.pinned.checked});
   const p = dObj(g("pub")); v.pub = p ? p.toISOString() : nowISO();
   const t = g("thumb"); if(t) v.thumb = t; else if(!String(AD.ed.thumb||"").startsWith("data:")) v.thumb = "";
   return v;
@@ -804,6 +821,7 @@ function boot(){
   /* صفحة مباراة مفتوحة قبل جاهزية القسم (رابط #m/ مباشر) */
   if(D.querySelector("#mpage.on")) mpSection();
 }
+VA._h = {published, ctxOf, thumbHTML, crestImg, dFmt, mmss, PLAY};   /* لـ analysts.js */
 VA._t = {store, ST, get DATA(){ return DATA; }, openPlayer, closePlayer, forMatch, LOCAL, CATS, demoSeed, parse, mpSection};
 if(D.readyState==="loading") D.addEventListener("DOMContentLoaded", ()=>setTimeout(boot, 50)); else setTimeout(boot, 50);
 })();
