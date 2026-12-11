@@ -2,8 +2,7 @@
    المحللون — Analysts (منصور 2026-12-11)
 
    تبويب ثانٍ داخل «تحليل الفيديو»: بطاقات المحللين (3 في الصف) وملف شخصي لكل محلل
-   (الصورة، الاسم، الجنسية، العمر، النبذة، السيرة، أماكن التدريب، الدورات، الشهادات،
-   الخبرات) ثم شبكة تحليلاته بأسلوب إنستغرام (3 في الصف).
+   (الصورة، الاسم، الجنسية، العمر، النبذة، السيرة، أماكن التدريب، الدورات والشهادات) ثم شبكة تحليلاته بأسلوب إنستغرام (3 في الصف).
 
    الربط حقيقي من البيانات: كل فيديو في video.js (القائمة المضمّنة SEED أو وثيقة
    seasons/videos) يحمل الحقل `analyst` = معرّف المحلل هنا. صفحة المحلل تعرض كل فيديو
@@ -26,8 +25,7 @@
      cv:["فقرة", "فقرة"],                   السيرة الذاتية
      places:[{t:"", org:"", from:"", to:""}],  أماكن التدريب/العمل
      courses:[{t:"", org:"", year:""}],
-     certs:[{t:"", org:"", year:""}],
-     exp:[{t:"", org:"", year:""}] }       الخبرات والمشاركات الفنية
+     certs:[{t:"", org:"", year:""}] }      تُعرض الدورات والشهادات معاً في قسم واحد
    ===================================================================== */
 (function(){
 "use strict";
@@ -44,8 +42,8 @@ const V = () => (window.VIDEOS && window.VIDEOS._h) || null;
 /* ترجمة الواجهة — الأسماء والسير تبقى كما كُتبت */
 try{ if(typeof I18N!=="undefined" && I18N.DICT){ const T = {
   "المحللون":"Analysts", "التحليلات":"Analysis", "كل المحللين":"All analysts", "المحلل":"Analyst", "تحليلات المحلل":"Analyst's videos",
-  "السيرة الذاتية":"Biography", "أماكن التدريب":"Training & clubs", "الدورات التدريبية":"Courses", "الشهادات والمؤهلات":"Certificates",
-  "الخبرات والمشاركات":"Experience", "تحليل":"analysis", "مباراة":"match", "مباريات":"matches", "سنة":"years",
+  "السيرة الذاتية":"Biography", "أماكن التدريب":"Training & clubs", "الدورات والشهادات":"Courses & certificates",
+  "تحليل":"analysis", "مباراة":"match", "مباريات":"matches", "سنة":"years",
   "لا توجد تحليلات لهذا المحلل بعد":"No analysis by this analyst yet", "المحلل غير موجود":"Analyst not found", "ملف المحلل":"Analyst profile",
   "تبي تحلل لقطاتك أو تطور أداء فريقك؟":"Want your clips analysed or your team's performance improved?",
   "تواصل مع المحلل مباشرة وابدأ رحلتك في تحليل الأداء والتطوير الفني.":"Contact the analyst directly and start your performance analysis journey.",
@@ -140,9 +138,7 @@ function profileHTML(id){
   const secs = [
     cv.length ? `<section class="an-sec"><h3>السيرة الذاتية<small>BIOGRAPHY</small></h3>${cv.map(p=>`<p class="an-p">${H(p)}</p>`).join("")}</section>` : "",
     tlHTML("أماكن التدريب", "TRAINING & CLUBS", a.places),
-    tlHTML("الدورات التدريبية", "COURSES", a.courses),
-    tlHTML("الشهادات والمؤهلات", "CERTIFICATES", a.certs),
-    tlHTML("الخبرات والمشاركات", "EXPERIENCE", a.exp)
+    tlHTML("الدورات والشهادات", "COURSES & CERTIFICATES", [...items(a.courses), ...items(a.certs)])
   ].filter(Boolean);
   return back + `<section class="an-pro">
     <div class="an-pro-av">${photo(a, "an-img")}</div>
