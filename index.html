@@ -6943,8 +6943,20 @@ function pitchSpots(round, comp, club){
   const men=shapeMenFrom(names, club);
   const row=shapeRowOf(round, comp, club);
   const form=normForm((row&&row.f) || autoForm(men));
-  const pos =(row&&row.f==="4-2-4") ? {} : fullPos(row&&row.pos, men);   /* مواضع مسحوبة على خطة 4-2-4 لا تناسب 4-4-2 */
-  const spots=shapeSlots(men, form).map(({p,x,y,n})=>{
+  let pos =(row&&row.f==="4-2-4") ? {} : fullPos(row&&row.pos, men);   /* مواضع مسحوبة على خطة 4-2-4 لا تناسب 4-4-2 */
+  const slots=shapeSlots(men, form);
+  /* مواضع محفوظة لبعض الأساسيين فقط (منصور 2026-12-11: تشكيلات الجولات 1–3 كانت تُرسم تلقائياً وتخالف المحرّر، وأغلب الناقص الحارس):
+     تُعتمد المواضع المحفوظة ويأخذ الناقص موضعه الطبيعي من الخطة — إلا إذا وقع قريباً من لاعب آخر فيبقى الترتيب التلقائي */
+  if(!Object.keys(pos).length && row && row.f!=="4-2-4" && row.pos){
+    const raw=row.pos, have=men.filter(p=>raw[p.n]).length;
+    if(have>=6 && have<men.length){
+      const mix={}; slots.forEach(({p,x,y})=>{ mix[p.n]=raw[p.n] ? {x:+raw[p.n].x, y:+raw[p.n].y} : {x, y}; });
+      const pts=Object.values(mix);
+      const clash=pts.some((a,i)=>pts.some((b,j)=>j>i && Math.abs(a.x-b.x)<14 && Math.abs(a.y-b.y)<9));
+      if(!clash) pos=mix;
+    }
+  }
+  const spots=slots.map(({p,x,y,n})=>{
     const ov=pos[p.n];
     return {p, x: ov?ov.x:x, y: ov?ov.y:y, n};
   });
