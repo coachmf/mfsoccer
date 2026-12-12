@@ -2,10 +2,10 @@
    تسجيل المحللين — نموذج يعبّيه المحلل بنفسه + مراجعة الإدارة (فهد الفيلكاوي 2026-12-12:
    «خلها مثل استمارة تسجيل المحلل يعبيها وتنرفع بعد مراجعة»)
 
-   المسارات (داخل «تحليل الفيديو» ← المحللون):
-     #videos/a/join    النموذج. المحلل لا يحتاج حساباً: يُسجَّل دخوله دخولاً مجهولاً عند الإرسال فقط،
-                       وطلبه في analystReq/{uid} — يرجع لنفس الرابط من نفس الجهاز ليرى حالته أو يعدّله.
-     #videos/a/review  طلبات المحللين — للمالك و«مدير» فقط (نفس صلاحية الأخبار isNewsStaff).
+   المكان: لوحة الإدارة (⚙) ← تبويب «المحللون» ← قسم «ملف المحلل» (منصور 2026-12-12: «مو أي أحد يسجل كمحلل،
+   بس اللي مسجلين كمحرر، ومن الإعدادات يقدرون يضيفون»). لا رابط عام ولا دخول مجهول.
+     ملفي: لكل عضو في فريق العمل (المالك، «مدير»، محرر «المباريات فقط») — طلبه في analystReq/{uid} بحسابه.
+     طلبات المحللين: تحته للمالك و«مدير» فقط (نفس صلاحية الأخبار isNewsStaff).
 
    الدورة: المحلل يرسل → status "pending" → المدير يعاين الملف كما سيظهر ثم «اعتماد ونشر»
    (يكتب analysts/{id} العامة ويصير الطلب "approved" مع pubId) أو «رفض» مع سبب.
@@ -37,17 +37,19 @@ const ST_T = {pending:"قيد المراجعة", approved:"منشور", rejected
 const LIM = {name:80, nameEn:80, role:60, bio:300, cv:2500, rows:15, cell:120};
 
 /* ───────────── الصلاحيات و Firebase ───────────── */
-const isStaff = () => { if(LOCALTEST()) return true;
-  const adm = typeof isAdmin!=="undefined" && !!isAdmin;
+/* منصور 2026-12-12: «مو أي أحد يسجل كمحلل، بس اللي مسجلين كمحرر، ومن الإعدادات (⚙) يقدرون يضيفون».
+   isEditorAny = أي عضو في فريق العمل (المالك، «مدير»، أو محرر «المباريات فقط») ← يعبّي ملفه.
+   isStaff = المالك أو «مدير» ← يراجع ويعتمد (نفس صلاحية الأخبار). */
+const isEditorAny = () => !!window.__AF_TEST || (typeof isAdmin!=="undefined" && !!isAdmin);
+const isStaff = () => { if(window.__AF_TEST) return window.__AF_TEST!=="editor";
   const mo = typeof window.MF_MATCHES_ONLY==="function" && window.MF_MATCHES_ONLY();
-  return adm && !mo; };
-const LOCALTEST = () => !!window.__AF_TEST;   /* اختبار Playwright فقط */
+  return isEditorAny() && !mo; };
 const dbReady = () => new Promise((res, rej)=>{ let n = 0; const t = () => (typeof fbDb!=="undefined" && fbDb) ? res(fbDb) : (++n > 60 ? rej(new Error("تعذّر الاتصال بالخادم")) : setTimeout(t, 250)); t(); });
 const curUser = () => safe(()=> typeof fbAuth!=="undefined" && fbAuth && fbAuth.currentUser) || null;
 async function ensureUser(){
   await dbReady();
-  let u = curUser(); if(u) return u;
-  const c = await fbAuth.signInAnonymously(); return c.user;
+  const u = curUser(); if(!u || !isEditorAny()) throw new Error("ملف المحلل لفريق العمل فقط — سجّل دخولك بحساب المحرر");
+  return u;
 }
 const errMsg = e => { const c = e && e.code || "";
   if(/permission-denied/.test(c)) return "لا توجد صلاحية للحفظ" + (isStaff() ? " — تأكد أن قواعد analystReq/analysts منشورة في Firebase" : "");
@@ -79,7 +81,7 @@ async function loadMine(){
     if(got || !ME.req) ME.req = got;   /* لا يمحو طلباً أُرسل للتو أثناء هذه القراءة */
     if(ME.req && !ME.edit && !ME.busy) ME.draft = fromReq(ME.req); }
   catch(e){ console.warn("analystReq", e); }
-  finally{ ME.loading = false; ME.loaded = true; AN.rerender(); }
+  finally{ ME.loading = false; ME.loaded = true; paint(); }
 }
 
 /* ───────────── النموذج ───────────── */
@@ -148,12 +150,12 @@ function statusHTML(){
     </div>
   </section>`;
 }
-function joinHTML(){
+/* ملفي كمحلل — داخل لوحة الإدارة (⚙) لكل أعضاء فريق العمل */
+function myHTML(){
   if(curUser() && (!ME.loaded || ME.uid!==curUser().uid)) loadMine();
-  const back = `<button type="button" class="an-back" data-va-an="list"><span aria-hidden="true">›</span>كل المحللين</button>`;
-  const head = `<header class="anf-hd"><h2>استمارة تسجيل محلل</h2><p>عبّئ بياناتك، وبعد مراجعة الإدارة يظهر ملفك في قائمة المحللين وتُربط به تحليلاتك.</p></header>`;
-  if(ME.loading) return back + head + `<div class="va-skel" aria-hidden="true"><div></div></div>`;
-  return back + head + (ME.req && !ME.edit ? statusHTML() : formHTML());
+  const head = `<p class="anf-intro">عبّئ بياناتك، وبعد مراجعة الإدارة يظهر ملفك في قائمة المحللين وتُربط به تحليلاتك.</p>`;
+  if(ME.loading) return head + `<div class="va-skel" aria-hidden="true"><div></div></div>`;
+  return (ME.req && !ME.edit ? "" : head) + (ME.req && !ME.edit ? statusHTML() : formHTML());
 }
 
 /* ───────────── الصورة: قصّ مربع من الوسط ‏600px ───────────── */
@@ -197,8 +199,8 @@ function build(){
 }
 async function submit(){
   const {doc, err} = build();
-  if(err){ ME.msg = err; AN.rerender(); safe(()=>D.querySelector(".anf-err").scrollIntoView({block:"center"})); return; }
-  ME.busy = true; ME.msg = ""; AN.rerender();
+  if(err){ ME.msg = err; paint(); safe(()=>D.querySelector(".anf-err").scrollIntoView({block:"center"})); return; }
+  ME.busy = true; ME.msg = ""; paint();
   try{
     const u = await ensureUser(), db = await dbReady();
     if(ME.req && ME.req.pubId) doc.pubId = ME.req.pubId;
@@ -206,9 +208,9 @@ async function submit(){
     await db.collection("analystReq").doc(u.uid).set(doc);
     ME.uid = u.uid; ME.req = doc; ME.edit = false; ME.loaded = true;
     say("وصل طلبك — سيُراجع قريباً", "ok");
-    window.scrollTo({top:0, behavior:"instant"});
+    toTop();
   }catch(e){ console.error(e); ME.msg = errMsg(e); }
-  finally{ ME.busy = false; AN.rerender(); }
+  finally{ ME.busy = false; paint(); }
 }
 
 /* ───────────── مراجعة الإدارة ───────────── */
@@ -220,24 +222,20 @@ async function loadReview(force){
     const o = {pending:0, approved:1, rejected:2, removed:3};
     RV.list.sort((a,b)=>(o[a.status]??9)-(o[b.status]??9) || String(b.at||"").localeCompare(String(a.at||""))); }
   catch(e){ console.error(e); RV.err = errMsg(e); RV.list = RV.list || []; }
-  finally{ RV.loading = false; AN.rerender(); }
+  finally{ RV.loading = false; paint(); }
 }
 const pendingN = () => (RV.list||[]).filter(r=>(r.status||"pending")==="pending").length;
-function staffBarHTML(){
-  if(!RV.list && !RV.loading) loadReview();
-  const n = pendingN();
-  return `<a class="anf-staff" href="#videos/a/review" data-va-an="review"><b>طلبات المحللين</b>${n?`<span class="anf-dot">${n} بانتظار المراجعة</span>`:`<small>لا طلبات جديدة</small>`}</a>`;
-}
 const dShort = s => { const t = new Date(s); return isNaN(t) ? "" : t.toLocaleDateString("ar-KW-u-nu-latn", {day:"numeric", month:"short", year:"numeric"}); };
+/* طلبات المحللين — للمالك و«مدير» فقط، تحت «ملفي» في نفس التبويب */
 function reviewHTML(){
-  const back = `<button type="button" class="an-back" data-va-an="list"><span aria-hidden="true">›</span>كل المحللين</button>`;
-  if(!isStaff()) return back + `<div class="va-empty"><b>هذه الصفحة للإدارة فقط</b></div>`;
-  if(!RV.list){ loadReview(); return back + `<div class="va-skel" aria-hidden="true"><div></div><div></div></div>`; }
-  const head = `<header class="anf-hd"><h2>طلبات المحللين</h2><p>عاين الملف كما سيظهر، ثم اعتمده أو ارفضه. رابط الاستمارة للمحللين: <bdi dir="ltr">${H(location.origin)}/#videos/a/join</bdi></p>
-    <div class="anf-act"><button type="button" class="anf-btn2" data-af-copy>نسخ رابط الاستمارة</button><button type="button" class="anf-btn2" data-af-reload>تحديث</button></div></header>`;
-  if(RV.err) return back + head + `<p class="anf-err" role="alert">${H(RV.err)}</p>`;
-  if(!RV.list.length) return back + head + `<div class="va-empty"><b>لا توجد طلبات بعد</b></div>`;
-  return back + head + `<div class="anf-rv">${RV.list.map(r=>{
+  if(!isStaff()) return "";
+  const n = pendingN();
+  const head = `<header class="anf-sub"><h3>طلبات المحللين${n?`<span class="anf-dot">${n} بانتظار المراجعة</span>`:""}</h3>
+    <button type="button" class="anf-btn2" data-af-reload>تحديث</button></header>`;
+  if(!RV.list){ loadReview(); return head + `<div class="va-skel" aria-hidden="true"><div></div></div>`; }
+  if(RV.err) return head + `<p class="anf-err" role="alert">${H(RV.err)}</p>`;
+  if(!RV.list.length) return head + `<p class="anf-intro">لا توجد طلبات بعد.</p>`;
+  return head + `<div class="anf-rv">${RV.list.map(r=>{
     const s = r.status || "pending", open = RV.open===r.uid, busy = RV.busy===r.uid;
     const rec = Object.assign({}, r, {id: r.pubId || "preview"});
     return `<article class="anf-rq${open?" open":""}">
@@ -274,7 +272,7 @@ async function act(kind, uid){
   if(kind==="no"){ note = prompt("سبب الرفض (يظهر للمحلل):", ""); if(note===null) return; }
   if(kind==="hide" && !confirm(`إخفاء ملف «${r.name}» من قائمة المحللين؟ يبقى الطلب ويمكن اعتماده لاحقاً.`)) return;
   if(kind==="rm" && !confirm(`حذف طلب «${r.name}» نهائياً؟${r.pubId && r.status==="approved" ? " الملف المنشور يُحذف أيضاً." : ""}`)) return;
-  RV.busy = uid; AN.rerender();
+  RV.busy = uid; paint();
   try{
     const db = await dbReady(), ref = db.collection("analystReq").doc(uid), now = new Date().toISOString(), by = safe(()=>curUser().uid)||"";
     if(kind==="ok"){ await approve(r); say("اعتُمد ونُشر الملف", "ok"); }
@@ -299,28 +297,58 @@ D.addEventListener("change", async e=>{
   if(!t.hasAttribute || !t.hasAttribute("data-af-photo") || !t.files || !t.files[0]) return;
   try{ ME.draft.photo = await squarePhoto(t.files[0]); ME.msg = ""; }
   catch(err){ ME.msg = err.message || "تعذّرت قراءة الصورة"; }
-  AN.rerender();
+  paint();
 });
 D.addEventListener("submit", e=>{ if(e.target.matches && e.target.matches("[data-af-form]")){ e.preventDefault(); if(!ME.busy) submit(); } });
 D.addEventListener("click", e=>{
   const t = e.target.closest && e.target.closest("[data-af-add],[data-af-del],[data-af-edit],[data-af-cancel],[data-af-open],[data-af-ok],[data-af-no],[data-af-hide],[data-af-rm],[data-af-copy],[data-af-reload]");
   if(!t) return;
   const ds = t.dataset;
-  if(ds.afAdd){ ME.draft[ds.afAdd].push(blankRow(ds.afAdd)); AN.rerender(); return; }
-  if(ds.afDel){ const [k, i] = ds.afDel.split("."); ME.draft[k].splice(+i, 1); AN.rerender(); return; }
-  if(t.hasAttribute("data-af-edit")){ ME.edit = true; ME.draft = fromReq(ME.req); ME.msg = ""; AN.rerender(); window.scrollTo({top:0, behavior:"instant"}); return; }
-  if(t.hasAttribute("data-af-cancel")){ ME.edit = false; ME.msg = ""; AN.rerender(); return; }
-  if(ds.afOpen){ RV.open = RV.open===ds.afOpen ? "" : ds.afOpen; AN.rerender(); return; }
+  if(ds.afAdd){ ME.draft[ds.afAdd].push(blankRow(ds.afAdd)); paint(); return; }
+  if(ds.afDel){ const [k, i] = ds.afDel.split("."); ME.draft[k].splice(+i, 1); paint(); return; }
+  if(t.hasAttribute("data-af-edit")){ ME.edit = true; ME.draft = fromReq(ME.req); ME.msg = ""; paint(); toTop(); return; }
+  if(t.hasAttribute("data-af-cancel")){ ME.edit = false; ME.msg = ""; paint(); return; }
+  if(ds.afOpen){ RV.open = RV.open===ds.afOpen ? "" : ds.afOpen; paint(); return; }
   if(ds.afOk) return void act("ok", ds.afOk);
   if(ds.afNo) return void act("no", ds.afNo);
   if(ds.afHide) return void act("hide", ds.afHide);
   if(ds.afRm) return void act("rm", ds.afRm);
-  if(t.hasAttribute("data-af-copy")){ const u = location.origin + "/#videos/a/join";
-    if(navigator.clipboard) navigator.clipboard.writeText(u).then(()=>say("نُسخ رابط الاستمارة", "ok"), ()=>prompt("انسخ الرابط:", u)); else prompt("انسخ الرابط:", u); return; }
   if(t.hasAttribute("data-af-reload")){ loadReview(true); return; }
 });
-/* تغيّر المستخدم (دخول/خروج) → حالة الطلب من جديد */
-(function watch(){ if(typeof fbAuth!=="undefined" && fbAuth){ fbAuth.onAuthStateChanged(()=>{ ME.loaded = false; RV.list = null; if(/^#videos\/a\/(join|review)/.test(location.hash) || /^#videos\/a\/?$/.test(location.hash)) AN.rerender(); }); } else setTimeout(watch, 400); })();
 
-AN.form = {isStaff, staffBarHTML, joinHTML, reviewHTML, _ME:ME, _RV:RV};
+/* ───────────── لوحة الإدارة (⚙): تبويب «المحللون» ─────────────
+   قسم عنوانه «ملف المحلل» يُضاف بعد رسم لوحة الإدارة (renderAdmin / renderEditorAdmin)،
+   وadmin-tabs.js يضعه في تبويب «المحللون» — ظاهر لكل فريق العمل بما فيهم محرر «المباريات فقط». */
+const adminHTML = () => `<div id="anAdmin" class="anf-adm"><h2 class="sec">ملف المحلل</h2>${myHTML()}${reviewHTML()}</div>`;
+function paint(){
+  const box = D.getElementById("anAdmin");
+  if(box){ const t = D.createElement("div"); t.innerHTML = adminHTML(); box.replaceWith(t.firstElementChild); }
+  AN.rerender();
+}
+const toTop = () => { const b = D.getElementById("anAdmin"); if(b) window.scrollTo({top: b.getBoundingClientRect().top + scrollY - 80, behavior:"instant"}); };
+function injectAdmin(){
+  const v = D.getElementById("v-admin"); if(!v || D.getElementById("anAdmin") || !isEditorAny()) return;
+  if(!v.querySelector("h2.sec") || v.querySelector("#loginBtn")) return;   /* شاشة الدخول */
+  const w = D.createElement("div"); w.innerHTML = adminHTML(); v.appendChild(w.firstElementChild);
+  /* أعد بناء التبويبات ليدخل القسم في «المحللون» (نفس طريقة الأخبار والفيديو) */
+  if(window.ADMIN_TABS && v.querySelector(".adm-tabs") && !D.getElementById("anAdmin").closest(".adm-panel")){
+    v.querySelector(".adm-tabs").remove(); v.querySelectorAll(".adm-panel").forEach(p=>{ while(p.firstChild) v.insertBefore(p.firstChild, p); p.remove(); });
+    ADMIN_TABS.organize(); }
+}
+function hookAdmin(){
+  ["renderAdmin","renderEditorAdmin"].forEach(n=>{ const f = window[n]; if(typeof f!=="function" || f.__anadm) return;
+    const w = function(){ const r = f.apply(this, arguments); setTimeout(()=>safe(injectAdmin), 0); return r; };
+    Object.keys(f).forEach(k=>{ try{ w[k] = f[k]; }catch(e){} }); w.__anadm = true;
+    try{ window[n] = w; }catch(e){} try{ if(n==="renderAdmin") renderAdmin = w; else renderEditorAdmin = w; }catch(e){}
+  });
+  if(typeof RENDER==="object" && RENDER) RENDER.admin = window.renderAdmin;
+  if(D.querySelector("#v-admin.on")) safe(injectAdmin);
+}
+/* بعد video.js وadmin-tabs.js (اللي يلفّون نفس الدوال) */
+if(D.readyState==="loading") D.addEventListener("DOMContentLoaded", ()=>setTimeout(hookAdmin, 30)); else setTimeout(hookAdmin, 30);
+
+/* تغيّر المستخدم (دخول/خروج) → حالة الطلب من جديد */
+(function watch(){ if(typeof fbAuth!=="undefined" && fbAuth){ fbAuth.onAuthStateChanged(u=>{ const id = (u && u.uid) || ""; if(id===ME.uid && ME.loaded) return; ME.uid = ""; ME.loaded = false; ME.req = null; ME.edit = false; ME.msg = ""; ME.draft = blank(); RV.list = null; RV.open = ""; paint(); }); } else setTimeout(watch, 400); })();
+
+AN.form = {isStaff, isEditorAny, adminHTML, injectAdmin, _ME:ME, _RV:RV};
 })();

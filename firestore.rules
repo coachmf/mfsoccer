@@ -391,7 +391,7 @@ service cloud.firestore {
     }
 
     // ───────────────────────── تسجيل المحللين (2026-12-12) ─────────────────────────
-    // المحلل يعبّي الاستمارة بنفسه (دخول مجهول يكفي) → analystReq/{uid} بحالة pending فقط.
+    // فقط فريق العمل (المالك أو محرر فعّال بأي صلاحية) يعبّي ملفه من لوحة الإدارة ⚙ → analystReq/{uid} بحالة pending فقط.
     // المراجعة والنشر للمالك أو «مدير» (isNewsStaff): يكتب analysts/{id} العامة ويغيّر الحالة.
     // تعديل المحلل بعد الاعتماد يرجّع الطلب pending ولا يغيّر الملف المنشور ولا pubId.
     function analystBodyOk() {
@@ -411,10 +411,12 @@ service cloud.firestore {
       allow read: if isNewsStaff()
                   || (request.auth != null && request.auth.uid == uid);
       allow create: if request.auth != null && request.auth.uid == uid
+                    && (isOwner() || isEditor())
                     && analystBodyOk()
                     && !('pubId' in request.resource.data);
       allow update: if isNewsStaff()
                     || (request.auth != null && request.auth.uid == uid
+                        && (isOwner() || isEditor())
                         && analystBodyOk()
                         && request.resource.data.get('pubId', '') == resource.data.get('pubId', ''));
       allow delete: if isNewsStaff()

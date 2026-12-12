@@ -15,6 +15,7 @@ const TABS = [
   ["amateur", "الهواة"],
   ["news",    "الأخبار"],
   ["videos",  "تحليل الفيديو"],
+  ["analysts","المحللون"],
   ["ext",     "المشاركات الخارجية"],
   ["refs",    "الحكام"],
   ["squads",  "الكشوفات"],
@@ -30,7 +31,7 @@ const TABS = [
 ];
 /* عنوان القسم ← التبويب (مطابقة بداية النص) */
 const MAP = [
-  ["كأس الخليج","gulf"], ["حكام كأس الخليج","gulfrefs"], ["دوري الدرجة الأولى","div1"], ["دوري الهواة","amateur"], ["إدارة الأخبار","news"], ["إدارة تحليل الفيديو","videos"], ["المشاركات الخارجية","ext"],
+  ["كأس الخليج","gulf"], ["حكام كأس الخليج","gulfrefs"], ["دوري الدرجة الأولى","div1"], ["دوري الهواة","amateur"], ["إدارة الأخبار","news"], ["إدارة تحليل الفيديو","videos"], ["ملف المحلل","analysts"], ["المشاركات الخارجية","ext"],
   ["إدارة المباريات","matches"], ["المباريات المسجّلة","matches"],
   ["الحكام","refs"], ["طواقم المباريات","refs"],
   ["كشوفات اللاعبين","squads"], ["ألوان القمصان","squads"],
@@ -43,7 +44,7 @@ const MAP = [
   ["فريق العمل","account"], ["الزيارات","visitors"], ["الزوار بالتفصيل","visitors"], ["إعدادات الموسم","account"]
 ];
 /* ما يراه «المحرر»: المباريات والمباريات الخارجية */
-const EDITOR_TABS = ["matches", "ext", "visitors"];   /* الزوار لكل فريق العمل (منصور 2026-11-14) */
+const EDITOR_TABS = ["matches", "ext", "visitors", "analysts"];   /* المحللون: كل محرر يضيف ملفه كمحلل (منصور 2026-12-12) */   /* الزوار لكل فريق العمل (منصور 2026-11-14) */
 const tabOfTitle = t => { t = String(t||"").trim(); const hit = MAP.find(([p])=>t.startsWith(p)); return hit ? hit[1] : "other"; };
 let CUR = (()=>{ try{ return localStorage.getItem("mf-admtab") || "matches"; }catch(e){ return "matches"; } })();
 const save = v => { try{ localStorage.setItem("mf-admtab", v); }catch(e){} };

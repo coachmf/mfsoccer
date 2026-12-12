@@ -126,12 +126,10 @@ function cardHTML(a){
 }
 const skel = () => `<div class="va-skel" aria-hidden="true">${"<div></div>".repeat(2)}</div>`;
 function listHTML(){
-  const L = list(), F = AN.form;
-  const staff = F && F.isStaff() ? F.staffBarHTML() : "";
-  const join = `<section class="an-join-cta"><div><h3>أنت محلل أداء؟</h3><p>سجّل ملفك ليظهر هنا بعد مراجعة الإدارة.</p></div>
-    <a class="an-btn" href="#videos/a/join" data-va-an="join">سجّل كمحلل</a></section>`;
-  if(!L.length) return staff + (LOADED ? `<div class="va-empty"><b>لا يوجد محللون بعد</b></div>` : skel()) + join;
-  return staff + `<div class="an-grid">${L.map(cardHTML).join("")}</div>` + join;
+  /* التسجيل ليس هنا: ملف المحلل يُضاف من لوحة الإدارة (⚙) ← «المحللون» لفريق العمل فقط (analysts-form.js) */
+  const L = list();
+  if(!L.length) return LOADED ? `<div class="va-empty"><b>لا يوجد محللون بعد</b></div>` : skel();
+  return `<div class="an-grid">${L.map(cardHTML).join("")}</div>`;
 }
 
 /* ───────────── الملف الشخصي ───────────── */
@@ -197,15 +195,12 @@ function chipHTML(v){
 /* خيارات المحلل في نموذج إدارة الفيديو */
 const optionsHTML = sel => `<option value="">— بدون محلل —</option>` + list().map(a=>`<option value="${H(a.id)}"${a.id===sel?" selected":""}>${H(a.name)}</option>`).join("");
 
-/* المسارات: #videos/a (القائمة) · #videos/a/join (نموذج التسجيل) · #videos/a/review (طلبات المحللين للإدارة) · #videos/a/<id> */
+/* المسارات: #videos/a (القائمة) · #videos/a/<id> (ملف محلل) */
 function viewHTML(r){
   load();
-  const F = AN.form;
-  if(r==="join" && F) return F.joinHTML();
-  if(r==="review" && F) return F.reviewHTML();
   return !r || r==="list" ? listHTML() : profileHTML(r);
 }
 Object.assign(AN, { waNum, list, byId, of, videosOf, ageOf, listHTML, profileHTML, recHTML, viewHTML, chipHTML, optionsHTML, load, rerender, H, safe,
-  title: id => id==="join" ? "تسجيل محلل" : id==="review" ? "طلبات المحللين" : (()=>{ const a = id && id!=="list" ? byId(id) : null; return a ? a.name : "المحللون"; })(),
+  title: id => { const a = id && id!=="list" ? byId(id) : null; return a ? a.name : "المحللون"; },
   has: () => list().length > 0, _data: ANALYSTS });
 })();

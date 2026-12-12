@@ -372,7 +372,7 @@ function render(){
 const mastHTML = () => `<header class="va-mast"><div><h1>تحليل الفيديو</h1><span class="va-en">VIDEO ANALYSIS</span></div>
   ${DATA && published().length ? `<span class="va-count">${published().length} ${published().length>10||published().length<3?"فيديو":"فيديوهات"}</span>` : ""}</header>`;
 /* أقسام تحليل الفيديو: التحليلات | المحللون — تبويب المحللين يظهر ما دام فيه محلل واحد على الأقل (ومحلياً دائماً) */
-const anOn = () => !!(window.VA_AN && (VA_AN.has() || VA_AN.form || LOCAL));   /* مع نموذج التسجيل: التبويب ظاهر دائماً */
+const anOn = () => !!(window.VA_AN && (VA_AN.has() || LOCAL));
 const secHTML = () => anOn() ? `<nav class="va-sec" aria-label="أقسام تحليل الفيديو">
   <a href="#videos" data-va-an=""${!ST.an?' aria-current="page"':""}>التحليلات</a><a href="#videos/a" data-va-an="list"${ST.an?' aria-current="page"':""}>المحللون</a></nav>` : "";
 const localBar = () => `<div class="va-local"><span><b>معاينة محلية</b> — ${DATA && DATA.demo ? "فيديوهات تجريبية مربوطة بمباريات حقيقية، " : ""}محفوظة في هذا المتصفح فقط ولا تصل إلى الموقع المباشر.</span>
