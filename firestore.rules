@@ -389,5 +389,41 @@ service cloud.firestore {
                     && request.resource.data.d.size() < 1040000;
       allow delete: if isNewsStaff();
     }
+
+    // ───────────────────────── تسجيل المحللين (2026-12-12) ─────────────────────────
+    // المحلل يعبّي الاستمارة بنفسه (دخول مجهول يكفي) → analystReq/{uid} بحالة pending فقط.
+    // المراجعة والنشر للمالك أو «مدير» (isNewsStaff): يكتب analysts/{id} العامة ويغيّر الحالة.
+    // تعديل المحلل بعد الاعتماد يرجّع الطلب pending ولا يغيّر الملف المنشور ولا pubId.
+    function analystBodyOk() {
+      let d = request.resource.data;
+      return d.status == 'pending'
+          && d.name is string && d.name.size() >= 2 && d.name.size() <= 80
+          && d.photo is string && d.photo.size() < 300000
+          && d.photo.matches('^data:image/(webp|jpeg|png);base64,.*')
+          && d.get('bio', '').size() <= 300
+          && d.get('cv', []).size() <= 40
+          && d.get('places', []).size() <= 15
+          && d.get('courses', []).size() <= 15
+          && d.get('wa', '').size() <= 15
+          && !('note' in d) && !('by' in d) && !('reviewedAt' in d);
+    }
+    match /analystReq/{uid} {
+      allow read: if isNewsStaff()
+                  || (request.auth != null && request.auth.uid == uid);
+      allow create: if request.auth != null && request.auth.uid == uid
+                    && analystBodyOk()
+                    && !('pubId' in request.resource.data);
+      allow update: if isNewsStaff()
+                    || (request.auth != null && request.auth.uid == uid
+                        && analystBodyOk()
+                        && request.resource.data.get('pubId', '') == resource.data.get('pubId', ''));
+      allow delete: if isNewsStaff()
+                    || (request.auth != null && request.auth.uid == uid);
+    }
+    // الملفات المعتمدة: عامة القراءة، الكتابة للإدارة فقط
+    match /analysts/{id} {
+      allow read: if true;
+      allow write: if isNewsStaff();
+    }
   }
 }

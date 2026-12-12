@@ -347,7 +347,7 @@ function render(){
   if(!DATA){ v.innerHTML = `<div class="va">${mastHTML()}${secHTML()}<div class="va-skel" aria-hidden="true">${"<div></div>".repeat(4)}</div></div>`; store.ensure(); return; }
   /* تبويب المحللين (analysts.js): القائمة أو ملف محلل */
   const AN = window.VA_AN;
-  if(ST.an && AN){ v.innerHTML = `<div class="va va-an">${mastHTML()}${secHTML()}${ST.an==="list" ? AN.listHTML() : AN.profileHTML(ST.an)}</div>`;
+  if(ST.an && AN){ v.innerHTML = `<div class="va va-an">${mastHTML()}${secHTML()}${AN.viewHTML ? AN.viewHTML(ST.an) : ST.an==="list" ? AN.listHTML() : AN.profileHTML(ST.an)}</div>`;
     D.title = `${AN.title(ST.an)} · تحليل الفيديو | MF Soccer`; return; }
   const P = published();
   let body = "";
@@ -372,7 +372,7 @@ function render(){
 const mastHTML = () => `<header class="va-mast"><div><h1>تحليل الفيديو</h1><span class="va-en">VIDEO ANALYSIS</span></div>
   ${DATA && published().length ? `<span class="va-count">${published().length} ${published().length>10||published().length<3?"فيديو":"فيديوهات"}</span>` : ""}</header>`;
 /* أقسام تحليل الفيديو: التحليلات | المحللون — تبويب المحللين يظهر ما دام فيه محلل واحد على الأقل (ومحلياً دائماً) */
-const anOn = () => !!(window.VA_AN && (VA_AN.has() || LOCAL));
+const anOn = () => !!(window.VA_AN && (VA_AN.has() || VA_AN.form || LOCAL));   /* مع نموذج التسجيل: التبويب ظاهر دائماً */
 const secHTML = () => anOn() ? `<nav class="va-sec" aria-label="أقسام تحليل الفيديو">
   <a href="#videos" data-va-an=""${!ST.an?' aria-current="page"':""}>التحليلات</a><a href="#videos/a" data-va-an="list"${ST.an?' aria-current="page"':""}>المحللون</a></nav>` : "";
 const localBar = () => `<div class="va-local"><span><b>معاينة محلية</b> — ${DATA && DATA.demo ? "فيديوهات تجريبية مربوطة بمباريات حقيقية، " : ""}محفوظة في هذا المتصفح فقط ولا تصل إلى الموقع المباشر.</span>
@@ -821,7 +821,7 @@ function boot(){
   /* صفحة مباراة مفتوحة قبل جاهزية القسم (رابط #m/ مباشر) */
   if(D.querySelector("#mpage.on")) mpSection();
 }
-VA._h = {published, ctxOf, thumbHTML, crestImg, dFmt, mmss, PLAY};   /* لـ analysts.js */
+VA._h = {published, ctxOf, thumbHTML, crestImg, dFmt, mmss, PLAY, render};   /* لـ analysts.js */
 VA._t = {store, ST, get DATA(){ return DATA; }, openPlayer, closePlayer, forMatch, LOCAL, CATS, demoSeed, parse, mpSection};
 if(D.readyState==="loading") D.addEventListener("DOMContentLoaded", ()=>setTimeout(boot, 50)); else setTimeout(boot, 50);
 })();

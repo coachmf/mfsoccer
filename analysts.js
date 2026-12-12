@@ -47,11 +47,35 @@ try{ if(typeof I18N!=="undefined" && I18N.DICT){ const T = {
   "لا توجد تحليلات لهذا المحلل بعد":"No analysis by this analyst yet", "المحلل غير موجود":"Analyst not found", "ملف المحلل":"Analyst profile",
   "تبي تحلل لقطاتك أو تطور أداء فريقك؟":"Want your clips analysed or your team's performance improved?",
   "تواصل مع المحلل مباشرة وابدأ رحلتك في تحليل الأداء والتطوير الفني.":"Contact the analyst directly and start your performance analysis journey.",
-  "تواصل مع المحلل عبر WhatsApp":"Contact the analyst on WhatsApp" };
+  "تواصل مع المحلل عبر WhatsApp":"Contact the analyst on WhatsApp",
+  "أنت محلل أداء؟":"Are you a performance analyst?", "سجّل ملفك ليظهر هنا بعد مراجعة الإدارة.":"Register your profile. It appears here after review.",
+  "سجّل كمحلل":"Register as analyst", "تسجيل محلل":"Analyst registration", "طلبات المحللين":"Analyst requests" };
   for(const k in T) if(I18N.DICT[k]==null) I18N.DICT[k]=T[k]; } }catch(e){}
 
 /* ───────────── البيانات ───────────── */
-const list = () => ANALYSTS.filter(a=>a && a.id && a.name);
+/* مصدران: القائمة المضمّنة أعلاه + المحللون المعتمدون من نموذج التسجيل (وثائق analysts/{id} في Firestore،
+   يكتبها «مدير» عند الاعتماد — analysts-form.js). المعتمد من Firestore يغلب المضمّن عند تطابق المعرّف.
+   نسخة محلية في localStorage للعرض الفوري قبل وصول القراءة. */
+const LSK = "mf_analysts_v1";
+let REMOTE = (()=>{ try{ return JSON.parse(localStorage.getItem(LSK)||"[]") || []; }catch(e){ return []; } })();
+let LOADED = false, LOADING = false;
+const rerender = () => { if(/^#videos/.test(location.hash) && V() && V().render) safe(()=>V().render()); };
+async function load(force){
+  if(LOADING || (LOADED && !force)) return; LOADING = true;
+  try{
+    const db = await new Promise(res=>{ let n = 0; const t = () => (typeof fbDb!=="undefined" && fbDb) ? res(fbDb) : (++n > 100 ? res(null) : setTimeout(t, 300)); t(); });
+    if(!db){ LOADED = true; rerender(); return; }
+    const q = await db.collection("analysts").get();
+    REMOTE = q.docs.map(d=>Object.assign({}, d.data(), {id:d.id})).filter(a=>a.name && !a.hidden);
+    LOADED = true;
+    try{ localStorage.setItem(LSK, JSON.stringify(REMOTE)); }catch(e){}
+    rerender();
+  }catch(e){ console.warn("analysts load", e); LOADED = true; rerender(); }
+  finally{ LOADING = false; }
+}
+const list = () => { const m = new Map();
+  ANALYSTS.concat(REMOTE).forEach(a=>{ if(a && a.id && a.name) m.set(a.id, a); });
+  return [...m.values()]; };
 const byId = id => list().find(a=>a.id===id) || null;
 /* معرّفات المحللين لفيديو واحد (حقل analyst، أو analysts لفيديو اشترك فيه أكثر من محلل) */
 const of = v => { const s = new Set([].concat((v && v.analysts) || [], (v && v.analyst) || []).filter(Boolean)); return [...s]; };
@@ -100,10 +124,14 @@ function cardHTML(a){
     ${n?`<span class="an-n">${n} ${n>10||n<3?"تحليل":"تحليلات"}</span>`:""}
   </button>`;
 }
+const skel = () => `<div class="va-skel" aria-hidden="true">${"<div></div>".repeat(2)}</div>`;
 function listHTML(){
-  const L = list();
-  if(!L.length) return `<div class="va-empty"><b>لا يوجد محللون بعد</b></div>`;
-  return `<div class="an-grid">${L.map(cardHTML).join("")}</div>`;
+  const L = list(), F = AN.form;
+  const staff = F && F.isStaff() ? F.staffBarHTML() : "";
+  const join = `<section class="an-join-cta"><div><h3>أنت محلل أداء؟</h3><p>سجّل ملفك ليظهر هنا بعد مراجعة الإدارة.</p></div>
+    <a class="an-btn" href="#videos/a/join" data-va-an="join">سجّل كمحلل</a></section>`;
+  if(!L.length) return staff + (LOADED ? `<div class="va-empty"><b>لا يوجد محللون بعد</b></div>` : skel()) + join;
+  return staff + `<div class="an-grid">${L.map(cardHTML).join("")}</div>` + join;
 }
 
 /* ───────────── الملف الشخصي ───────────── */
@@ -131,8 +159,12 @@ function tileHTML(v){
 function profileHTML(id){
   const a = byId(id);
   const back = `<button type="button" class="an-back" data-va-an="list"><span aria-hidden="true">›</span>كل المحللين</button>`;
-  if(!a) return back + `<div class="va-empty"><b>المحلل غير موجود</b></div>`;
-  const L = videosOf(a.id), age = ageOf(a);
+  if(!a) return back + (LOADED ? `<div class="va-empty"><b>المحلل غير موجود</b></div>` : skel());
+  return back + recHTML(a);
+}
+/* ملف محلل من سجله مباشرة — للصفحة العامة ولمعاينة الطلب قبل الاعتماد (preview: بلا تحليلات ولا زر تواصل) */
+function recHTML(a, preview){
+  const L = preview ? [] : videosOf(a.id), age = ageOf(a);
   const matches = new Set(L.map(v=>v.matchId).filter(Boolean)).size;
   const cv = items(a.cv);
   const secs = [
@@ -140,7 +172,7 @@ function profileHTML(id){
     tlHTML("أماكن التدريب", "TRAINING & CLUBS", a.places),
     tlHTML("الدورات والشهادات", "COURSES & CERTIFICATES", [...items(a.courses), ...items(a.certs)])
   ].filter(Boolean);
-  return back + `<section class="an-pro">
+  return `<section class="an-pro">
     <div class="an-pro-av">${photo(a, "an-img")}</div>
     <div class="an-pro-tx">
       <h2>${H(a.name)}</h2>
@@ -149,10 +181,10 @@ function profileHTML(id){
       <div class="an-stats"><span><b>${L.length}</b><small>${L.length>10||L.length<3?"تحليل":"تحليلات"}</small></span><span><b>${matches}</b><small>${matches>10||matches<3?"مباراة":"مباريات"}</small></span></div>
       ${a.bio?`<p class="an-bio">${H(a.bio)}</p>`:""}
     </div></section>
-    ${contactHTML(a)}
+    ${preview ? "" : contactHTML(a)}
     ${secs.length?`<div class="an-secs">${secs.join("")}</div>`:""}
-    <section class="an-vids"><div class="va-sh"><h2>تحليلات المحلل<small>${L.length}</small></h2></div>
-      ${L.length ? `<div class="an-ig">${L.map(tileHTML).join("")}</div>` : `<div class="va-empty"><b>لا توجد تحليلات لهذا المحلل بعد</b></div>`}</section>`;
+    ${preview ? "" : `<section class="an-vids"><div class="va-sh"><h2>تحليلات المحلل<small>${L.length}</small></h2></div>
+      ${L.length ? `<div class="an-ig">${L.map(tileHTML).join("")}</div>` : `<div class="va-empty"><b>لا توجد تحليلات لهذا المحلل بعد</b></div>`}</section>`}`;
 }
 
 /* ───────────── الربط مع المشغّل ───────────── */
@@ -165,7 +197,15 @@ function chipHTML(v){
 /* خيارات المحلل في نموذج إدارة الفيديو */
 const optionsHTML = sel => `<option value="">— بدون محلل —</option>` + list().map(a=>`<option value="${H(a.id)}"${a.id===sel?" selected":""}>${H(a.name)}</option>`).join("");
 
-Object.assign(AN, { waNum, list, byId, of, videosOf, ageOf, listHTML, profileHTML, chipHTML, optionsHTML,
-  title: id => { const a = id && id!=="list" ? byId(id) : null; return a ? a.name : "المحللون"; },
+/* المسارات: #videos/a (القائمة) · #videos/a/join (نموذج التسجيل) · #videos/a/review (طلبات المحللين للإدارة) · #videos/a/<id> */
+function viewHTML(r){
+  load();
+  const F = AN.form;
+  if(r==="join" && F) return F.joinHTML();
+  if(r==="review" && F) return F.reviewHTML();
+  return !r || r==="list" ? listHTML() : profileHTML(r);
+}
+Object.assign(AN, { waNum, list, byId, of, videosOf, ageOf, listHTML, profileHTML, recHTML, viewHTML, chipHTML, optionsHTML, load, rerender, H, safe,
+  title: id => id==="join" ? "تسجيل محلل" : id==="review" ? "طلبات المحللين" : (()=>{ const a = id && id!=="list" ? byId(id) : null; return a ? a.name : "المحللون"; })(),
   has: () => list().length > 0, _data: ANALYSTS });
 })();
