@@ -4,7 +4,7 @@
 'use strict';
 
 /* رقم نسخة الصور: ارفعه عند إعادة توليد أي قصّة حتى لا يبقى المتصفح على النسخة القديمة */
-const PLAYER_PHOTOS_VER = '41';
+const PLAYER_PHOTOS_VER = '42';
 
 const PLAYER_PHOTOS = {
   // الصليبخات (17)
@@ -40,6 +40,7 @@ const PLAYER_PHOTOS = {
   'SLB|عبدالعزيز القطان': '/assets/players/slb/77',
   'SLB|عبدالله العوضي': '/assets/players/slb/17',
   'SLB|علي علاء الدين': '/assets/players/slb/93',
+  'SLB|خالد عيد': '/assets/players/slb/7',
   // الساحل (22)
   'SAH|علي جوهر': '/assets/players/sah/2',   // من ملصق النادي (الطقم الثاني)
   'SAH|فيصل عجب': '/assets/players/sah/9',   // أرسل منصور هويته 2026-09-15 (IMG_3660)
@@ -353,6 +354,7 @@ const PLAYER_PHOTOS = {
   'TDM|عبدالمحسن العجمي': '/assets/players/tdm/17',
   'TDM|سعود قاسم': '/assets/players/tdm/19',
   'TDM|نايف العازمي': '/assets/players/tdm/22',
+  'TDM|عبدالعزيز عابدين': '/assets/players/tdm/23',
   'TDM|سلمان العجمي': '/assets/players/tdm/27',
   'TDM|سانتوس': '/assets/players/tdm/29',
   'TDM|فواز الخالدي': '/assets/players/tdm/44',
