@@ -1046,9 +1046,32 @@ const CLOUD = {
   },
 
   /* نشر نتائج جولة واحدة فقط — أسرع من نشر الموسم كله */
-  async publishRound(st, gw){
+  async publishRound(st, gw, opts){
     if(!this.admin) return {ok:false, err:'النشر للمدير فقط'};
     if(await this.newerElsewhere()) return {ok:false, err:'نُشرت نسخة أحدث من جهاز مدير آخر — أعد تحميل الصفحة ثم انشر'};
+    /* منصور 2026-12-13 («امس كان فيه بونص… ليش ما انحطوا… حل المشكله»): النشر يكتب الجولة كاملة من نسخة هذا الجهاز،
+       فجهاز مدير بلا بونص (نسخته أقدم، والمزامنة التلقائية تنشر كل 4 دقائق) كان يمحو بونص الخادم. الآن: مباراة بلا بونص هنا
+       وببونص على الخادم تأخذ بونص الخادم وتُعاد إحصاءاتها قبل النشر. يُستثنى فقط ما مسحه المدير بنفسه من شاشة المباراة (opts.clearedBonus). */
+    const keep=(opts && opts.clearedBonus) || null;
+    try{
+      const lacking=st.fixtures.some(x=>x.gw===gw && x.id!==keep && !(x.bonus||[]).some(b=>b && b.name));
+      const s=lacking ? await this.race(this.round(gw).get({source:'server'})) : null;
+      /* لم نستطع قراءة الخادم ونسختنا ينقصها بونص: لا ننشر الآن (المزامنة تعيد المحاولة) بدل أن نمحو بونصاً قد يكون هناك */
+      if(lacking && (!s || !s.ok)) return {ok:false, err:'تعذّرت قراءة الجولة من الخادم — لم تُنشر حتى لا يُمحى البونص'};
+      const srv=(s && s.v && s.v.exists && s.v.data().fixtures) || [];
+      let fixed=0;
+      for(const f of st.fixtures.filter(x=>x.gw===gw)){
+        if((f.bonus||[]).some(b=>b && b.name) || f.id===keep) continue;
+        const o=srv.find(x=>x.id===f.id), ob=((o && o.bonus)||[]).filter(b=>b && b.name);
+        if(!ob.length) continue;
+        f.bonus=JSON.parse(JSON.stringify(ob));
+        if(f.stats){ for(const c in f.stats){ for(const pid in f.stats[c]){ if(st.playerGW[pid]) delete st.playerGW[pid][gw]; } } }
+        f.stats=null;
+        if(typeof genMatchStats==='function') genMatchStats(st, f);
+        fixed++;
+      }
+      if(fixed){ if(typeof finalizeGWStats==='function') finalizeGWStats(st, gw); if(typeof DB!=='undefined' && DB.save) DB.save(); console.log('publishRound: kept server bonus for', fixed, 'match(es) in gw', gw); }
+    }catch(e){ console.warn('publishRound bonus guard', e); return {ok:false, err:'تعذّر فحص البونص قبل النشر'}; }
     const fixtures = st.fixtures.filter(f=>f.gw===gw);
     const pg = {};
     for(const pid in st.playerGW){ const row=st.playerGW[pid][gw]; if(row) pg[pid]=row; }

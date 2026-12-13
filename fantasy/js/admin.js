@@ -653,7 +653,7 @@ const ADMIN = {
     /* تدقيق 2026-11-09: النتيجة/البونص تُنشر فوراً للخادم، والخادم (fantasy-gw-cron كل 5 دقائق) يحتسب الجولة ويفتح التالية —
        لا احتساب من هذه الشاشة (كان يبدأ بعد 8 ث من جهاز قد يُغلق فينقطع في منتصفه). تصحيح جولة منتهية: إعادة احتساب نقاطها فقط */
     if(typeof CLOUD!=='undefined' && CLOUD.admin){
-      CLOUD.publishRound(st, f.gw).then(r=>{
+      CLOUD.publishRound(st, f.gw, {clearedBonus: (prev.bonus.length && !(f.bonus||[]).length) ? f.id : null}).then(r=>{
         if(!r || !r.ok){ UI.toast('حُفظت على جهازك لكن تعذّر نشرها للخادم: '+((r&&r.err)||'')+' — ستُعاد تلقائياً', true); return; }
         UI.toast(g.status==='finished' ? 'نُشر التصحيح — جارٍ إعادة احتساب نقاط الجولة '+f.gw : 'نُشرت النتيجة — الخادم يحتسب الجولة تلقائياً بعد اكتمال البونص');
         if(g.status==='finished') this.refinalize(f.gw);
