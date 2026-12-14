@@ -1054,12 +1054,22 @@ const CLOUD = {
        وببونص على الخادم تأخذ بونص الخادم وتُعاد إحصاءاتها قبل النشر. يُستثنى فقط ما مسحه المدير بنفسه من شاشة المباراة (opts.clearedBonus). */
     const keep=(opts && opts.clearedBonus) || null;
     try{
-      const lacking=st.fixtures.some(x=>x.gw===gw && x.id!==keep && !(x.bonus||[]).some(b=>b && b.name));
-      const s=lacking ? await this.race(this.round(gw).get({source:'server'})) : null;
-      /* لم نستطع قراءة الخادم ونسختنا ينقصها بونص: لا ننشر الآن (المزامنة تعيد المحاولة) بدل أن نمحو بونصاً قد يكون هناك */
-      if(lacking && (!s || !s.ok)) return {ok:false, err:'تعذّرت قراءة الجولة من الخادم — لم تُنشر حتى لا يُمحى البونص'};
-      const srv=(s && s.v && s.v.exists && s.v.data().fixtures) || [];
-      let fixed=0;
+      /* منصور 2026-12-14 (تنبيه «نتيجة مباراة لم تصل للفانتسي» لكاظمة × النصر وهي منتهية): جهاز بنسخة أقدم (قراءة الموقع فشلت أو لم تتحدث)
+         كان ينشر الجولة كاملة فيرجع مباراة منتهية على الخادم إلى «قادمة». الآن تُقرأ نسخة الخادم دائماً قبل النشر:
+         مباراة منتهية هناك وغير منتهية هنا تأخذ نسخة الخادم (النتيجة والأحداث والبونص) وتُعاد إحصاءاتها. opts.allowRevert لتراجع مقصود. */
+      const s=await this.race(this.round(gw).get({source:'server'}));
+      if(!s || !s.ok) return {ok:false, err:'تعذّرت قراءة الجولة من الخادم — لم تُنشر حتى لا تُمحى نتيجة أو بونص'};
+      const srv=(s.v && s.v.exists && s.v.data().fixtures) || [];
+      let fixed=0, kept=0;
+      const done=x=>x && x.status==='F' && x.over!==false;
+      if(!(opts && opts.allowRevert)) for(const f of st.fixtures.filter(x=>x.gw===gw)){
+        const o=srv.find(x=>x.id===f.id); if(!done(o) || done(f)) continue;
+        if(f.stats){ for(const c in f.stats){ for(const pid in f.stats[c]){ if(st.playerGW[pid]) delete st.playerGW[pid][gw]; } } }
+        const id=f.id; for(const k of Object.keys(f)) delete f[k]; Object.assign(f, JSON.parse(JSON.stringify(o)), {id});
+        f.stats=null; if(typeof genMatchStats==='function') genMatchStats(st, f);
+        kept++;
+      }
+      if(kept){ if(typeof finalizeGWStats==='function') finalizeGWStats(st, gw); if(typeof DB!=='undefined' && DB.save) DB.save(); console.log('publishRound: kept server result for', kept, 'finished match(es) in gw', gw); }
       for(const f of st.fixtures.filter(x=>x.gw===gw)){
         if((f.bonus||[]).some(b=>b && b.name) || f.id===keep) continue;
         const o=srv.find(x=>x.id===f.id), ob=((o && o.bonus)||[]).filter(b=>b && b.name);
