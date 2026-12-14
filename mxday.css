@@ -96,6 +96,9 @@ html.mf[data-theme="dark"] .mxd .mxd-c{background:var(--mxd-c);border-color:var(
 .mxd-nt{margin:-4px 12px 8px;text-align:center;font-size:.68rem;font-weight:600;color:var(--mxd-tx3)}
 .mxd .mxd-meta{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 0;margin:0;padding:8px 12px 10px;border-top:1px solid var(--mxd-ln);font-size:.7rem;font-weight:600;color:var(--mxd-tx3)}
 .mxd .mxd-meta span+span::before{content:"·";margin:0 8px;opacity:.6}
+/* الحكم دائماً في سطر مستقل بالوسط وبلا نقطة قبله — كان ينكسر أحياناً لسطر ثانٍ تبدأ بنقطة (منصور 2026-12-14 «ليش جذي تناسق الحكم») */
+.mxd .mxd-meta span.rfl{flex:0 0 100%;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px}
+.mxd .mxd-meta span.rfl::before{content:none}
 .mxd .mxd-meta em{font-style:normal;color:var(--mxd-tx3);opacity:.8}
 .mxd .mxd-meta bdi{color:var(--mxd-tx2)}
 .mxd .mxd-meta .off bdi{color:var(--mxd-tx3)}
