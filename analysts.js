@@ -32,7 +32,8 @@
 "use strict";
 const ANALYSTS = [
   /* 2026-12-15 منصور: بيانات المحللين كما أرسلها، بلا إضافة */
-  { id:"yaqoub-alqais", name:"يعقوب يوسف القيس", country:"kw", nat:"الكويت", role:"محلل أداء",
+  { id:"yaqoub-alqais", name:"يعقوب يوسف القيس", photo:"/assets/analysts/yaqoub-alqais.webp", country:"kw", nat:"الكويت", role:"محلل أداء",
+    wa:"96594933220",
     places:[
       {t:"نادي الكويت — مواليد 2010", org:"المراحل السنية", year:"سنتين"},
       {t:"نادي الكويت — مواليد 2018 و2014", org:"المراحل السنية", year:"سنة"},
