@@ -21,7 +21,8 @@
      bio:"نبذة قصيرة",
      wa:"965XXXXXXXX",                     رقم واتساب المحلل بصيغة دولية (أرقام فقط بلا + أو مسافات) — لا يُعرض في الصفحة،
                                            يُبنى رابط wa.me عند الضغط فقط. بلا رقم = لا يظهر قسم التواصل
-     waMsg:"",                              رسالة افتتاحية خاصة بالمحلل (اختياري، وإلا الرسالة العامة)
+     waMsg:"",
+     ig:"username",                         حساب إنستغرام بلا @ (اختياري) — يظهر رابطاً تحت الاسم                              رسالة افتتاحية خاصة بالمحلل (اختياري، وإلا الرسالة العامة)
      cv:["فقرة", "فقرة"],                   السيرة الذاتية
      places:[{t:"", org:"", from:"", to:""}],  أماكن التدريب/العمل
      courses:[{t:"", org:"", year:""}],
@@ -30,7 +31,28 @@
 (function(){
 "use strict";
 const ANALYSTS = [
-  /* تُضاف بيانات المحللين هنا عند وصولها من منصور */
+  /* 2026-12-15 منصور: بيانات المحللين كما أرسلها، بلا إضافة */
+  { id:"yaqoub-alqais", name:"يعقوب يوسف القيس", country:"kw", nat:"الكويت", role:"محلل أداء",
+    places:[
+      {t:"نادي الكويت — مواليد 2010", org:"المراحل السنية", year:"سنتين"},
+      {t:"نادي الكويت — مواليد 2018 و2014", org:"المراحل السنية", year:"سنة"},
+      {t:"أكاديمية فاموس للصغار", org:"المراحل السنية", from:"2025", to:"حتى الآن"},
+      {t:"أكاديمية انسباير", org:"فئة الكبار", year:"سنتين"},
+      {t:"أكاديمية فاموس", org:"فئة الكبار", year:"سنتين"},
+      {t:"محلل أداء — تحت 16 سنة", org:"النادي العربي", year:"سنة"},
+      {t:"محلل أداء — تحت 15 سنة", org:"نادي التضامن", year:"سنة"},
+      {t:"محلل أداء — أكاديمية فاموس للكبار", org:"فئة الكبار", from:"2025", to:"حتى الآن"} ],
+    certs:[
+      {t:"مدرب كرة قدم مستوى (C)"},
+      {t:"محلل فني كرة قدم مستوى (B)"},
+      {t:"شهادة تحليل البرنامج الرياضي", org:"Once Sport Analyzer"} ] },
+  { id:"ahmad-alqattami", name:"أحمد القطامي", photo:"/assets/analysts/ahmad-alqattami.webp", country:"kw", nat:"الكويت", age:23,
+    wa:"96598795040", ig:"ahmedalqatami",
+    places:[
+      {t:"مساعد مدرب — مواليد 2014", org:"نادي كاظمة · قطاع البراعم"} ],
+    certs:[
+      {t:"AFC C Coaching License"},
+      {t:"Performance & Technical Analysis — Level B"} ] }
 ];
 
 const D = document;
@@ -86,6 +108,7 @@ function ageOf(a){
     if(n.getMonth()<b.getMonth() || (n.getMonth()===b.getMonth() && n.getDate()<b.getDate())) y--; return y; } }
   return a.age ? +a.age : 0;
 }
+const igName = a => { const m = String((a && a.ig) || "").trim().replace(/^@/, "").match(/^[A-Za-z0-9._]{1,30}$/); return m ? m[0] : ""; };   /* حساب إنستغرام (ig) — منصور 2026-12-15 */
 const ageTxt = n => n ? `${n} سنة` : "";
 const flag = (a, w) => a.country ? `<img class="an-flag" src="https://flagcdn.com/w80/${H(String(a.country).toLowerCase())}.png" alt="${H(a.nat||"")}" width="${w||20}" height="${Math.round((w||20)*.72)}" loading="lazy" decoding="async">` : "";
 const initials = n => (String(n||"").trim()[0] || "");   /* بلا صورة: الحرف الأول فقط إلى أن تصل صورته */
@@ -175,7 +198,7 @@ function recHTML(a, preview){
     <div class="an-pro-tx">
       <h2>${H(a.name)}</h2>
       ${a.nameEn?`<span class="an-en" dir="ltr">${H(a.nameEn)}</span>`:""}
-      <div class="an-pro-meta">${a.country||a.nat?`<span class="an-nat">${flag(a, 22)}${a.nat?`<b>${H(a.nat)}</b>`:""}</span>`:""}${age?`<span>${H(ageTxt(age))}</span>`:""}${a.role?`<span>${H(a.role)}</span>`:""}</div>
+      <div class="an-pro-meta">${a.country||a.nat?`<span class="an-nat">${flag(a, 22)}${a.nat?`<b>${H(a.nat)}</b>`:""}</span>`:""}${age?`<span>${H(ageTxt(age))}</span>`:""}${a.role?`<span>${H(a.role)}</span>`:""}${igName(a)?`<a class="an-igl" href="https://www.instagram.com/${H(igName(a))}/" target="_blank" rel="noopener" dir="ltr">@${H(igName(a))}</a>`:""}</div>
       <div class="an-stats"><span><b>${L.length}</b><small>${L.length>10||L.length<3?"تحليل":"تحليلات"}</small></span><span><b>${matches}</b><small>${matches>10||matches<3?"مباراة":"مباريات"}</small></span></div>
       ${a.bio?`<p class="an-bio">${H(a.bio)}</p>`:""}
     </div></section>
