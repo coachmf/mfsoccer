@@ -39,6 +39,20 @@ function enc(x){
 }
 /* النوع الأصلي للأرقام يُحفظ كما هو: Firestore يميّز integer/double، و enc يكتب الصحيح integer — مثل SDK المتصفح */
 
+/* حجم المستند بصيغة Firestore الرسمية (اسم الحقل+1، نص بايتاته+1، رقم 8، منطقي/فارغ 1،
+   ومسار المستند+32). الحدّ الصلب 1 ميبي: إن بلغه المستند تتوقّف كل عمليات الحفظ.
+   يُحسب هنا بلا كلفة لأن match-save يقرأ المستند كاملاً أصلاً قبل كل كتابة. */
+const DOC_LIMIT = 1048576;
+function fsSize(v){
+  if(v === null || v === undefined || typeof v === 'boolean') return 1;
+  if(typeof v === 'number') return 8;
+  if(typeof v === 'string') return Buffer.byteLength(v) + 1;
+  if(Array.isArray(v)) return v.reduce((a, x) => a + fsSize(x), 0);
+  if(typeof v === 'object') return Object.keys(v).reduce((a, k) => a + Buffer.byteLength(k) + 1 + fsSize(v[k]), 0);
+  return 1;
+}
+const docSize = (d, path) => Buffer.byteLength(path) + 1 + fsSize(d) + 32;
+
 exports.handler = async (event) => {
   if(event.httpMethod === 'OPTIONS') return { statusCode:204, headers:H, body:'' };
   if(event.httpMethod !== 'POST') return out(405, { ok:false, err:'POST فقط' });
@@ -64,6 +78,9 @@ exports.handler = async (event) => {
       const prev = (d.updated || '') + '|' + (d.updatedBy || '');
       applySlice(d, { orig: b.orig || null, slice: b.slice, squads: b.squads || null });
       d.updated = new Date().toISOString(); d.updatedBy = by;
+      /* حارس السعة: نخزّن الحجم في المستند (8 بايت) ليقرأه match-audit-cron بقناع
+         بلا تنزيل المستند كاملاً، فينبّه الإدارة قبل بلوغ الحدّ بوقت كافٍ. */
+      d.sizeB = docSize({ ...d, sizeB: 0 }, `seasons/${SEASON}`);
       const fields = {}; for(const k in d) if(d[k] !== undefined) fields[k] = enc(d[k]);
       const w = await fetch(`${DOCS}/seasons/${SEASON}?currentDocument.updateTime=${encodeURIComponent(doc.updateTime)}`,
         { method:'PATCH', headers:{ ...auth, 'Content-Type':'application/json' }, body: JSON.stringify({ fields }) });
@@ -73,7 +90,9 @@ exports.handler = async (event) => {
         const pf = {}; for(const k in pulse) pf[k] = enc(pulse[k]);
         let pulsed = false;
         try{ const pw = await fetch(`${DOCS}/seasons/pulse-${SEASON}`, { method:'PATCH', headers:{ ...auth, 'Content-Type':'application/json' }, body: JSON.stringify({ fields:pf }) }); pulsed = pw.ok; }catch(e){}
-        return out(200, { ok:true, updated:d.updated, updatedBy:by, tries, pulsed, ms: Date.now() - t0 });
+        const pct = Math.round(d.sizeB / DOC_LIMIT * 100);
+        if(pct >= 80) console.warn(`match-save: مستند الموسم ${d.sizeB} بايت = ${pct}% من الحدّ`);
+        return out(200, { ok:true, updated:d.updated, updatedBy:by, tries, pulsed, sizeB:d.sizeB, pct, ms: Date.now() - t0 });
       }
       if(w.status === 400 || w.status === 409 || w.status === 412){   /* وثيقة تغيّرت بعد قراءتنا (FAILED_PRECONDITION) — نعيد */
         const tx = (await w.text()).slice(0, 200);

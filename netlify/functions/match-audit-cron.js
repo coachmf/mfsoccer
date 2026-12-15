@@ -38,7 +38,7 @@ async function run(){
   const nz = x => String(x||'').replace(/[ىيئ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/\s+/g,'');
   const ids = {}; (root.clubs||[]).forEach(c => { if(c && c.id){ ids[nz(c.name)] = c.id; if(c.short) ids[nz(c.short)] = c.id; } });
   const idOf = new Proxy({}, { get:(_, k) => ids[nz(k)] });
-  const site = await get(`seasons/${SEASON}`, ['matches','lineups']);
+  const site = await get(`seasons/${SEASON}`, ['matches','lineups','sizeB']);
   if(!site) return { ok:true, skip:'no-season' };
   const now = Date.now(), issues = [];
   const rounds = {};
@@ -61,6 +61,17 @@ async function run(){
     if(!same && ftAge > 20*60e3) issues.push({ sig:`sync|${m.round}|${name}|${m.hg}-${m.ag}`, t:`${name}: النتيجة لم تُنشر في الفانتسي — افتح الفانتسي كمدير` });
     else if(same && ((fx.bonus||[]).filter(b => b && b.name).length < 3) && ftAge > 150*60e3) issues.push({ sig:`bonus|${m.round}|${name}`, t:`${name}: بلا بونص في الفانتسي` });
   }
+  /* حارس سعة مستند الموسم (2026-12-15): الحدّ الصلب 1 ميبي، وبلوغه يوقف كل حفظ.
+     match-save يخزّن الحجم عند كل كتابة، فنقرأه هنا بالقناع بلا تنزيل المستند.
+     تنبيه واحد عند كل عتبة (sig يحمل العتبة) فلا يتكرّر كل عشر دقائق. */
+  const sizeB = Number(site.sizeB) || 0;
+  if(sizeB){
+    const pct = Math.round(sizeB / 1048576 * 100);
+    const step = [95, 90, 85, 80].find(x => pct >= x);
+    if(step) issues.push({ sig:`size|${step}`,
+      t:`مستند الموسم بلغ ${pct}% من حدّ الميجابايت — بعده يتوقّف الحفظ. يحتاج أرشفة الجولات القديمة.` });
+  }
+
   if(!issues.length) return { ok:true, issues:0 };
 
   const log = await get('pushlog/audit'); const seen = (log && log.sent) || [];
