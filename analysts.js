@@ -82,7 +82,7 @@ const V = () => (window.VIDEOS && window.VIDEOS._h) || null;
 try{ if(typeof I18N!=="undefined" && I18N.DICT){ const T = {
   "المحللون":"Analysts", "التحليلات":"Analysis", "كل المحللين":"All analysts", "المحلل":"Analyst", "تحليلات المحلل":"Analyst's videos",
   "السيرة الذاتية":"Biography", "أماكن التدريب":"Training & clubs", "الدورات والشهادات":"Courses & certificates",
-  "تحليل":"analysis", "مباراة":"match", "مباريات":"matches", "سنة":"years",
+  "تحليل":"analysis", "تحليلان":"analyses", "تحليلات":"analyses", "مباراة":"match", "مباراتان":"matches", "مباريات":"matches", "سنة":"years",
   "لا توجد تحليلات لهذا المحلل بعد":"No analysis by this analyst yet", "المحلل غير موجود":"Analyst not found", "ملف المحلل":"Analyst profile",
   "تبي تحلل لقطاتك أو تطور أداء فريقك؟":"Want your clips analysed or your team's performance improved?",
   "تواصل مع المحلل مباشرة وابدأ رحلتك في تحليل الأداء والتطوير الفني.":"Contact the analyst directly and start your performance analysis journey.",
@@ -126,6 +126,9 @@ function ageOf(a){
   return a.age ? +a.age : 0;
 }
 const igName = a => { const m = String((a && a.ig) || "").trim().replace(/^@/, "").match(/^[A-Za-z0-9._]{1,30}$/); return m ? m[0] : ""; };   /* حساب إنستغرام (ig) — منصور 2026-12-15 */
+/* صيغة المعدود: 1 و11+ مفرد، 2 مثنى، 3–10 جمع — «2 تحليلان» لا «2 تحليل» (منصور 2026-12-15) */
+const cnt = (n, one, two, many) => n===2 ? two : (n>=3 && n<=10) ? many : one;
+const nAn = n => cnt(n, "تحليل", "تحليلان", "تحليلات"), nMt = n => cnt(n, "مباراة", "مباراتان", "مباريات");
 const ageTxt = n => n ? `${n} سنة` : "";
 const flag = (a, w) => a.country ? `<img class="an-flag" src="https://flagcdn.com/w80/${H(String(a.country).toLowerCase())}.png" alt="${H(a.nat||"")}" width="${w||20}" height="${Math.round((w||20)*.72)}" loading="lazy" decoding="async">` : "";
 const initials = n => (String(n||"").trim()[0] || "");   /* بلا صورة: الحرف الأول فقط إلى أن تصل صورته */
@@ -162,7 +165,7 @@ function cardHTML(a){
     <span class="an-av">${photo(a, "an-img")}</span>
     <span class="an-nm"><b>${H(a.name)}</b>${flag(a, 20)}</span>
     ${age?`<span class="an-age">${H(ageTxt(age))}</span>`:""}
-    ${n?`<span class="an-n">${n} ${n>10||n<3?"تحليل":"تحليلات"}</span>`:""}
+    ${n?`<span class="an-n">${n} ${nAn(n)}</span>`:""}
   </button>`;
 }
 const skel = () => `<div class="va-skel" aria-hidden="true">${"<div></div>".repeat(2)}</div>`;
@@ -217,7 +220,7 @@ function recHTML(a, preview){
       <h2>${H(a.name)}</h2>
       ${a.nameEn?`<span class="an-en" dir="ltr">${H(a.nameEn)}</span>`:""}
       <div class="an-pro-meta">${a.country||a.nat?`<span class="an-nat">${flag(a, 22)}${a.nat?`<b>${H(a.nat)}</b>`:""}</span>`:""}${age?`<span>${H(ageTxt(age))}</span>`:""}${a.role?`<span>${H(a.role)}</span>`:""}${igName(a)?`<a class="an-igl" href="https://www.instagram.com/${H(igName(a))}/" target="_blank" rel="noopener" dir="ltr">@${H(igName(a))}</a>`:""}</div>
-      <div class="an-stats"><span><b>${L.length}</b><small>${L.length>10||L.length<3?"تحليل":"تحليلات"}</small></span><span><b>${matches}</b><small>${matches>10||matches<3?"مباراة":"مباريات"}</small></span></div>
+      <div class="an-stats"><span><b>${L.length}</b><small>${nAn(L.length)}</small></span><span><b>${matches}</b><small>${nMt(matches)}</small></span></div>
       ${a.bio?`<p class="an-bio">${H(a.bio)}</p>`:""}
     </div></section>
     ${preview ? "" : contactHTML(a)}
