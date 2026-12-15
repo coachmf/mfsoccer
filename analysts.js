@@ -127,16 +127,17 @@ function contactHTML(a){
   return `<section class="an-ct" aria-label="التواصل مع المحلل">
     <div class="an-ct-tx"><h3>تبي تحلل لقطاتك أو تطور أداء فريقك؟</h3>
       <p>تواصل مع المحلل مباشرة وابدأ رحلتك في تحليل الأداء والتطوير الفني.</p></div>
-    <button type="button" class="an-ct-b" data-an-wa="${H(a.id)}"><span class="an-ct-ic" aria-hidden="true">${waIcon()}</span><span>تواصل مع المحلل عبر WhatsApp</span></button>
+    <a class="an-ct-b" href="#" target="_blank" rel="noopener" data-an-wa="${H(a.id)}"><span class="an-ct-ic" aria-hidden="true">${waIcon()}</span><span>تواصل مع المحلل عبر WhatsApp</span></a>
   </section>`;
 }
+/* رابط حقيقي (<a target=_blank>) مثل «اقتراحاتكم»: تطبيق iOS يفتح الروابط الخارجية منه، أما window.open من الكود
+   فكان لا يفتح شيئاً داخل التطبيق (منصور 2026-12-15). العنوان يُكتب في الرابط لحظة الضغط فقط ثم يُكمل المتصفح الفتح. */
 D.addEventListener("click", e=>{
   const b = e.target.closest && e.target.closest("[data-an-wa]"); if(!b) return;
-  const a = byId(b.dataset.anWa), n = waNum(a); if(!n) return;
-  e.preventDefault();
-  const url = `https://wa.me/${n}?text=${encodeURIComponent((a.waMsg && String(a.waMsg).trim()) || WA_DEF_MSG)}`;
-  const w = window.open(url, "_blank", "noopener"); if(!w) location.href = url;
-});
+  const a = byId(b.dataset.anWa), n = waNum(a); if(!n){ e.preventDefault(); return; }
+  b.href = `https://wa.me/${n}?text=${encodeURIComponent((a.waMsg && String(a.waMsg).trim()) || WA_DEF_MSG)}`;
+  setTimeout(()=>{ b.setAttribute("href", "#"); }, 1500);
+}, true);
 
 /* ───────────── القائمة ───────────── */
 function cardHTML(a){

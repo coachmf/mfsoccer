@@ -115,6 +115,7 @@
   background:#1FAF55;color:#fff;font:800 .95rem var(--mf-f,inherit);white-space:nowrap;box-shadow:0 8px 20px rgba(31,175,85,.25);transition:transform .2s var(--mf-ease,ease),background .2s}
 .an-ct-b:hover{background:#199A4A;transform:translateY(-1px)}
 .an-ct-b:active{transform:scale(.98)}
+.an-ct-b,.an-ct-b:visited{text-decoration:none;color:#fff}
 .an-ct-ic{display:inline-grid;place-items:center;width:22px;height:22px}
 .an-ct-ic svg{width:22px;height:22px;fill:currentColor}
 @media (min-width:760px){ .an-ct{flex-direction:row;justify-content:space-between;text-align:start;padding:24px 30px;gap:24px} }
