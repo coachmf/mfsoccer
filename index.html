@@ -6624,7 +6624,7 @@ function loadFantAbs(){
   });
   return FANT_ABS_P;
 }
-const fantAbsApplies = m => { if(!m) return false; if(isUpcoming(m) || LIVE_PHASES.includes(m.status)) return true;
+const fantAbsApplies = m => { if(!m) return false; if(isUpcoming(m) || (LIVE_PHASES.includes(m.status) && !staleLive(m))) return true;
   const k=kickoffTS(m); return k!==null && Date.now()-k < 3*24*60*60*1000; };
 /* حالة الفانتسي وحدها (مصاب/موقوف/غير متوفر) أو "" */
 function fantWhy(m, club, name){
@@ -8811,7 +8811,7 @@ function clubMatchItems(c){
   const out=[];
   (ALL?.matches||[]).forEach(m=>{
     if((m.home!==c && m.away!==c) || PREV_COMPS.includes(compOf(m))) return;
-    const h=m.home===c, comp=compOf(m), live=LIVE_PHASES.includes(m.status), up=!live && isUpcoming(m);
+    const h=m.home===c, comp=compOf(m), live=LIVE_PHASES.includes(m.status) && !staleLive(m), up=!live && isUpcoming(m);   /* مرحلة جارية عالقة = انتهت (منصور 2026-12-15: كاظمة×النصر ج11 بقيت «مباشر» فطاحت من الفورمة) */
     out.push({cat:comp==="الدوري"?"lg":"cup", comp, rd:rndLabel(m), d:m.date||"", ts:kickoffTS(m)||0, time:normTime(m.time)||"",
       h, opp:{t:"club", n:h?m.away:m.home}, gf:h?+m.hg:+m.ag, ga:h?+m.ag:+m.hg, up, live, k:matchKey(m)});
   });
@@ -11217,7 +11217,7 @@ function matchWindowNow(){
     /* تلميح للإقلاع القادم: مواعيد مباريات اليوم، فيُطلب أول فتح للموقع في وقت مباراة لقطةً طازجة (منصور 2026-11-26: «وقتها باديه إلا لمن سويت ريفرش») */
     try{ const H={}; (ALL.matches||[]).forEach(m=>{ const t=String(m.time||""); if(m.date>=iso && /^\d{2}:\d{2}/.test(t)) (H[m.date]=H[m.date]||[]).push(t.slice(0,5)); });
       localStorage.setItem("mf-mday", JSON.stringify(H)); }catch(e){}   /* {تاريخ: [مواعيد]} لليوم وما بعده — يكفي لأول فتح في يوم مباراة */
-    if((ALL.matches||[]).some(m=>LIVE_PHASES.includes(m.status) || (m.date===iso && near(m.time)))) return true;
+    if((ALL.matches||[]).some(m=>(LIVE_PHASES.includes(m.status) && !staleLive(m)) || (m.date===iso && near(m.time)))) return true;
     if(window.EXT && EXT.today && (EXT.today(iso)||[]).some(m=>near(m && m.time))) return true;
     if(window.DIV1 && DIV1.todayRows && DIV1.todayRows(iso)) return true;
   }catch(e){}
