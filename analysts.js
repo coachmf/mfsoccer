@@ -47,7 +47,7 @@ const ANALYSTS = [
       {t:"مدرب كرة قدم مستوى (C)"},
       {t:"محلل فني كرة قدم مستوى (B)"},
       {t:"شهادة تحليل البرنامج الرياضي", org:"Once Sport Analyzer"} ] },
-  { id:"ahmad-alqattami", name:"أحمد القطامي", photo:"/assets/analysts/ahmad-alqattami.webp", country:"kw", nat:"الكويت", age:23,
+  { id:"ahmad-alqattami", name:"أحمد القطامي", photo:"/assets/analysts/ahmad-alqattami.webp?v=2", country:"kw", nat:"الكويت", age:23,
     wa:"96598795040", ig:"ahmedalqatami",
     places:[
       {t:"مساعد مدرب — مواليد 2014", org:"نادي كاظمة · قطاع البراعم"} ],
