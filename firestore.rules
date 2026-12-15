@@ -196,7 +196,9 @@ service cloud.firestore {
       // Fixtures and per-player match stats, one document per gameweek.
       match /rounds/{gw} {
         allow read:  if true;
-        allow write: if isFanAdmin();
+        // 2026-12-15: only current fantasy code (cv >= 2: transactional publish that keeps server bonus);
+        // old cached clients were wiping GW11 bonuses. The server cron uses the service account (rules don't apply).
+        allow write: if isFanAdmin() && request.resource.data.get('cv', 0) >= 2;
       }
 
       // Managers. Public read so the leaderboard can be built.

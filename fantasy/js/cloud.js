@@ -120,6 +120,9 @@ const CLOUD = {
   managers(){ return this.root().collection('managers'); },
   leaguesCol(){ return this.root().collection('leagues'); },
   round(gw){ return this.root().collection('rounds').doc(String(gw)); },
+  /* نسخة كاتب الجولات (منصور 2026-12-15): قاعدة Firestore ترفض كتابة rounds/<gw> بلا cv>=2 — فجهاز مدير بنسخة قديمة مخزّنة
+     (بلا حماية البونص) لا يستطيع محو بونص الخادم. ارفعه فقط مع تغيير يستلزم حجب الأجهزة القديمة. */
+  ROUND_CV: 2,
   playersDoc(){ return this.root().collection('meta').doc('players'); },
   liveDoc(){ return this.root().collection('meta').doc('live'); },
   ownDoc(){ return this.root().collection('meta').doc('own'); },
@@ -1037,7 +1040,7 @@ const CLOUD = {
       const pg = {};
       for(const pid in st.playerGW){ const row=st.playerGW[pid][gw]; if(row) pg[pid]=row; }
       // جولة بلا مباريات تُنشر فارغة صراحةً حتى لا يبقى على الخادم جدول قديم مولَّد
-      const rr = await this.race(this.round(gw).set({fixtures: byGW[gw]||[], playerGW: pg, updated: meta.updated}));
+      const rr = await this.race(this.round(gw).set({fixtures: byGW[gw]||[], playerGW: pg, updated: meta.updated, cv:this.ROUND_CV}));
       if(!rr.ok) return {ok:false, err:`تعذّر نشر الجولة ${gw}`};
     }
     const lk = await this.publishLock(st);
@@ -1053,6 +1056,7 @@ const CLOUD = {
        فجهاز مدير بلا بونص (نسخته أقدم، والمزامنة التلقائية تنشر كل 4 دقائق) كان يمحو بونص الخادم. الآن: مباراة بلا بونص هنا
        وببونص على الخادم تأخذ بونص الخادم وتُعاد إحصاءاتها قبل النشر. يُستثنى فقط ما مسحه المدير بنفسه من شاشة المباراة (opts.clearedBonus). */
     const keep=(opts && opts.clearedBonus) || null;
+    let srvUpdated=null;
     try{
       /* منصور 2026-12-14 (تنبيه «نتيجة مباراة لم تصل للفانتسي» لكاظمة × النصر وهي منتهية): جهاز بنسخة أقدم (قراءة الموقع فشلت أو لم تتحدث)
          كان ينشر الجولة كاملة فيرجع مباراة منتهية على الخادم إلى «قادمة». الآن تُقرأ نسخة الخادم دائماً قبل النشر:
@@ -1060,6 +1064,7 @@ const CLOUD = {
       const s=await this.race(this.round(gw).get({source:'server'}));
       if(!s || !s.ok) return {ok:false, err:'تعذّرت قراءة الجولة من الخادم — لم تُنشر حتى لا تُمحى نتيجة أو بونص'};
       const srv=(s.v && s.v.exists && s.v.data().fixtures) || [];
+      srvUpdated=(s.v && s.v.exists && s.v.data().updated) || null;
       let fixed=0, kept=0;
       const done=x=>x && x.status==='F' && x.over!==false;
       if(!(opts && opts.allowRevert)) for(const f of st.fixtures.filter(x=>x.gw===gw)){
@@ -1086,8 +1091,17 @@ const CLOUD = {
     const pg = {};
     for(const pid in st.playerGW){ const row=st.playerGW[pid][gw]; if(row) pg[pid]=row; }
     const now = new Date().toISOString();
-    let r = await this.race(this.round(gw).set({fixtures, playerGW:pg, updated:now}));
-    if(!r.ok) return {ok:false, err:'تعذّر نشر الجولة'};
+    /* منصور 2026-12-15 (تنبيه «بلا بونص» لكل مباريات الجولة 11 ثالث مرة): set() العادية إن طالت مهلتها تبقى في طابور Firestore على الجهاز
+       وتصل الخادم بعد دقائق فتكتب نسخة قديمة فوق بونص أُدخل في الأثناء (نُشرت 05:02 ووصلت 05:10). الآن معاملة: تُقرأ الجولة على الخادم
+       لحظة الكتابة ولا تُكتب إلا إن لم تتغيّر منذ فحص البونص أعلاه (حقل updated)؛ المعاملة لا تُخزَّن في طابور، فإما الآن أو لا شيء. */
+    const ref=this.round(gw);
+    let r = await this.race(this.db.runTransaction(async tx=>{
+      const c=await tx.get(ref);
+      const u=(c.exists && c.data().updated) || null;
+      if(u!==srvUpdated){ const e=new Error('round changed'); e.changed=true; throw e; }
+      tx.set(ref, {fixtures, playerGW:pg, updated:now, cv:this.ROUND_CV});
+    }), 30000);
+    if(!r.ok) return {ok:false, err: r.err && r.err.changed ? 'تغيّرت الجولة على الخادم أثناء النشر — أعد التحميل ثم انشر' : 'تعذّر نشر الجولة'};
     r = await this.race(this.root().set({gws:st.gws, currentGW:st.currentGW, updated:now}, {merge:true}));
     if(r.ok) this.markPublished(st, now);
     if(!r.ok) return {ok:false, err:'نُشرت المباريات لكن تعذّر تحديث حالة الجولات'};
