@@ -70,6 +70,15 @@ const ANALYSTS = [
       {t:"Performance and Technical Analysis in Football Diploma (Level C)", org:"الاتحاد الكويتي لكرة القدم", year:"2026"},
       {t:"Performance and Technical Analysis in Football Diploma (Level B)", org:"الاتحاد الكويتي لكرة القدم · شهادة حضور", year:"2026"},
       {t:"Match Analysis with Once Sport", org:"Once Sport · بالتعاون مع الاتحاد البحريني لكرة القدم", year:"2026"} ] }
+,
+  /* 2026-12-16 منصور: كما أرسلها في واتساب، بلا إضافة */
+  { id:"abdullah-awad", name:"عبدالله عواد", photo:"/assets/analysts/abdullah-awad.webp", age:34, wa:"96566939883",
+    places:[
+      {t:"مدرب — فوق 17 سنة", org:"أكاديمية النهضة", to:"حالياً"},
+      {t:"مدرب — تحت 12 سنة", org:"أكاديمية سبورتي"} ],
+    certs:[
+      {t:"دورة تدريب (C)"},
+      {t:"دورة التحليل الفني والأداء (B)"} ] }
 ];
 
 const D = document;
