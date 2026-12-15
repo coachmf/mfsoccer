@@ -53,7 +53,23 @@ const ANALYSTS = [
       {t:"مساعد مدرب — مواليد 2014", org:"نادي كاظمة · قطاع البراعم"} ],
     certs:[
       {t:"AFC C Coaching License"},
-      {t:"Performance & Technical Analysis — Level B"} ] }
+      {t:"Performance & Technical Analysis — Level B"} ] },
+  /* 2026-12-15 منصور: من سيرته الذاتية (PDF) — كويتي */
+  { id:"abdulrahman-alshuaib", name:"عبدالرحمن علي الشعيب", nameEn:"Abdulrahman Ali Alshuaib", photo:"/assets/analysts/abdulrahman-alshuaib.webp",
+    country:"kw", nat:"الكويت", born:"1995-07-21", wa:"96550448474", role:"محلل نادي النصر · الفريق الأول",
+    bio:"أمتلك شغفاً كبيراً بتطوير اللاعبين وصقل مهاراتهم الفنية والبدنية وفق أسس تدريبية حديثة، وأؤمن بأهمية بناء شخصية اللاعب إلى جانب تطوير مستواه داخل الملعب.",
+    cv:["المؤهل العلمي: بكالوريوس إدارة موارد بشرية."],
+    places:[
+      {t:"محلل — الفريق الأول", org:"نادي النصر", to:"حالياً"},
+      {t:"معايشة مواليد 2014", org:"نادي كاظمة"},
+      {t:"معايشة مواليد 2016", org:"نادي اليرموك"},
+      {t:"مدرب", org:"أكاديمية سبارك لكرة القدم"},
+      {t:"مدرب في دوري الوزارات", org:"فريق الهيئة العامة لشؤون القصر"} ],
+    certs:[
+      {t:"AFC C Diploma", org:"الاتحاد الكويتي لكرة القدم", year:"2026"},
+      {t:"Performance and Technical Analysis in Football Diploma (Level C)", org:"الاتحاد الكويتي لكرة القدم", year:"2026"},
+      {t:"Performance and Technical Analysis in Football Diploma (Level B)", org:"الاتحاد الكويتي لكرة القدم · شهادة حضور", year:"2026"},
+      {t:"Match Analysis with Once Sport", org:"Once Sport · بالتعاون مع الاتحاد البحريني لكرة القدم", year:"2026"} ] }
 ];
 
 const D = document;
