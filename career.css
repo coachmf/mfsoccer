@@ -6,7 +6,7 @@
 [data-theme="light"] .pp-tabs{background:#fff;border-color:var(--line2,#dfe4ec)}
 [data-theme="light"] .pp-tabs button[aria-selected="true"]{background:#0B1736;color:#F5E2A8}
 .pp-pane[hidden]{display:none!important}
-.pp-pane.cr{padding:14px 16px 26px;animation:crIn .25s ease}
+.pp-pane.cr{padding:14px 16px 26px}
 @keyframes crIn{from{opacity:0}to{opacity:1}}
 
 /* ملخص المسيرة */
@@ -42,7 +42,8 @@
 .cr-tag.hf{background:rgba(231,208,147,.12);color:#E7D093;border:1px solid rgba(231,208,147,.4)}
 [data-theme="light"] .cr-tag.hf{color:#8a6d2b;border-color:rgba(138,109,43,.45)}
 .cr-club{grid-area:club;display:flex;align-items:center;gap:10px;min-width:0}
-.cr-club .crest{width:38px;height:38px;flex:none}
+.cr-club .crest{width:38px;height:38px;flex:none;-webkit-transform:translateZ(0);transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.cr-club .crest img,.cr-flag img{-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .cr-flag{width:38px;height:38px;flex:none;border-radius:10px;display:grid;place-items:center;overflow:hidden;background:rgba(255,255,255,.08)}
 .cr-flag img{width:30px;height:auto;border-radius:3px}
 .cr-flag b{font:800 .8rem/1 var(--display,inherit);color:var(--mist,#8FA6C4)}

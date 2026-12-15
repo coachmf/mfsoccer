@@ -248,6 +248,24 @@
 
   window.CAREER = { rowsOf, build, tidy, summary, html, editorHTML, readEditor };
 
+  /* سفاري iOS (والتطبيق) أحياناً ما يرسم شعارات الأندية، أو يرسم نصها، داخل اللوحة اللي كانت hidden ثم ظهرت
+     (منصور 12-15: فيصل عجب — العربي/التضامن/القادسية فاضية والساحل نصه). العلاج: بعد ما تظهر اللوحة نعيد بناءها بعقد جديدة
+     (الصور صارت بالكاش فتنرسم فوراً)، ثم مرة ثانية بعد فك ترميز كل الصور، ونعيد ربط أي صورة ما تحمّلت */
+  function freshPaint(pane) {
+    const n = pane.dataset.n, c = pane.dataset.c;
+    if (!n || pane.querySelector(".cr-ed")) return;
+    const rebuild = () => { if (!pane.isConnected || pane.hidden || pane.querySelector(".cr-ed")) return; const y = pane.closest(".pprof-sheet"), st = y ? y.scrollTop : 0; pane.innerHTML = html(n, c); if (y) y.scrollTop = st; fixImgs(pane); };
+    requestAnimationFrame(() => requestAnimationFrame(rebuild));
+    const imgs = [...pane.querySelectorAll("img")];
+    Promise.all(imgs.map(i => (i.decode ? i.decode() : Promise.resolve()).catch(() => {}))).then(() => setTimeout(rebuild, 60));
+  }
+  function fixImgs(pane) {
+    pane.querySelectorAll("img").forEach(i => {
+      if (i.complete && i.naturalWidth) return;
+      i.addEventListener("error", () => { if (i.dataset.rt) return; i.dataset.rt = 1; const u = i.getAttribute("src"); i.src = u + (u.includes("?") ? "&" : "?") + "r=" + Date.now(); }, { once: true });
+    });
+  }
+
   /* ───── التبويب داخل ملف اللاعب ───── */
   let TAB = "stats";
   if (typeof playerProfileHTML === "function") {
@@ -264,6 +282,19 @@
       } catch (e) { return h; }
     };
   }
+  /* لو انفتح الملف والتبويب «المسيرة» محدد أصلاً (إعادة رسم الملف) */
+  /* وصورة اللاعب وشعار ناديه فوق نفس المشكلة: بعد فك الترميز نبدّل كل صورة بنسخة جديدة منها (ترتسم من الكاش) */
+  function freshSheet(sh) {
+    const imgs = [...sh.querySelectorAll(".pprof-hero img")];
+    Promise.all(imgs.map(i => (i.decode ? i.decode() : Promise.resolve()).catch(() => {}))).then(() => requestAnimationFrame(() => {
+      imgs.forEach(i => { if (i.isConnected && i.complete && i.naturalWidth) i.replaceWith(i.cloneNode(true)); });
+    }));
+  }
+  new MutationObserver(() => {
+    const sh = document.querySelector(".pprof-sheet:not([data-fp])"); if (sh) { sh.dataset.fp = 1; freshSheet(sh); }
+    if (TAB !== "career") return; const pane = document.querySelector(".pprof-sheet .pp-pane.cr:not([hidden]):not([data-fp])"); if (pane) { pane.dataset.fp = 1; freshPaint(pane); }
+  })
+    .observe(document.documentElement, { childList: true, subtree: true });
   document.addEventListener("click", e => {
     const ed = e.target.closest && e.target.closest("[data-cred],[data-cradd],[data-crdel],[data-crsave],[data-crcancel],[data-crreset]");
     if (ed) {
@@ -287,7 +318,7 @@
       const sh = t.closest(".pprof-sheet"); if (!sh) return;
       sh.querySelectorAll("[data-pptab]").forEach(b => b.setAttribute("aria-selected", String(b === t)));
       sh.querySelectorAll(".pp-pane").forEach(p => { p.hidden = p.dataset.pane !== TAB; });
-      if (TAB === "career") sh.querySelectorAll(".pp-pane.cr img").forEach(i => { try { i.decode && i.decode().catch(() => {}); } catch (e) {} });
+      if (TAB === "career") { const pane = sh.querySelector(".pp-pane.cr"); if (pane) freshPaint(pane); }
       return;
     }
     const c = e.target.closest && e.target.closest(".cr-card");
