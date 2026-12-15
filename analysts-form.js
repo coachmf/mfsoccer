@@ -2,10 +2,13 @@
    تسجيل المحللين — نموذج يعبّيه المحلل بنفسه + مراجعة الإدارة (فهد الفيلكاوي 2026-12-12:
    «خلها مثل استمارة تسجيل المحلل يعبيها وتنرفع بعد مراجعة»)
 
-   المكان: لوحة الإدارة (⚙) ← تبويب «المحللون» ← قسم «ملف المحلل» (منصور 2026-12-12: «مو أي أحد يسجل كمحلل،
-   بس اللي مسجلين كمحرر، ومن الإعدادات يقدرون يضيفون»). لا رابط عام ولا دخول مجهول.
-     ملفي: لكل عضو في فريق العمل (المالك، «مدير»، محرر «المباريات فقط») — طلبه في analystReq/{uid} بحسابه.
-     طلبات المحللين: تحته للمالك و«مدير» فقط (نفس صلاحية الأخبار isNewsStaff).
+   مكانان:
+     1) لوحة الإدارة (⚙) ← تبويب «المحللون» ← «ملف المحلل»: لكل عضو في فريق العمل بحسابه (منصور 2026-12-12).
+        وتحته «طلبات المحللين» للمالك و«مدير» فقط (نفس صلاحية الأخبار isNewsStaff).
+     2) استمارة عامة #videos/a/join (منصور 2026-12-15: «حتى الي مو معانا بفريق العمل يقدر يقدم طلب استماره …
+        يحط شهادته كصوره و صورته و معلوماته و احنا نقبل او نرفض»): بلا حساب — دخول مجهول عند الإرسال فقط،
+        صور الشهادات (1–3) إلزامية وواتساب إلزامي. صور الشهادات تبقى في الطلب للإدارة فقط ولا تُنشر.
+     الطلب في analystReq/{uid}؛ يرجع المتقدّم لنفس الرابط من نفس الجهاز ليرى حالته أو يعدّله.
 
    الدورة: المحلل يرسل → status "pending" → المدير يعاين الملف كما سيظهر ثم «اعتماد ونشر»
    (يكتب analysts/{id} العامة ويصير الطلب "approved" مع pubId) أو «رفض» مع سبب.
@@ -46,10 +49,13 @@ const isStaff = () => { if(window.__AF_TEST) return window.__AF_TEST!=="editor";
   return isEditorAny() && !mo; };
 const dbReady = () => new Promise((res, rej)=>{ let n = 0; const t = () => (typeof fbDb!=="undefined" && fbDb) ? res(fbDb) : (++n > 60 ? rej(new Error("تعذّر الاتصال بالخادم")) : setTimeout(t, 250)); t(); });
 const curUser = () => safe(()=> typeof fbAuth!=="undefined" && fbAuth && fbAuth.currentUser) || null;
+/* الاستمارة العامة: أي زائر — حسابه الحالي إن وُجد (مشجّع)، وإلا دخول مجهول عند الإرسال فقط */
+const isJoin = () => /^#videos\/a\/join\b/.test(location.hash) && !D.getElementById("anAdmin");
 async function ensureUser(){
   await dbReady();
-  const u = curUser(); if(!u || !isEditorAny()) throw new Error("ملف المحلل لفريق العمل فقط — سجّل دخولك بحساب المحرر");
-  return u;
+  const u = curUser(); if(u) return u;
+  if(isEditorAny()) throw new Error("سجّل دخولك بحساب المحرر");
+  const c = await fbAuth.signInAnonymously(); return c.user;
 }
 const errMsg = e => { const c = e && e.code || "";
   if(/permission-denied/.test(c)) return "لا توجد صلاحية للحفظ" + (isStaff() ? " — تأكد أن قواعد analystReq/analysts منشورة في Firebase" : "");
@@ -61,7 +67,8 @@ const say = (m, k) => { if(typeof toast==="function") safe(()=>toast(m, k)); };
 /* ───────────── حالة النموذج ───────────── */
 const blankRow = k => k==="places" ? {org:"", t:"", from:"", to:""} : {t:"", org:"", year:""};
 const blank = () => ({name:"", nameEn:"", photo:"", country:"kw", born:"", role:"محلل أداء", bio:"", cv:"", wa:"",
-  places:[blankRow("places")], courses:[blankRow("courses")], ok:false});
+  places:[blankRow("places")], courses:[blankRow("courses")], certImgs:[], ok:false});
+const CERT_MAX = 3;
 const ME = {uid:"", req:null, loaded:false, loading:false, err:"", edit:false, busy:false, msg:"", draft:blank()};
 
 function fromReq(r){
@@ -70,6 +77,7 @@ function fromReq(r){
   d.cv = (r.cv||[]).join("\n\n");
   d.places = (r.places||[]).length ? r.places.map(x=>Object.assign(blankRow("places"), x)) : [blankRow("places")];
   d.courses = (r.courses||[]).length ? r.courses.map(x=>Object.assign(blankRow("courses"), x)) : [blankRow("courses")];
+  d.certImgs = (r.certImgs||[]).slice(0, CERT_MAX);
   d.ok = true; return d;
 }
 async function loadMine(){
@@ -123,8 +131,13 @@ function formHTML(){
     </section>
     <section class="anf-sec"><h3>أماكن التدريب<small>TRAINING &amp; CLUBS</small></h3>${rowsHTML("places")}</section>
     <section class="anf-sec"><h3>الدورات والشهادات<small>COURSES &amp; CERTIFICATES</small></h3>${rowsHTML("courses")}</section>
+    <section class="anf-sec"><h3>صور الشهادات${isJoin()?`<i class="anf-req" aria-hidden="true">*</i>`:""}<small>CERTIFICATE PHOTOS</small></h3>
+      <p class="anf-intro">صورة واضحة لكل شهادة (حتى ${CERT_MAX}). تراها الإدارة فقط للتحقق، ولا تُنشر في ملفك.</p>
+      <div class="anf-certs">${(d.certImgs||[]).map((c,i)=>`<figure class="anf-cert"><img src="${H(c)}" alt="شهادة ${i+1}"><button type="button" class="anf-x" data-af-cdel="${i}">حذف</button></figure>`).join("")}
+        ${(d.certImgs||[]).length<CERT_MAX?`<label class="anf-cert anf-cert-add"><span>إضافة صورة شهادة</span><input type="file" accept="image/jpeg,image/png,image/webp" data-af-cert hidden></label>`:""}</div>
+    </section>
     <section class="anf-sec"><h3>التواصل<small>CONTACT</small></h3>
-      ${fld("رقم واتساب", inp("wa", d.wa, `type="tel" inputmode="tel" dir="ltr" maxlength="20" placeholder="965XXXXXXXX"`), "مع رمز الدولة. لا يُكتب الرقم في الصفحة — يظهر زر «تواصل مع المحلل» فقط")}
+      ${fld("رقم واتساب", inp("wa", d.wa, `type="tel" inputmode="tel" dir="ltr" maxlength="20" placeholder="965XXXXXXXX"`), isJoin() ? "مع رمز الدولة — للتواصل معك بخصوص طلبك. لا يُكتب الرقم في الصفحة" : "مع رمز الدولة. لا يُكتب الرقم في الصفحة — يظهر زر «تواصل مع المحلل» فقط", isJoin())}
     </section>
     <label class="anf-ok"><input type="checkbox" data-af="ok"${d.ok?" checked":""}><span>أوافق على عرض هذه البيانات في ملفي العام على MF Soccer بعد مراجعة الإدارة.</span></label>
     ${ME.msg?`<p class="anf-err" role="alert">${H(ME.msg)}</p>`:""}
@@ -157,6 +170,16 @@ function myHTML(){
   if(ME.loading) return head + `<div class="va-skel" aria-hidden="true"><div></div></div>`;
   return (ME.req && !ME.edit ? "" : head) + (ME.req && !ME.edit ? statusHTML() : formHTML());
 }
+/* الاستمارة العامة — #videos/a/join داخل «تحليل الفيديو ← المحللون» */
+function joinHTML(){
+  if(curUser() && (!ME.loaded || ME.uid!==curUser().uid)) loadMine();
+  const back = `<button type="button" class="an-back" data-va-an="list"><span aria-hidden="true">›</span>كل المحللين</button>`;
+  const head = `<header class="anf-hd"><h2>طلب الانضمام كمحلل</h2><p>عبّئ بياناتك وأرفق صور شهاداتك. بعد مراجعة الإدارة يظهر ملفك في قائمة المحللين، وسنتواصل معك على واتساب.</p></header>`;
+  if(ME.loading) return back + head + `<div class="va-skel" aria-hidden="true"><div></div></div>`;
+  return back + head + (ME.req && !ME.edit ? statusHTML() : formHTML());
+}
+/* دعوة الانضمام في قائمة المحللين */
+const ctaHTML = () => `<a class="anf-cta" href="#videos/a/join" data-va-an="join"><span><b>أنت محلل أداء؟</b><small>قدّم طلب انضمام مع شهاداتك، ويظهر ملفك هنا بعد مراجعة الإدارة.</small></span><em>انضم كمحلل</em></a>`;
 
 /* ───────────── الصورة: قصّ مربع من الوسط ‏600px ───────────── */
 async function squarePhoto(file){
@@ -174,6 +197,20 @@ async function squarePhoto(file){
   if(src.close) src.close();
   return d;
 }
+/* صورة شهادة: بلا قصّ، الضلع الأطول ‏1400px، JPEG حتى ~200KB (حجم الطلب كله تحت حد Firestore 1MB) */
+async function certPhoto(file){
+  if(!/^image\/(jpeg|png|webp)$/.test(file.type||"")) throw new Error("الملف ليس صورة (JPG / PNG / WebP)");
+  if(file.size > 25*1024*1024) throw new Error("الصورة أكبر من 25 ميغابايت");
+  let src; try{ src = await createImageBitmap(file, {imageOrientation:"from-image"}); }
+  catch(e){ src = await new Promise((res, rej)=>{ const u = URL.createObjectURL(file), im = new Image(); im.onload = ()=>{ URL.revokeObjectURL(u); res(im); }; im.onerror = ()=>rej(new Error("صيغة الصورة غير مدعومة")); im.src = u; }); }
+  const c = D.createElement("canvas"), g = c.getContext("2d");
+  let L = 1400, q = .8, d = "";
+  for(let i=0; i<10; i++){ const k = Math.min(1, L/Math.max(src.width, src.height)); c.width = Math.round(src.width*k); c.height = Math.round(src.height*k);
+    g.fillStyle = "#fff"; g.fillRect(0,0,c.width,c.height); g.drawImage(src, 0, 0, c.width, c.height);
+    d = c.toDataURL("image/jpeg", q); if(d.length < 210000) break; if(q > .55) q -= .08; else L = Math.round(L*.85); }
+  if(src.close) src.close();
+  return d;
+}
 
 /* ───────────── الإرسال ───────────── */
 const clip = (v, n) => String(v==null?"":v).trim().slice(0, n);
@@ -187,13 +224,17 @@ function build(){
     cv: String(d.cv||"").slice(0, LIM.cv).split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean),
     places: d.places.map(x=>({org:clip(x.org, LIM.cell), t:clip(x.t, LIM.cell), from:yr(x.from), to:yr(x.to)})).filter(x=>x.org||x.t).slice(0, LIM.rows),
     courses: d.courses.map(x=>({t:clip(x.t, LIM.cell), org:clip(x.org, LIM.cell), year:yr(x.year)})).filter(x=>x.t||x.org).slice(0, LIM.rows),
+    certImgs: (d.certImgs||[]).filter(c=>/^data:image\//.test(c)).slice(0, CERT_MAX), src: isJoin() ? "public" : "team",
     status: "pending", at: new Date().toISOString()
   };
   let err = "";
   if(doc.name.length < 2) err = "اكتب اسمك بالعربي";
   else if(!doc.photo) err = "أضف صورتك الشخصية";
   else if(!doc.country) err = "اختر الجنسية";
+  else if(isJoin() && !doc.certImgs.length) err = "أرفق صورة شهادة واحدة على الأقل";
+  else if(isJoin() && !wa) err = "اكتب رقم واتساب للتواصل معك";
   else if(wa && !/^\d{8,15}$/.test(wa)) err = "رقم واتساب غير صحيح — اكتبه مع رمز الدولة (مثال 965XXXXXXXX)";
+  else if(JSON.stringify(doc).length > 950000) err = "حجم الصور كبير — احذف صورة شهادة";
   else if(!d.ok) err = "وافق على عرض البيانات في ملفك العام";
   return {doc, err};
 }
@@ -244,6 +285,8 @@ function reviewHTML(){
         <span class="anf-rq-tx"><b>${H(r.name||"—")}</b><small>${H(r.nat||"")}${r.at?` · ${H(dShort(r.at))}`:""}${r.wa?` · <bdi dir="ltr">+${H(r.wa)}</bdi>`:""}</small></span>
         <span class="anf-pill anf-pill-${H(s)}">${H(ST_T[s]||s)}</span></button>
       ${open ? `<div class="anf-rq-b">
+        <p class="anf-src">${r.src==="public" ? "من استمارة الانضمام العامة" : "من فريق العمل"}${r.wa?` · واتساب <a href="https://wa.me/${H(r.wa)}" target="_blank" rel="noopener" dir="ltr">+${H(r.wa)}</a>`:""}</p>
+        ${(r.certImgs||[]).length ? `<div class="anf-sub"><h3>صور الشهادات<small>للإدارة فقط</small></h3></div><div class="anf-certs">${r.certImgs.map((c,i)=>`<button type="button" class="anf-cert" data-af-zoom="${H(r.uid)}.${i}" aria-label="تكبير الشهادة ${i+1}"><img src="${H(c)}" alt=""></button>`).join("")}</div>` : (r.src==="public" ? `<p class="anf-note">لم تُرفق صور شهادات.</p>` : "")}
         <div class="anf-pv">${AN.recHTML(rec, true)}</div>
         ${s==="rejected" && r.note ? `<p class="anf-note"><b>سبب الرفض:</b> ${H(r.note)}</p>` : ""}
         <div class="anf-act">
@@ -294,6 +337,10 @@ D.addEventListener("change", async e=>{
   const t = e.target;
   if(t.dataset && t.dataset.af==="ok"){ ME.draft.ok = t.checked; if(t.checked && ME.msg){ ME.msg = ""; const er = D.querySelector(".anf-err"); if(er) er.remove(); } return; }
   if(t.dataset && t.dataset.af==="country"){ ME.draft.country = t.value; return; }
+  if(t.hasAttribute && t.hasAttribute("data-af-cert") && t.files && t.files[0]){
+    try{ const c = await certPhoto(t.files[0]); ME.draft.certImgs = (ME.draft.certImgs||[]).concat(c).slice(0, CERT_MAX); ME.msg = ""; }
+    catch(err){ ME.msg = err.message || "تعذّرت قراءة الصورة"; }
+    paint(); return; }
   if(!t.hasAttribute || !t.hasAttribute("data-af-photo") || !t.files || !t.files[0]) return;
   try{ ME.draft.photo = await squarePhoto(t.files[0]); ME.msg = ""; }
   catch(err){ ME.msg = err.message || "تعذّرت قراءة الصورة"; }
@@ -301,9 +348,14 @@ D.addEventListener("change", async e=>{
 });
 D.addEventListener("submit", e=>{ if(e.target.matches && e.target.matches("[data-af-form]")){ e.preventDefault(); if(!ME.busy) submit(); } });
 D.addEventListener("click", e=>{
-  const t = e.target.closest && e.target.closest("[data-af-add],[data-af-del],[data-af-edit],[data-af-cancel],[data-af-open],[data-af-ok],[data-af-no],[data-af-hide],[data-af-rm],[data-af-copy],[data-af-reload]");
+  const lb = e.target.closest && e.target.closest(".anf-lb"); if(lb){ lb.remove(); return; }
+  const t = e.target.closest && e.target.closest("[data-af-add],[data-af-del],[data-af-edit],[data-af-cancel],[data-af-open],[data-af-ok],[data-af-no],[data-af-hide],[data-af-rm],[data-af-copy],[data-af-reload],[data-af-cdel],[data-af-zoom]");
   if(!t) return;
   const ds = t.dataset;
+  if(ds.afCdel!=null){ ME.draft.certImgs.splice(+ds.afCdel, 1); paint(); return; }
+  if(ds.afZoom){ const [uid, i] = ds.afZoom.split("."), r = (RV.list||[]).find(x=>x.uid===uid), src = r && (r.certImgs||[])[+i]; if(!src) return;
+    const o = D.createElement("div"); o.className = "anf-lb"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "صورة الشهادة");
+    o.innerHTML = `<img src="${H(src)}" alt=""><span>اضغط للإغلاق</span>`; D.body.appendChild(o); return; }
   if(ds.afAdd){ ME.draft[ds.afAdd].push(blankRow(ds.afAdd)); paint(); return; }
   if(ds.afDel){ const [k, i] = ds.afDel.split("."); ME.draft[k].splice(+i, 1); paint(); return; }
   if(t.hasAttribute("data-af-edit")){ ME.edit = true; ME.draft = fromReq(ME.req); ME.msg = ""; paint(); toTop(); return; }
@@ -325,7 +377,7 @@ function paint(){
   if(box){ const t = D.createElement("div"); t.innerHTML = adminHTML(); box.replaceWith(t.firstElementChild); }
   AN.rerender();
 }
-const toTop = () => { const b = D.getElementById("anAdmin"); if(b) window.scrollTo({top: b.getBoundingClientRect().top + scrollY - 80, behavior:"instant"}); };
+const toTop = () => { const b = D.getElementById("anAdmin"); window.scrollTo({top: b ? b.getBoundingClientRect().top + scrollY - 80 : 0, behavior:"instant"}); };
 function injectAdmin(){
   const v = D.getElementById("v-admin"); if(!v || D.getElementById("anAdmin") || !isEditorAny()) return;
   if(!v.querySelector("h2.sec") || v.querySelector("#loginBtn")) return;   /* شاشة الدخول */
@@ -348,7 +400,7 @@ function hookAdmin(){
 if(D.readyState==="loading") D.addEventListener("DOMContentLoaded", ()=>setTimeout(hookAdmin, 30)); else setTimeout(hookAdmin, 30);
 
 /* تغيّر المستخدم (دخول/خروج) → حالة الطلب من جديد */
-(function watch(){ if(typeof fbAuth!=="undefined" && fbAuth){ fbAuth.onAuthStateChanged(u=>{ const id = (u && u.uid) || ""; if(id===ME.uid && ME.loaded) return; ME.uid = ""; ME.loaded = false; ME.req = null; ME.edit = false; ME.msg = ""; ME.draft = blank(); RV.list = null; RV.open = ""; paint(); }); } else setTimeout(watch, 400); })();
+(function watch(){ if(typeof fbAuth!=="undefined" && fbAuth){ fbAuth.onAuthStateChanged(u=>{ const id = (u && u.uid) || ""; if((id===ME.uid && ME.loaded) || ME.busy) return;   /* الدخول المجهول أثناء الإرسال لا يمسح الاستمارة */ ME.uid = ""; ME.loaded = false; ME.req = null; ME.edit = false; ME.msg = ""; ME.draft = blank(); RV.list = null; RV.open = ""; paint(); }); } else setTimeout(watch, 400); })();
 
-AN.form = {isStaff, isEditorAny, adminHTML, injectAdmin, _ME:ME, _RV:RV};
+AN.form = {isStaff, isEditorAny, adminHTML, injectAdmin, joinHTML, ctaHTML, _ME:ME, _RV:RV};
 })();

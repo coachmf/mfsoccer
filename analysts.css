@@ -194,3 +194,28 @@ select.anf-i{appearance:auto}
 .anf-rq-b{display:flex;flex-direction:column;gap:14px;padding:4px 14px 16px;border-top:1px solid var(--mf-ln2,rgba(231,208,147,.15))}
 .anf-pv{display:flex;flex-direction:column;gap:16px;padding-top:12px;pointer-events:none}
 @media (prefers-reduced-motion:reduce){ .an-btn,.anf-i{transition:none} }
+
+/* ===== استمارة الانضمام العامة + صور الشهادات (2026-12-15) ===== */
+.anf-hd{display:flex;flex-direction:column;gap:8px;margin:6px 0 4px}
+.anf-hd h2{margin:0;font:800 clamp(1.25rem,5vw,1.7rem)/1.5 var(--mf-fh,inherit);color:var(--mf-tx,#F6F3EA)}
+.anf-hd p{margin:0;font-size:.92rem;line-height:1.85;color:var(--mf-tx2,#C5CAD8);text-wrap:pretty}
+.anf-cta{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:18px;padding:20px;border-radius:16px;text-align:center;text-decoration:none;
+  border:1px solid var(--mf-ln2,rgba(231,208,147,.25));background:linear-gradient(135deg,rgba(231,208,147,.1),rgba(231,208,147,.02));color:var(--mf-tx,#F6F3EA)}
+.anf-cta span{display:flex;flex-direction:column;gap:4px}
+.anf-cta b{font:800 1.08rem/1.5 var(--mf-fh,inherit)}
+.anf-cta small{font-size:.88rem;line-height:1.8;color:var(--mf-tx2,#C5CAD8)}
+.anf-cta em{display:inline-flex;align-items:center;min-height:46px;padding:0 22px;border-radius:999px;font:800 .93rem var(--mf-f,inherit);font-style:normal;
+  background:var(--mf-grad,#E7D093);color:var(--mf-gold-ink,#1A1306);white-space:nowrap}
+@media (min-width:700px){ .anf-cta{flex-direction:row;justify-content:space-between;text-align:start;padding:20px 26px} }
+.anf-certs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.anf-cert{position:relative;display:flex;flex-direction:column;gap:6px;margin:0;padding:0;border:1px solid var(--mf-ln2,rgba(231,208,147,.25));border-radius:12px;
+  overflow:hidden;background:rgba(255,255,255,.04);cursor:pointer;color:inherit;font:inherit}
+.anf-cert img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#fff}
+.anf-cert .anf-x{align-self:center}
+.anf-cert-add{align-items:center;justify-content:center;min-height:110px;border-style:dashed;text-align:center;padding:10px;color:var(--mf-gold,#E7D093);font-weight:700;font-size:.85rem;line-height:1.6}
+.anf-src{margin:0 0 6px;font-size:.85rem;color:var(--mf-tx3,#8C93A8)}
+.anf-src a{color:var(--mf-gold,#E7D093)}
+.anf-sub h3 small{font:600 .75rem var(--mf-f,inherit);color:var(--mf-tx3,#8C93A8)}
+.anf-lb{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;background:rgba(4,8,18,.92);cursor:zoom-out}
+.anf-lb img{max-width:100%;max-height:85vh;border-radius:8px;background:#fff}
+.anf-lb span{color:#C5CAD8;font-size:.85rem}

@@ -126,10 +126,10 @@ function cardHTML(a){
 }
 const skel = () => `<div class="va-skel" aria-hidden="true">${"<div></div>".repeat(2)}</div>`;
 function listHTML(){
-  /* التسجيل ليس هنا: ملف المحلل يُضاف من لوحة الإدارة (⚙) ← «المحللون» لفريق العمل فقط (analysts-form.js) */
-  const L = list();
-  if(!L.length) return LOADED ? `<div class="va-empty"><b>لا يوجد محللون بعد</b></div>` : skel();
-  return `<div class="an-grid">${L.map(cardHTML).join("")}</div>`;
+  /* فريق العمل من لوحة الإدارة (⚙)، وغيرهم من استمارة الانضمام #videos/a/join (analysts-form.js) — منصور 2026-12-15 */
+  const L = list(), cta = AN.form && AN.form.ctaHTML ? AN.form.ctaHTML() : "";
+  if(!L.length) return LOADED ? `<div class="va-empty"><b>لا يوجد محللون بعد</b></div>${cta}` : skel();
+  return `<div class="an-grid">${L.map(cardHTML).join("")}</div>${cta}`;
 }
 
 /* ───────────── الملف الشخصي ───────────── */
@@ -198,9 +198,10 @@ const optionsHTML = sel => `<option value="">— بدون محلل —</option>`
 /* المسارات: #videos/a (القائمة) · #videos/a/<id> (ملف محلل) */
 function viewHTML(r){
   load();
+  if(r==="join" && AN.form && AN.form.joinHTML) return AN.form.joinHTML();
   return !r || r==="list" ? listHTML() : profileHTML(r);
 }
 Object.assign(AN, { waNum, list, byId, of, videosOf, ageOf, listHTML, profileHTML, recHTML, viewHTML, chipHTML, optionsHTML, load, rerender, H, safe,
-  title: id => { const a = id && id!=="list" ? byId(id) : null; return a ? a.name : "المحللون"; },
+  title: id => { if(id==="join") return "طلب الانضمام كمحلل"; const a = id && id!=="list" ? byId(id) : null; return a ? a.name : "المحللون"; },
   has: () => list().length > 0, _data: ANALYSTS });
 })();
