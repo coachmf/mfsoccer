@@ -188,6 +188,14 @@ function listHTML(){
 /* ───────────── الملف الشخصي ───────────── */
 const items = L => (Array.isArray(L) ? L : []).filter(x=>x && (typeof x==="string" ? x.trim() : (x.t||x.org)));
 const when = x => x.year ? String(x.year) : (x.from||x.to) ? [x.from, x.to].filter(Boolean).join(" – ") : "";
+/* ترتيب أماكن التدريب (منصور 2026-12-16: «ليش مو مرتبة»): الحالي أولاً، ثم أدوار التحليل، ثم التدريب؛
+   وداخل كل مجموعة الأحدث بداية أولاً، والباقي بترتيب الإرسال */
+function sortPlaces(L){
+  const now = x => x && typeof x==="object" && /حتى الآن|حالياً|حاليا|الآن/.test(String(x.to||""));
+  const ana = x => /محلل|تحليل|analys/i.test(typeof x==="string" ? x : (x.t||"")+" "+(x.org||""));
+  const rank = x => now(x) ? 0 : ana(x) ? 1 : 2, yr = x => (x && +x.from) || 0;
+  return items(L).map((x,i)=>({x,i})).sort((p,q)=> rank(p.x)-rank(q.x) || (rank(p.x)===0 ? ana(q.x)-ana(p.x) : 0) || yr(q.x)-yr(p.x) || p.i-q.i).map(o=>o.x);
+}
 function tlHTML(title, en, L){
   L = items(L); if(!L.length) return "";
   return `<section class="an-sec"><h3>${H(title)}<small>${H(en)}</small></h3><ol class="an-tl">${L.map(x=>{
@@ -220,7 +228,7 @@ function recHTML(a, preview){
   const cv = items(a.cv);
   const secs = [
     cv.length ? `<section class="an-sec"><h3>السيرة الذاتية<small>BIOGRAPHY</small></h3>${cv.map(p=>`<p class="an-p">${H(p)}</p>`).join("")}</section>` : "",
-    tlHTML("أماكن التدريب", "TRAINING & CLUBS", a.places),
+    tlHTML("أماكن التدريب", "TRAINING & CLUBS", sortPlaces(a.places)),
     tlHTML("الدورات والشهادات", "COURSES & CERTIFICATES", [...items(a.courses), ...items(a.certs)])
   ].filter(Boolean);
   return `<section class="an-pro">
