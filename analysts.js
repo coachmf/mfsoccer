@@ -55,7 +55,7 @@ const ANALYSTS = [
       {t:"AFC C Coaching License"},
       {t:"Performance & Technical Analysis — Level B"} ] },
   /* 2026-12-15 منصور: من سيرته الذاتية (PDF) — كويتي */
-  { id:"abdulrahman-alshuaib", name:"عبدالرحمن علي الشعيب", nameEn:"Abdulrahman Ali Alshuaib", photo:"/assets/analysts/abdulrahman-alshuaib.webp",
+  { id:"abdulrahman-alshuaib", name:"عبدالرحمن علي الشعيب", nameEn:"Abdulrahman Ali Alshuaib", photo:"/assets/analysts/abdulrahman-alshuaib.webp?v=2",
     country:"kw", nat:"الكويت", born:"1995-07-21", wa:"96550448474", role:"محلل نادي النصر · الفريق الأول",
     bio:"أمتلك شغفاً كبيراً بتطوير اللاعبين وصقل مهاراتهم الفنية والبدنية وفق أسس تدريبية حديثة، وأؤمن بأهمية بناء شخصية اللاعب إلى جانب تطوير مستواه داخل الملعب.",
     cv:["المؤهل العلمي: بكالوريوس إدارة موارد بشرية."],
