@@ -629,6 +629,8 @@ const ADMIN = {
       const p=DB.player(id);
       f.bonus.push({name:p.name, pid:p.id, club:this.fxClubOf(f, p, prev), pts:+sel.dataset.pts});
     });
+    /* حارس البونص على الخادم (bonus-guard) يرجع بونصاً اختفى؛ المسح المقصود من هذه الشاشة يُعلَّم فلا يُرجع */
+    if((f.bonus||[]).length) delete f.bonusCleared; else if(prev.bonus.length) f.bonusCleared=true;
     // مسح إحصاءات المباراة القديمة من playerGW ثم إعادة التوليد
     if(f.stats){ for(const clubId in f.stats){ for(const pid in f.stats[clubId]){ if(st.playerGW[pid]) delete st.playerGW[pid][f.gw]; } } }
     f.stats=null;

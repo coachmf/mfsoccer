@@ -6,7 +6,9 @@
    يرسل إشعاراً لأجهزة منصور وحده (ALERT_UIDS، 2026-12-08) من pushprefs، مرة واحدة لكل مشكلة (pushlog/audit). */
 'use strict';
 const { accessToken } = require('./lib/google');
-const { ALERT_UIDS } = require('./lib/staff-alert');
+const { ALERT_UIDS, notifyMe } = require('./lib/staff-alert');
+const { makeIO } = require('./lib/fsrest');
+const { guard } = require('./lib/bonus-guard');
 
 const PROJECT = 'mfsoccer-c7ee4', SEASON = '2026-2027';
 const DOCS = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
@@ -32,6 +34,14 @@ async function run(){
     const r = await fetch(`${DOCS}/${p}${q ? '?' + q : ''}`, { headers:H }); if(r.status === 404) return null;
     if(!r.ok) throw new Error(p + ' ' + r.status); const d = await r.json(); const o = {}; for(const k in (d.fields||{})) o[k] = val(d.fields[k]); return o; };
 
+  /* حارس البونص أولاً (2026-12-15): بونص اختفى من مباراة منتهية يُرجع من النسخة الاحتياطية قبل الفحص أدناه */
+  let bg = null;
+  try{ bg = await guard(makeIO(at));
+    if(bg && bg.restored && bg.restored.length){
+      const body = bg.restored.map(r => `• ${r.fid.replace(/^f\d+_/, '')}: ${r.names.join('، ')}`).join('\n').slice(0, 230);
+      await notifyMe(at, `bonusguard|${new Date().toISOString().slice(0, 16)}`, 'تنبيه للإدارة: بونص انمسح ورجع تلقائياً', body).catch(() => null);
+    } }
+  catch(e){ console.error('bonus-guard failed', e); bg = { error:String(e && e.message || e).slice(0, 160) }; }
   const root = await get(`fantasy/${SEASON}`, ['currentGW','clubs']);
   const cur = root && Number(root.currentGW); if(!cur) return { ok:true, skip:'no-root' };
   /* الأسماء قد تختلف إملائياً بين الموقع والفانتسي («الصليبخات» / «الصليبيخات») — نقارن بعد التطبيع */
@@ -72,7 +82,8 @@ async function run(){
       t:`مستند الموسم بلغ ${pct}% من حدّ الميجابايت — بعده يتوقّف الحفظ. يحتاج أرشفة الجولات القديمة.` });
   }
 
-  if(!issues.length) return { ok:true, issues:0 };
+  const guardOut = bg && { restored:(bg.restored||[]).length, backed:bg.backed, error:bg.error };
+  if(!issues.length) return { ok:true, issues:0, guard:guardOut };
 
   const log = await get('pushlog/audit'); const seen = (log && log.sent) || [];
   const fresh = issues.filter(i => seen.indexOf(i.sig) < 0);
