@@ -6919,8 +6919,18 @@ function buildFansXI(tal, round, comp){
   if(rows.length===2){ need.D=rows[0]; need.M=0; need.F=rows[1]; }
   if(rows.length>=3){ need.M=rows.slice(1,-1).reduce((a,b)=>a+b,0); }
   const pick=(line,n)=>rank(pool.filter(p=>p.line===line)).filter(p=>votes(p.n+"|"+p.club)>0).slice(0,n);
-  const xi=[...pick("G",1), ...pick("D",need.D), ...pick("M",need.M), ...pick("F",need.F)];
-  return {f:tal.topForm, xi:xi.map(p=>({n:p.n, club:p.club}))};
+  /* الدفاع خانة خانة بمركزها (منصور 2026-12-16): قلب الدفاع من أعلى قلوب الدفاع أصواتاً، والظهير من ظهير جهته —
+     حتى لو حصل ظهير أصواتاً أكثر من قلب الدفاع الثاني. الخانة بلا مرشح بمركزها تأخذ الأعلى في الخط */
+  const codes=(FORM_SLOTS[normForm(tal.topForm)]||FORM_SLOTS[tal.topForm]||[]).slice(0,need.D);
+  let def;
+  if(codes.length===need.D){
+    const used=new Set(), line=rank(pool.filter(p=>p.line==="D")).filter(p=>votes(p.n+"|"+p.club)>0);
+    def=codes.map(c=>{ const pref=(SL[c]||[,[]])[1];
+      const p=line.find(q=>!used.has(q.n+"|"+q.club) && pref.includes(q.role)); if(p){ used.add(p.n+"|"+p.club); return {...p, p:c.replace(/^[RL](?=CB$)/,"")}; } return null; });
+    def=def.map(d=>{ if(d) return d; const p=line.find(q=>!used.has(q.n+"|"+q.club)); if(p){ used.add(p.n+"|"+p.club); return p; } return null; }).filter(Boolean);
+  } else def=pick("D",need.D);
+  const xi=[...pick("G",1), ...def, ...pick("M",need.M), ...pick("F",need.F)];
+  return {f:tal.topForm, xi:xi.map(p=>p.p ? {n:p.n, club:p.club, p:p.p} : {n:p.n, club:p.club})};
 }
 
 /* ===== عرض التشكيلة للجمهور =====
@@ -9103,11 +9113,17 @@ function ballotHTML(round, comp){
     const base=topLine(line, 3*n);
     const cells=[];
     for(let k=0;k<n;k++,i++){
-      const cur=BALLOT.xi[i]||null;
-      const key=cur?cur.n+"|"+cur.club:"";
+      let cur=BALLOT.xi[i]||null;
+      let key=cur?cur.n+"|"+cur.club:"";
       const [lbl,pref]=slotInfo(BALLOT.f, line, k, n);
-      /* لاعبو المركز المناسب للخانة أولاً (بالتقييم)، ثم بقية الخط */
-      const opts=[...base.filter(p=>pref.includes(p.role)), ...base.filter(p=>!pref.includes(p.role))];
+      /* لاعبو المركز المناسب للخانة أولاً (بالتقييم)، ثم بقية الخط.
+         الدفاع صارم (منصور 2026-12-16: «اصلا مايصير تصوت امركز قلب دفاع و هو ظهير»): خانة قلب الدفاع لقلوب الدفاع فقط،
+         والظهير لظهير جهته فقط — أعلى 6 تقييماً في المركز نفسه؛ صوت سابق لا يناسب الخانة يُمسح منها */
+      const strictD = line==="D" && pref.length;
+      const opts = strictD
+        ? pool.filter(p=>p.line==="D" && pref.includes(p.role) && rv(p)!=null).sort((a,b)=>rv(b)-rv(a)).slice(0,6)
+        : [...base.filter(p=>pref.includes(p.role)), ...base.filter(p=>!pref.includes(p.role))];
+      if(strictD && cur && !opts.some(p=>p.n===cur.n && p.club===cur.club)){ BALLOT.xi[i]=null; chosen.delete(key); cur=null; key=""; }
       cells.push(`<label class="bl-f"><span>${esc(lbl)}</span>
         <select data-slot="${i}">
           <option value="">— اختر —</option>
