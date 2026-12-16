@@ -4,7 +4,7 @@
 'use strict';
 
 /* رقم نسخة الصور: ارفعه عند إعادة توليد أي قصّة حتى لا يبقى المتصفح على النسخة القديمة */
-const PLAYER_PHOTOS_VER = '43';
+const PLAYER_PHOTOS_VER = '44';
 
 const PLAYER_PHOTOS = {
   // الصليبخات (17)
@@ -54,6 +54,7 @@ const PLAYER_PHOTOS = {
   'SAH|فيصل المكيمي': '/assets/players/sah/12',
   'SAH|ناصر القحطاني': '/assets/players/sah/14',
   'SAH|موريسيو': '/assets/players/sah/15',
+  'SAH|نواف المطيري': '/assets/players/sah/10',   // صورة النادي 2026-12-16
   'SAH|عبدالرحمن العتيبي': '/assets/players/sah/17',   // صورة النادي 2026-12-16
   'SAH|عمر الهنودي': '/assets/players/sah/hanoudi',
   'KAZ|يانيس مراح': '/assets/players/kaz/merah',
