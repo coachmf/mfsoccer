@@ -72,7 +72,7 @@ const ANALYSTS = [
       {t:"Match Analysis with Once Sport", org:"Once Sport · بالتعاون مع الاتحاد البحريني لكرة القدم", year:"2026"} ] }
 ,
   /* 2026-12-16 منصور: كما أرسلها في واتساب، بلا إضافة */
-  { id:"abdullah-awad", name:"عبدالله عواد", photo:"/assets/analysts/abdullah-awad.webp", age:34, wa:"96566939883",
+  { id:"abdullah-awad", name:"عبدالله عواد", photo:"/assets/analysts/abdullah-awad.webp?v=2", age:34, wa:"96566939883",
     places:[
       {t:"مدرب — فوق 17 سنة", org:"أكاديمية النهضة", to:"حالياً"},
       {t:"مدرب — تحت 12 سنة", org:"أكاديمية سبورتي"} ],
