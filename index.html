@@ -12998,18 +12998,18 @@ const CLUB_COACH = {
   /* الأسماء: معاينات ونتائج جريدة الراي للجولات 1–3 (25/8–6/9/2026)، أكّدها منصور 2026-09-15. */
   "القادسية":  {n:"محمد إبراهيم",      nat:"الكويت", img:"assets/coaches/qadsia"},
   "الكويت":    {n:"فراس الخطيب",       nat:"سوريا",    img:"assets/coaches/kuwait"},      /* خلف ألكسندر سانتوس 23/8/2026 */
-  "العربي":    {n:"داركو نيستروفيتش",   nat:"البوسنة", img:"assets/coaches/arabi-nestorovic", from:5, prev:[{n:"محمد عبدالنبي", nat:"الكويت", img:"assets/coaches/arabi-abdulnabi"}]},   /* خلف محمد عبدالنبي 23/10/2026 (حساب النادي) */
+  "العربي":    {n:"داركو نيستروفيتش",   nat:"البوسنة", img:"assets/coaches/arabi-nestorovic", from:5, since:"2026-10-23", prev:[{n:"محمد عبدالنبي", nat:"الكويت", img:"assets/coaches/arabi-abdulnabi"}]},   /* خلف محمد عبدالنبي 23/10/2026 (حساب النادي) */
   "كاظمة":     {n:"دراغان تاديتش",     nat:"كرواتيا",  img:"assets/coaches/kazma"},
   "السالمية":  {n:"روسمير سفيكو",      nat:"البوسنة", img:"assets/coaches/salmiya-cviko", from:11, since:"2026-12-08", prev:[{n:"علي عاشور", nat:"البحرين", img:"assets/coaches/salmiya"}]},   /* خلف علي عاشور — أعلنه النادي 08/12/2026 — منصور: «مدرب نادي السالمية اليديد بوسني»؛ since للمباراة المؤجلة من الجولة 5 (17/12) */
   "النصر":     {n:"ظاهر العدواني",     nat:"الكويت", img:"assets/coaches/nasr"},
   "الجهراء":   {n:"أحمد عبدالكريم",    nat:"الكويت", img:"assets/coaches/jahra"},
-  "الساحل":    {n:"سعود ضميد الشمري",  nat:"الكويت", img:"assets/coaches/sahel-shammari", from:8, prev:[{n:"علي عبدالرضا", nat:"الكويت", img:"assets/coaches/sahel"}]}   /* خلف علي عبدالرضا 02/11/2026 (خبر النادي) */,
+  "الساحل":    {n:"سعود ضميد الشمري",  nat:"الكويت", img:"assets/coaches/sahel-shammari", from:8, since:"2026-11-02", prev:[{n:"علي عبدالرضا", nat:"الكويت", img:"assets/coaches/sahel"}]}   /* خلف علي عبدالرضا 02/11/2026 (خبر النادي) */,
   "الفحيحيل":  {n:"مارتن سيفيلا",      nat:"سلوفاكيا", img:"assets/coaches/fahaheel"},
-  "التضامن":   {n:"عادل مرزوق",        nat:"الكويت", img:"assets/coaches/tadamon-marzouq", from:7, prev:[{n:"إيغور ريميتش", nat:"البوسنة", img:"assets/coaches/tadamon"}]},   /* خلف إيغور ريميتش 27/10/2026 (منشور النادي) */
-  "الشباب":    {n:"ماركوس دانتاس",     nat:"البرازيل", img:"assets/coaches/shabab-dantas", from:9, prev:[{n:"واغنر أندرادي", nat:"البرازيل", img:"assets/coaches/shabab"}]},   /* خلف واغنر أندرادي 29/11/2026 (حساب النادي/المدرب) — منصور: «مدرب الشباب صار هذا» */
+  "التضامن":   {n:"عادل مرزوق",        nat:"الكويت", img:"assets/coaches/tadamon-marzouq", from:7, since:"2026-10-27", prev:[{n:"إيغور ريميتش", nat:"البوسنة", img:"assets/coaches/tadamon"}]},   /* خلف إيغور ريميتش 27/10/2026 (منشور النادي) */
+  "الشباب":    {n:"ماركوس دانتاس",     nat:"البرازيل", img:"assets/coaches/shabab-dantas", from:9, since:"2026-11-29", prev:[{n:"واغنر أندرادي", nat:"البرازيل", img:"assets/coaches/shabab"}]},   /* خلف واغنر أندرادي 29/11/2026 (حساب النادي/المدرب) — منصور: «مدرب الشباب صار هذا» */
   "الصليبخات": {n:"أنطونيو ميراندا",   nat:"البرتغال", img:"assets/coaches/sulaibikhat"},
 };
-/* مدرب النادي في مباراة بعينها: مباريات الدوري قبل جولة from تعرض المدرب السابق (prev)، وغيرها حسب التاريخ لا يُعرف فيُعرض الحالي */
+/* مدرب النادي في مباراة بعينها — منصور 2026-12-18 (مدرب الساحل ظهر علي عبدالرضا في المؤجلة من الجولة 5): كل مدرب تغيّر له since = تاريخ توليه، فالحكم بالتاريخ في كل البطولات؛ وإلا: مباريات الدوري قبل جولة from تعرض المدرب السابق (prev)، وغيرها حسب التاريخ لا يُعرف فيُعرض الحالي */
 function coachAt(club, m){ const k=CLUB_COACH[club]; if(!k) return null;
   if(k.since && m && m.date) return (m.date<k.since && k.prev && k.prev[0]) ? k.prev[0] : k;   /* بالتاريخ: المؤجلة من جولة قديمة للمدرب الجديد */
   const r=+(m&&m.round)||0, lg=m && (typeof compOf!=="function" || compOf(m)==="الدوري");
@@ -14482,7 +14482,7 @@ function coachProfileData(c){
   const pos=rows.findIndex(x=>x.c===c)+1;
   /* from = أول جولة للمدرب (منصور 2026-10-17: ملف المدرب الجديد يبدأ من الصفر) — السجل والأرقام من مبارياته هو فقط */
   const from=+k.from||0;
-  const log=playedMatches().filter(m=>(m.home===c||m.away===c) && (+m.round||0)>=from).map(m=>{
+  const log=playedMatches().filter(m=>(m.home===c||m.away===c) && coachAt(c,m)===k).map(m=>{
     const home=m.home===c, opp=home?m.away:m.home, gf=home?m.hg:m.ag, ga=home?m.ag:m.hg;
     const k2=gf>ga?"w":gf<ga?"l":"d";
     return {m, opp, home, gf, ga, k:k2, res:k2==="w"?"فوز":k2==="d"?"تعادل":"خسارة"};
