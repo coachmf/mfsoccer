@@ -98,6 +98,37 @@ const ANALYSTS = [
       {t:"دورة تحليل الأداء — المستوى (C)"},
       {t:"دورة تحليل الأداء — المستوى (B)"},
       {t:"دورة تدريب الناشئين في الهواء الطلق"} ] }
+,
+  /* 2026-12-20 منصور: من سيرته الذاتية (PDF) وصورته، بلا إضافة (الجنسية والعمر غير مذكورين) */
+  { id:"mohamed-moneer", name:"محمد منير", nameEn:"Mohamed Moneer", photo:"/assets/analysts/mohamed-moneer.webp",
+    wa:"96566656971", role:"محلل أداء وكشاف",
+    bio:"محلل أداء وكشاف كرة قدم، لديه خبرة في تحليل أداء اللاعبين والفرق، ودراسة الخصوم، والكرات الثابتة، وجمع بيانات المباريات مباشرة. حلّ ثانياً بين أفضل كشافي بيانات كرة القدم في الشرق الأوسط عام 2025.",
+    cv:["المؤهل العلمي: بكالوريوس هندسة مدنية، جامعة الدلتا للعلوم والتكنولوجيا في مصر، 2022.",
+        "البرامج: LongoMatch، Wyscout، InStat، Metrica PlayBase، Metrica Nexus.",
+        "اللغات: العربية والإنجليزية."],
+    places:[
+      {t:"كشاف بيانات كرة القدم", org:"Stats Perform", from:"2024", to:"حتى الآن"},
+      {t:"محلل أداء فردي", org:"Peak", from:"2025", to:"حتى الآن"},
+      {t:"محلل أداء بالفيديو — تحت 21 سنة (متدرب)", org:"النادي العربي", year:"2023"},
+      {t:"تحليل الكرات الثابتة (متدرب عن بُعد)", org:"كيكرز أوفنباخ · ألمانيا", year:"2023"},
+      {t:"محلل أداء — تحت 15 سنة (متدرب عن بُعد)", org:"سانت فايت · النمسا", year:"2022"} ],
+    certs:[
+      {t:"Set-Piece Analysis", org:"Barça Innovation Hub", year:"2022"},
+      {t:"High-Press in Football", org:"Barça Innovation Hub", year:"2022"},
+      {t:"Goal Kick and Build-Up of Play Analysis", org:"Barça Innovation Hub", year:"2022"},
+      {t:"Observation Methodology in Formative Football", org:"Barça Innovation Hub", year:"2022"},
+      {t:"Introduction to Game Analysis", org:"Beltagy Football Analysis Services", year:"2022"},
+      {t:"Set-Pieces", org:"Beltagy Football Analysis Services", year:"2023"},
+      {t:"Scouting Project", org:"Beltagy Football Analysis Services", year:"2023"},
+      {t:"Level 1 Introduction to Talent Identification", org:"الاتحاد الإنجليزي لكرة القدم", year:"2022"},
+      {t:"Safeguarding Adults", org:"الاتحاد الإنجليزي لكرة القدم", year:"2022"},
+      {t:"Respect for Coaches", org:"الاتحاد الإنجليزي لكرة القدم", year:"2022"},
+      {t:"Safeguarding for Committee Members", org:"الاتحاد الإنجليزي لكرة القدم", year:"2022"},
+      {t:"Level 1 Talent Identification", org:"PFSA", year:"2022"},
+      {t:"Introduction to Coaching 1.1", org:"الاتحاد الاسكتلندي لكرة القدم", year:"2022"},
+      {t:"Mental Health in Scottish Football", org:"الاتحاد الاسكتلندي لكرة القدم", year:"2022"},
+      {t:"Children’s Wellbeing in Scottish Football", org:"الاتحاد الاسكتلندي لكرة القدم", year:"2022"},
+      {t:"Data Visualization Using Tableau", org:"Great Learning Academy", year:"2022"} ] }
 ];
 
 const D = document;
