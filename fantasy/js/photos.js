@@ -245,7 +245,8 @@ const PLAYER_PHOTOS = {
   'QAD|سالم الريس': '/assets/players/qad/78',
   // الجهراء (16)
   'JAH|ايفانز امبوفو': '/assets/players/jah/15',   // جلسة النادي الرسمية (Drive) من صورة المباراة
-  'JAH|كيريست افالانا': '/assets/players/jah/98',   // جلسة النادي الرسمية (Drive) من صورة المباراة
+  'JAH|كيريست افالانا': '/assets/players/jah/98',
+  'JAH|إيزاكا أبودو': '/assets/players/jah/abudu',   // عاد إلى الجهراء 2026-12-21، صورة Gemini   // جلسة النادي الرسمية (Drive) من صورة المباراة
   'JAH|مبارك الحربي': '/assets/players/jah/1',   // جلسة النادي الرسمية (Drive) من رسم تشكيلة النادي
   'JAH|تاكامبا ناسام': '/assets/players/jah/26',   // جلسة النادي الرسمية (Drive) من رسم تشكيلة النادي
   'JAH|لويسنهو': '/assets/players/jah/16',   // منصور 2026-09-19: بورتريه Gemini من صورته + بطاقة النادي
