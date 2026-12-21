@@ -2371,7 +2371,7 @@ html[dir="ltr"] .tl-ev.a .tl-card{text-align:right;align-items:flex-end}
 <script src="mf-shell.js?v=57" defer></script>
 <script src="app-shell.js?v=3" defer></script>   <!-- تجربة التطبيق: تعمل مع html.mfa فقط -->
 <link rel="stylesheet" href="fmx.css?v=4">
-<script src="fmx.js?v=11" defer></script>   <!-- أفكار FM27: fmx.js يلفّ صفحات المباراة والنادي واللاعب والمباريات والتحليل -->
+<script src="fmx.js?v=12" defer></script>   <!-- أفكار FM27: fmx.js يلفّ صفحات المباراة والنادي واللاعب والمباريات والتحليل -->
 <link rel="stylesheet" href="career.css?v=8">
 <script src="player-career.js?v=5" defer></script>   <!-- مسيرة اللاعبين من FM27 (صفوف خام لكل موسم) -->
 <script src="career.js?v=11" defer></script>   <!-- تبويب «المسيرة» في ملف اللاعب: يلفّ playerProfileHTML بعد fmx.js -->
@@ -6613,7 +6613,9 @@ const isHidden=(club,name)=>SQUAD_HIDE.some(h=>h.c===club && _natKey(h.c,h.n)===
    (2) حالة اللاعب في الفانتسي (مصاب/موقوف/غير متوفر) — حالة اليوم، فتُطبَّق فقط على المباراة القادمة أو الجارية
        أو ما انتهى خلال 3 أيام، لا على المباريات القديمة. من دخل بديلاً يبقى ظاهراً في التبديلات دائماً. */
 const FANT_CLUB={QAD:"القادسية",KUW:"الكويت",ARB:"العربي",KAZ:"كاظمة",SAL:"السالمية",NSR:"النصر",SHB:"الشباب",JAH:"الجهراء",FAH:"الفحيحيل",SAH:"الساحل",TDM:"التضامن",SLB:"الصليبخات"};
-const FANT_OUT={i:"مصاب", s:"موقوف", n:"غير متوفر", d:"غير متوفر"};
+/* «موقوف» لا يُؤخذ من الفانتسي (منصور 2026-12-21: «المفروض يتعدل تلقائيا» — وليد سعد بقي موقوفاً بعد أن قضى إيقافه):
+   الإيقاف يُحسب تلقائياً من البطاقات في suspensions() ويُرفع وحده بعد قضائه */
+const FANT_OUT={i:"مصاب", n:"غير متوفر", d:"غير متوفر"};
 let FANT_ABS=null, FANT_ABS_P=null;   /* _natKey → وصف الحالة */
 function loadFantAbs(){
   if(FANT_ABS || FANT_ABS_P) return FANT_ABS_P;

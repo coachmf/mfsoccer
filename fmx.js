@@ -237,7 +237,7 @@ if(fnOK("mpDetails")){
     if(skipMatch(m)) return h;
     const at = h.indexOf('<div class="mp-card mp-info">');
     let add = "";
-    if(isUpcoming(m)) add = ok(()=>previewCard(m)) + ok(()=>absencesCard(m));
+    if(isUpcoming(m)) add = ok(()=>previewCard(m));   /* «الغيابات» مخفية مؤقتاً (منصور 2026-12-21: «شيل قسم الغيابات من ال match center») — لإرجاعها: + ok(()=>absencesCard(m)) */
     else if(isLive(m)) add = ok(()=>liveCard(m));
     if(add) h = at>=0 ? h.slice(0,at) + add + h.slice(at) : h + add;
     if(!isUpcoming(m) && !isLive(m)){ const s = ok(()=>summaryCard(m)); const e = h.indexOf("</button>");
