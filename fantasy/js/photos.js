@@ -274,7 +274,7 @@ const PLAYER_PHOTOS = {
   'ARB|سليمان عبدالغفور': '/assets/players/arb/22',
   'ARB|عبدالرحمن عجاج': '/assets/players/arb/35b',
   'ARB|عبدالوهاب العوضي': '/assets/players/arb/2',
-  'ARB|محمد خالد': '/assets/players/arb/4',
+  'FAH|محمد خالد': '/assets/players/fah/mkhaled',
   'ARB|جمعة عبود': '/assets/players/arb/5',
   'ARB|عبدالله عمار': '/assets/players/arb/3',
   'ARB|عزيز نصاري': '/assets/players/arb/21',
