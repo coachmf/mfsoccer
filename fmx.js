@@ -164,7 +164,7 @@ function previewCard(m){
     <div class="fmx-xipanes"><div data-fmx-xp="h">${xiHTML(A)||'<p class="fmx-none">—</p>'}</div><div data-fmx-xp="a" hidden>${xiHTML(B)||'<p class="fmx-none">—</p>'}</div></div>` : "";
   return card("قبل المباراة", tbl + says + xi, "fmx-pre");
 }
-/* الغيابات: موقوف بطرد في مباراته السابقة بنفس البطولة + من سجّله المحرّر غائباً أو حالته في الفانتسي */
+/* الغيابات: الموقوفون حسب بطاقات نفس البطولة فقط (كل بطولة منفصلة) + من سجّله المحرّر غائباً. لا إصابات ولا حالة الفانتسي */
 function absencesCard(m){
   const comp = compOf(m);
   const side = c => {
@@ -178,7 +178,8 @@ function absencesCard(m){
     SU.filter(s=>s.miss.some(x=>keyOf(x)===keyOf(m))).forEach(s=>{
       if(seen.has(s.n)) return; seen.add(s.n); out.push({n:s.n, why:"موقوف", sub:s.why}); });
     (SQUADS[c]||[]).forEach(e=>{ const n=sqName(e); if(seen.has(n)) return;
-      const w = fnOK("absentWhy") ? absentWhy(m, c, n) : ""; if(w && w!=="غير متوفر"){ seen.add(n); out.push({n, why:w}); } });   /* «غير متوفر» = غالباً محترف شُطب من القائمة — لا يُعرض (منصور 2026-10-30) */
+      /* بلا إصابات (منصور 2026-12-21: «لا تحسب الاصابات … عادي يبوش») — فقط من سجّله المحرّر غائباً لهذه المباراة */
+      const w = (typeof inPL==="function" && inPL(m.abs, c, n)) ? "غائب" : ""; if(w){ seen.add(n); out.push({n, why:w}); } });
     if(prev){   /* «مهدد» للمباراة القادمة فقط */
       SU.filter(s=>s.risk && !seen.has(s.n)).forEach(s=>out.push({n:s.n, why:"مهدد بالإيقاف", sub:`${s.y} إنذارات`}));
     }
@@ -237,7 +238,7 @@ if(fnOK("mpDetails")){
     if(skipMatch(m)) return h;
     const at = h.indexOf('<div class="mp-card mp-info">');
     let add = "";
-    if(isUpcoming(m)) add = ok(()=>previewCard(m));   /* «الغيابات» مخفية مؤقتاً (منصور 2026-12-21: «شيل قسم الغيابات من ال match center») — لإرجاعها: + ok(()=>absencesCard(m)) */
+    if(isUpcoming(m)) add = ok(()=>previewCard(m)) + ok(()=>absencesCard(m));
     else if(isLive(m)) add = ok(()=>liveCard(m));
     if(add) h = at>=0 ? h.slice(0,at) + add + h.slice(at) : h + add;
     if(!isUpcoming(m) && !isLive(m)){ const s = ok(()=>summaryCard(m)); const e = h.indexOf("</button>");
