@@ -49,7 +49,7 @@ const NAMES_EN = {
   'علي عبدالرسول':'Ali Abdulrasool',
   'علي الدوخي':'Ali Al-Dokhi',
   'عبدالوهاب الشلال':'Abdulwahab Al-Shallal',
-  'محمد إبراهيم':'Mohammad Ibrahim',
+  'محمد إبراهيم':'Mohammad Ibrahim', 'ناصر الشطي':'Nasser Al-Shatti',
   'فراس الخطيب':'Firas Al-Khatib',
   'غوران سابليتش':'Goran Sablic', 'محمد عبدالنبي':'Mohammed Abdulnabi', 'داركو نيستروفيتش':'Darko Nestorovic',
   'دراغان تاديتش':'Dragan Tadic',
