@@ -175,6 +175,24 @@ function clubsHTML(){
   return `<div class="d1-clubs">${Object.keys(TEAMS).map(c=>{ const s = SQUADS[c];
     return `<button type="button" class="d1-club" data-d1club="${H(c)}"${s?"":" disabled"}>${crest(c)}<b>${H(c)}</b><small>${s ? `${s.players.length} لاعباً` : "القائمة قريباً"}</small></button>`; }).join("")}</div>`;
 }
+/* مدرب النادي أول القائمة كما في الدوري الممتاز (منصور 2026-12-24: مدرب خيطان) — من CLUB_COACH في index.html */
+const coachOf = c => (typeof CLUB_COACH!=="undefined" && CLUB_COACH[c]) || null;
+const coachNat = k => typeof coachFlag==="function" ? coachFlag(k.nat, "inl") : "";
+function coachSec(c){ const k = coachOf(c); if(!k) return "";
+  return `<section class="d1-ln"><h4>المدرب</h4><div class="d1-pg"><button type="button" class="d1-pc d1-co" data-d1coach>
+      <span class="ph"><img src="${k.img}.webp" alt="" loading="lazy" width="800" height="1000"></span>
+      <b class="nm">${H(k.n)}</b><small class="ps">المدرب${coachNat(k)}</small></button></div></section>`; }
+function coachSheet(c){ const s = SQUADS[c], k = coachOf(c); if(!s || !k) return;
+  closeSheet();
+  const w = document.createElement("div"); w.className = "d1-ov"; w.id = "d1Sheet";
+  w.innerHTML = `<div class="d1-sh" role="dialog" aria-modal="true" aria-label="${H(k.n)}" style="--d1c:${s.color}">
+    <button type="button" class="d1-x" data-d1close aria-label="إغلاق">×</button>
+    <div class="d1-shp co"><img src="${k.img}_body.webp" alt="${H(k.n)}" width="900" height="1500"></div>
+    <div class="d1-shi">${crest(c)}<div><h3>${H(k.n)}</h3><span>المدرب${coachNat(k)}</span></div></div>
+  </div>`;
+  document.body.appendChild(w); document.body.classList.add("d1-lock");
+  requestAnimationFrame(()=>w.classList.add("on"));
+}
 function squadHTML(c){
   const s = SQUADS[c]; if(!s) return clubsHTML();
   const card = p => { const [n, nm, pos, nat] = p;
@@ -184,6 +202,7 @@ function squadHTML(c){
       <b class="nm">${H(nm)}</b><small class="ps">${H(pos||nat||"")}</small></button>`; };
   return `<div class="d1-sq" style="--d1c:${s.color}">
     <div class="d1-sqh"><button type="button" class="d1-back" data-d1back aria-label="رجوع"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>${crest(c,"lg")}<div><h3>${H(c)}</h3><span>${s.players.length} لاعباً · ${SEASON_L}</span></div></div>
+    ${coachSec(c)}
     ${LINES.map(([k,t])=>{ const ps = s.players.filter(p=>LINE_OF[p[2]]===k); return ps.length ? `<section class="d1-ln"><h4>${t}</h4><div class="d1-pg">${ps.map(card).join("")}</div></section>` : ""; }).join("")}
     ${(()=>{ const ps = s.players.filter(p=>!LINE_OF[p[2]]); return ps.length ? `<section class="d1-ln"><h4>اللاعبون</h4><div class="d1-pg">${ps.map(card).join("")}</div></section>` : ""; })()}
   </div>`;
@@ -251,6 +270,7 @@ document.addEventListener("click", e=>{
   const c = el.closest("#v-div1 [data-d1club]");
   if(c){ D1.openClub(c.dataset.d1club); const v = document.getElementById("v-div1"); if(v) v.scrollIntoView({block:"start"}); return; }
   if(el.closest("#v-div1 [data-d1back]")){ VIEW.club = null; render(); return; }
+  if(el.closest("#v-div1 [data-d1coach]") && VIEW.club){ coachSheet(VIEW.club); return; }
   const p = el.closest("#v-div1 [data-d1pl]");
   if(p && VIEW.club) playerSheet(VIEW.club, p.dataset.d1pl);
 });

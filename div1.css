@@ -116,3 +116,7 @@ body.d1-lock{overflow:hidden}
 .d1-pc .ph.np,.d1-shp.np{display:grid;place-items:center}
 .d1-pc .ph.np img,.d1-shp.np img{width:46%;max-width:120px;height:auto;margin:0;opacity:.28;-webkit-mask-image:none;mask-image:none;object-fit:contain}
 .d1-shp.np{min-height:210px}
+/* بطاقة المدرب (2026-12-24) */
+.d1-co .ph img{width:100%;margin:0}
+.d1-co .ps .natf,.d1-shi .natf{position:static;display:inline-block;width:18px;height:12px;margin-inline-start:6px;border-radius:2px;object-fit:cover;vertical-align:-1px}
+.d1-shp.co img{aspect-ratio:4/5;object-fit:cover;object-position:top}

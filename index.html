@@ -2330,8 +2330,8 @@ html[dir="ltr"] .tl-ev.a .tl-card{text-align:right;align-items:flex-end}
 <script src="fantasy/js/i18n-more.js?v=19" defer></script>
 <script src="site-i18n.js?v=42" defer></script>
 <script>/* أداء 2026-11-14: i18n-data.js (913KB) لغير العربية فقط — العربي لا يقرأه. التبديل من العربية يحمّله عند الطلب (I18N.loadData في i18n-langs.js) */
-(function(){ try{ var q=new URLSearchParams(location.search).get('lang'), l=String(q||localStorage.getItem('mf_lang')||'ar').toLowerCase(); if(l!=='ar') document.write('<script src="i18n-data.js?v=56" defer><\/script>'); }catch(e){} })();</script>   <!-- إضافات الإنجليزية + البرتغالية (البرازيل/البرتغال) + الإسبانية + الصربية/الكرواتية -->
-<script src="i18n-langs.js?v=28" defer></script>   <!-- قائمة اللغات بالأعلام + البرتغالية والإسبانية والصربية/الكرواتية فوق محرك الإنجليزية -->
+(function(){ try{ var q=new URLSearchParams(location.search).get('lang'), l=String(q||localStorage.getItem('mf_lang')||'ar').toLowerCase(); if(l!=='ar') document.write('<script src="i18n-data.js?v=57" defer><\/script>'); }catch(e){} })();</script>   <!-- إضافات الإنجليزية + البرتغالية (البرازيل/البرتغال) + الإسبانية + الصربية/الكرواتية -->
+<script src="i18n-langs.js?v=29" defer></script>   <!-- قائمة اللغات بالأعلام + البرتغالية والإسبانية والصربية/الكرواتية فوق محرك الإنجليزية -->
 <!-- غرفة التحكم (live.js / live-admin.js / live.css) مخفية منذ 2026-10-10 بطلب منصور — الملفات باقية؛ للإرجاع أعد السطرين:
      <link rel="stylesheet" href="live.css?v=9"> و <script src="live.js?v=21" defer></script> -->
 <!-- تبويبات لوحة الإدارة: إعادة تنظيم للأقسام الموجودة فقط -->
@@ -2347,8 +2347,8 @@ html[dir="ltr"] .tl-ev.a .tl-card{text-align:right;align-items:flex-end}
 <script src="notif-prefs.js?v=7" defer></script>   <!-- لوحة تفضيلات الإشعارات والأصوات -->
 <link rel="stylesheet" href="efftime.css?v=7">
 <script src="efftime.js?v=21" defer></script>
-<link rel="stylesheet" href="div1.css?v=6">
-<script src="div1.js?v=21" defer></script>
+<link rel="stylesheet" href="div1.css?v=7">
+<script src="div1.js?v=22" defer></script>
 <script src="player-dob.js?v=17" defer></script>   <!-- مواليد اللاعبين (FM27) للبروفايل: المواليد + العمر الحيّ -->
 <script src="amateur.js?v=16" defer></script>   <!-- دوري الهواة: النتائج والترتيب فقط (seasons/amateur) -->
 <link rel="stylesheet" href="news.css?v=5">
@@ -13012,9 +13012,11 @@ const CLUB_COACH = {
   "التضامن":   {n:"عادل مرزوق",        nat:"الكويت", img:"assets/coaches/tadamon-marzouq", from:7, since:"2026-10-27", prev:[{n:"إيغور ريميتش", nat:"البوسنة", img:"assets/coaches/tadamon"}]},   /* خلف إيغور ريميتش 27/10/2026 (منشور النادي) */
   "الشباب":    {n:"ماركوس دانتاس",     nat:"البرازيل", img:"assets/coaches/shabab-dantas", from:9, since:"2026-11-29", prev:[{n:"واغنر أندرادي", nat:"البرازيل", img:"assets/coaches/shabab"}]},   /* خلف واغنر أندرادي 29/11/2026 (حساب النادي/المدرب) — منصور: «مدرب الشباب صار هذا» */
   "الصليبخات": {n:"أنطونيو ميراندا",   nat:"البرتغال", img:"assets/coaches/sulaibikhat"},
+  "خيطان":     {n:"كينك أوزكان",       nat:"تركيا", img:"assets/coaches/khaitan-ozcan", since:"2026-12-24"},   /* الدرجة الأولى — يظهر في مباريات الكأس وصفحة النادي (منصور 24/12/2026)؛ تاريخ توليه غير معلن فلا يُنسب له ما قبله */
 };
 /* مدرب النادي في مباراة بعينها — منصور 2026-12-18 (مدرب الساحل ظهر علي عبدالرضا في المؤجلة من الجولة 5): كل مدرب تغيّر له since = تاريخ توليه، فالحكم بالتاريخ في كل البطولات؛ وإلا: مباريات الدوري قبل جولة from تعرض المدرب السابق (prev)، وغيرها حسب التاريخ لا يُعرف فيُعرض الحالي */
 function coachAt(club, m){ const k=CLUB_COACH[club]; if(!k) return null;
+  if(k.since && !k.prev && m && m.date && m.date<k.since) return null;   /* مدرب بلا سابق معروف: لا بطاقة قبل تاريخه */
   if(k.since && m && m.date) return (m.date<k.since && k.prev && k.prev[0]) ? k.prev[0] : k;   /* بالتاريخ: المؤجلة من جولة قديمة للمدرب الجديد */
   const r=+(m&&m.round)||0, lg=m && (typeof compOf!=="function" || compOf(m)==="الدوري");
   return (lg && r && k.from && r<+k.from && k.prev && k.prev[0]) ? k.prev[0] : k; }
@@ -14502,6 +14504,7 @@ function coachProfileData(c){
 function coachProfileHTML(D){
   const st=(v,t,hi)=>`<div class="pstat${hi?" hi":""}"><b>${v}</b><small>${t}</small></div>`;
   const r=D.row;
+  const d1=!!(window.DIV1 && DIV1.squad && DIV1.squad(D.club).length);   /* نادي الدرجة الأولى (خيطان): لا جملة «لم يخض أي مباراة في الدوري» */
   const cards=[st(D.pos||"—","المركز",true), st(r.Pts,"النقاط",true), st(r.P,"مباريات"), st(r.W,"فوز"), st(r.D,"تعادل"), st(r.L,"خسارة"),
     st(r.P?(r.Pts/r.P).toFixed(2):"0.00","نقطة/مباراة"), st(`${r.GF} / ${r.GA}`,"له / عليه"), st(r.cs||0,"شباك نظيفة")];
   const form=(r.form||[]).slice(-5);
@@ -14524,8 +14527,8 @@ function coachProfileHTML(D){
         <div class="meta"><span>المدرب</span></div>
       </div>
     </div>
-    <div class="pprof-comp">${esc(SEASON)} · الدوري</div>
-    ${r.P ? `<div class="pprof-stats">${cards.join("")}</div>${formHTML}` : `<p class="pprof-empty">${D.from?`لم يخض ${esc(D.club)} أي مباراة في الدوري بقيادته بعد.`:`لم يخض ${esc(D.club)} أي مباراة في الدوري بعد.`}</p>`}
+    <div class="pprof-comp">${esc(SEASON)} · ${d1?"دوري الدرجة الأولى":"الدوري"}</div>
+    ${r.P ? `<div class="pprof-stats">${cards.join("")}</div>${formHTML}` : d1 ? "" : `<p class="pprof-empty">${D.from?`لم يخض ${esc(D.club)} أي مباراة في الدوري بقيادته بعد.`:`لم يخض ${esc(D.club)} أي مباراة في الدوري بعد.`}</p>`}
     ${logHTML}
   </div>`;
 }
