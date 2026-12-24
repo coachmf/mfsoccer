@@ -303,8 +303,8 @@ function detailHTML(){
         <div class="vx-hl" dir="ltr"><span>0</span><span>6</span><span>12</span><span>18</span><span>23</span></div></section>
     </div>`;
 }
-/* من يقرأ بياناتنا من خارج الموقع (منصور 2026-12-24) — للمالك وحده، من netlify/functions/readers.js */
-const owner = () => { try{ return !!isOwner; }catch(e){ return false; } };
+/* من يقرأ بياناتنا من خارج الموقع (منصور 2026-12-24) — للمالك ومنصور، من netlify/functions/readers.js */
+const owner = () => { try{ return !!canStaff(); }catch(e){ return false; } };
 const KINDN = {foreign: "موقع آخر", unknown: "تطبيق أو برنامج"};
 function readersHTML(rows){
   if(!rows.length) return `<p class="hint">لا أحد حتى الآن.</p>`;
