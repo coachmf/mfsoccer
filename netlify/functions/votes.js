@@ -55,6 +55,7 @@ async function runQuery(body){
 const QUERY = {
   motm: { coll:'motm', field:'mid', select:['n','c','ts'] },
   tots: { coll:'tots', field:'rk', select:['name','f','ts','xi','best','gk','coach','goal'] },
+  awards: { coll:'awardvotes', field:'sid', select:['picks','ts'] },   /* جوائز الموسم (awards.js) */
 };
 
 exports.handler = async (event) => {

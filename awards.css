@@ -1,0 +1,42 @@
+/* جوائز أساطير الكويت — awards.js */
+.aw{display:grid;gap:12px}
+.aw-hero{border-radius:18px;padding:20px 18px 16px;background:radial-gradient(120% 140% at 85% 0%,#3a2d0a 0%,#14110a 48%,#0b0b0c 80%);color:#f4efe2;border:1px solid #3a3220}
+.aw-brand{color:var(--mf-gold,#E7D093);font-weight:800;font-size:13px}
+.aw-title{margin:4px 0 6px;font-size:clamp(26px,6vw,40px);line-height:1.1;font-weight:900;color:var(--mf-gold-hi,#F5E2A8)}
+.aw-sub{margin:0;color:#c9c2b0;font-size:14px;line-height:1.6}
+.aw-tabs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 0 4px;scrollbar-width:none}
+.aw-tabs::-webkit-scrollbar{display:none}
+.aw-tab{flex:none;scroll-snap-align:start;min-height:44px;padding:8px 14px;border-radius:14px;border:1px solid var(--line,#E5E7ED);background:var(--card,transparent);color:inherit;font:inherit;font-weight:700;text-align:start;cursor:pointer}
+.aw-tab small{display:block;font-weight:400;font-size:12px;opacity:.7}
+.aw-tab[aria-selected="true"]{background:var(--mf-gold,#E7D093);border-color:var(--mf-gold,#E7D093);color:#1A1306}
+.aw-tab[aria-selected="true"] small{opacity:.85}
+.aw-ah{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.aw-pz{font-size:13px;font-weight:700;color:var(--mf-gold-mid,#AD8F59)}
+.aw-an{margin:2px 0 0;font-size:clamp(20px,4.5vw,28px);font-weight:900;line-height:1.15}
+.aw-fan{flex:none;font-size:12px;font-weight:800;border-radius:999px;padding:4px 10px;background:rgba(61,123,255,.12);color:#3d7bff}
+.aw-fan.aw-num{background:rgba(173,143,89,.14);color:var(--mf-gold-mid,#AD8F59)}
+.aw-d{margin:8px 0 6px;font-size:14px;color:var(--slate,#9BA1B8)}
+.aw-list{display:grid}
+.aw-row{display:grid;grid-template-columns:28px 30px minmax(0,1fr) auto auto auto;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line,#E5E7ED)}
+.aw-row.on{background:linear-gradient(90deg,transparent,rgba(231,208,147,.14),transparent)}
+.aw-rk{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:13px;background:var(--mist,#F0F1F7)}
+.aw-row:nth-child(1) .aw-rk{background:var(--mf-gold,#E7D093);color:#1A1306}
+.aw-cr img{width:26px;height:26px;object-fit:contain;display:block}
+.aw-nm{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+.aw-nm b{font-weight:800}
+.aw-nm small{font-size:12px;color:var(--slate,#9BA1B8)}
+.aw-nm em{font-style:normal;font-size:11px;font-weight:800;color:var(--mf-gold-mid,#AD8F59)}
+.aw-st{font-size:12px;color:var(--slate,#9BA1B8);margin-top:2px}
+.aw-bar{height:6px;border-radius:3px;background:var(--mist,#F0F1F7);overflow:hidden;margin-top:6px}
+.aw-bar i{display:block;height:100%;background:#3d7bff;border-radius:3px}
+.aw-pc{font-size:11px;color:var(--slate,#9BA1B8);margin-top:2px}
+.aw-big{font-size:20px;font-weight:900;color:var(--mf-gold-mid,#AD8F59);min-width:2.4em;text-align:end}
+.aw-pick{min-height:40px;min-width:64px;border-radius:12px;border:1px solid var(--mf-gold-mid,#AD8F59);background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}
+.aw-pick[aria-pressed="true"]{background:var(--mf-gold,#E7D093);color:#1A1306;border-color:var(--mf-gold,#E7D093)}
+.aw-x{width:36px;height:36px;border-radius:10px;border:1px solid var(--line,#E5E7ED);background:transparent;color:inherit;font-size:18px;cursor:pointer}
+.aw-send{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:16px;background:#0b0b0c;color:#f4efe2;border:1px solid #3a3220;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.aw-send .btn{background:var(--mf-gold,#E7D093);color:#1A1306}
+.aw-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.aw-tab:focus-visible,.aw-pick:focus-visible,.aw-x:focus-visible{outline:2px solid var(--mf-gold,#E7D093);outline-offset:2px}
+@media (max-width:420px){.aw-row{grid-template-columns:24px 26px minmax(0,1fr) auto auto}.aw-big{display:none}}
+@media (prefers-reduced-motion:reduce){.aw *{transition:none!important;animation:none!important}}

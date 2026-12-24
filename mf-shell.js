@@ -90,7 +90,8 @@
       {g:"stats",  k:"refs",    t:"الحكام",    ok:ax, go:()=>{ setAX("refs"); nav("analysis"); }},
       {g:"stats",  k:"videos",  t:"تحليل الفيديو", ic:"video", ok:()=>shown("videos"), go:()=>nav("videos")},
       {g:"fans",   k:"predict", t:"التوقعات",  ok:()=>shown("predict"), go:()=>nav("predict")},
-      {g:"fans",   k:"fans",    t:"تشكيلة الجمهور", ok:()=>shown("fans"), go:()=>nav("fans")}
+      {g:"fans",   k:"fans",    t:"تشكيلة الجمهور", ok:()=>shown("fans"), go:()=>nav("fans")},
+      {g:"fans",   k:"awards",  t:"جوائز الموسم", ic:"fans", ok:()=>shown("awards"), go:()=>nav("awards")}
     ];
     return L.filter(x=>!x.ok || x.ok());
   }

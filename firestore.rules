@@ -129,6 +129,32 @@ service cloud.firestore {
                          && resource.data.uid == request.auth.uid );
     }
 
+    // Season awards (awards.js, 2026-12-24): staff publish the shortlist and open
+    // voting in awards/<season>. A fan casts one ballot per season at
+    // "<season>_<uid>", only while that season's voting is open. Picks are short
+    // strings ("name|club" or a goal id), one per award, at most 9 awards.
+    function awardsOpen(sid) {
+      return exists(/databases/$(database)/documents/awards/$(sid))
+          && get(/databases/$(database)/documents/awards/$(sid)).data.open == true;
+    }
+    match /awards/{sid} {
+      allow read:  if true;
+      allow write: if isOwner() || isEditor();
+    }
+    match /awardvotes/{vid} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && vid == request.resource.data.sid + "_" + request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid','name','sid','picks','ts'])
+        && request.resource.data.name is string && request.resource.data.name.size() < 80
+        && request.resource.data.picks is map && request.resource.data.picks.size() <= 9
+        && request.resource.data.picks.keys().hasOnly(['best','loc','pro','goal','gk','co','yg'])
+        && awardsOpen(request.resource.data.sid);
+      allow delete: if isOwner() || isEditor()
+                    || (request.auth != null && resource.data.uid == request.auth.uid);
+    }
+
     // Leaderboard: public read, owner-only write.
     match /boards/{sid} {
       allow read:  if true;
