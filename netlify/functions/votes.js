@@ -57,7 +57,7 @@ const QUERY = {
   tots: { coll:'tots', field:'rk', select:['name','f','ts','xi','best','gk','coach','goal'] },
 };
 
-exports.handler = async (event) => {
+exports.handler = require('./lib/guard').guard(async (event) => {
   const parts = (event.path || '').split('/api/votes/')[1] || '';
   const [kind, ...rest] = parts.split('/');
   const id = decodeURIComponent(rest.join('/'));
@@ -81,4 +81,4 @@ exports.handler = async (event) => {
         'Netlify-CDN-Cache-Control':'public, durable, s-maxage=120, stale-while-revalidate=86400' },
       body: JSON.stringify({ at:new Date().toISOString(), n:out.length, rows:out }) };
   }catch(e){ return fail(502, { err:String(e.message || e).slice(0, 200) }); }
-};
+});

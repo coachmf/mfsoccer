@@ -303,6 +303,23 @@ function detailHTML(){
         <div class="vx-hl" dir="ltr"><span>0</span><span>6</span><span>12</span><span>18</span><span>23</span></div></section>
     </div>`;
 }
+/* من يقرأ بياناتنا من خارج الموقع (منصور 2026-12-24) — للمالك وحده، من netlify/functions/readers.js */
+const owner = () => { try{ return !!isOwner; }catch(e){ return false; } };
+const KINDN = {foreign: "موقع آخر", unknown: "تطبيق أو برنامج"};
+function readersHTML(rows){
+  if(!rows.length) return `<p class="hint">لا أحد حتى الآن.</p>`;
+  return `<div class="vx-rl">${rows.map(r => `<div class="vx-rr"><div class="vx-rh"><b>${H(r.from || KINDN[r.kind] || "غير معروف")}</b><span class="${r.blocked ? "no" : "ok"}">${r.blocked ? "ممنوع" : "مسموح"}</span></div>
+      <div class="vx-rm"><span>${H(r.country ? ctryName(r.country) : "دولة غير معروفة")}</span><span dir="ltr">${H(r.ip || "")}</span><span>${dlab(day(r.last))} <bdi dir="ltr">${new Date(r.last).toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit"})}</bdi></span><span>${fmt(r.n)} مرة على الأقل</span></div>
+      <div class="vx-ru" dir="ltr">${H(r.ua || "—")}</div><div class="vx-ru" dir="ltr">${H((r.what || []).slice(0, 6).join("   "))}</div></div>`).join("")}</div>`;
+}
+async function fillReaders(){
+  const box = D.getElementById("vxReaders"); if(!box) return;
+  const wrap = x => `<div class="vx-seg"><h3>من يقرأ بياناتنا من خارج الموقع</h3><button type="button" class="vx-re" data-vxrd>تحديث</button></div>${x}`;
+  box.innerHTML = wrap(`<p class="hint">جارٍ التحميل…</p>`);
+  let x = `<p class="hint">تعذّر تحميل السجل، حاول مرة أخرى.</p>`;
+  try{ const t = await FBUSER.getIdToken(), r = await fetch("/api/readers", {headers: {Authorization: "Bearer " + t}, cache: "no-store"}), j = await r.json(); if(j && j.ok) x = readersHTML(j.rows || []); }catch(e){}
+  box.innerHTML = wrap(x); box.querySelector("[data-vxrd]").onclick = fillReaders;
+}
 async function fillAdmin(force){
   const box = D.getElementById("vxAdmin"); if(!box || ADM.busy) return;
   ADM.busy = true;
@@ -318,9 +335,9 @@ async function fillAdmin(force){
 function injectAdmin(){
   const v = D.getElementById("v-admin"); if(!v || !staff() || D.getElementById("vxAdmin") || v.querySelector("#loginBtn")) return;
   const sec = D.createElement("div");
-  sec.innerHTML = `<h2 class="sec">الزوار بالتفصيل</h2><div id="vxAdmin" class="vx-adm" data-i18n="off"></div>`;
+  sec.innerHTML = `<h2 class="sec">الزوار بالتفصيل</h2><div id="vxAdmin" class="vx-adm" data-i18n="off"></div>${owner() ? `<div id="vxReaders" class="vx-adm vx-rd" data-i18n="off"></div>` : ""}`;
   [...sec.childNodes].forEach(n => v.appendChild(n));
-  fillAdmin();
+  fillAdmin(); fillReaders();
 }
 function hookAdmin(){
   ["renderAdmin", "renderEditorAdmin"].forEach(n => { const f = window[n]; if(typeof f !== "function" || f.__vxadm) return;
@@ -374,7 +391,14 @@ css.textContent = `
 .vx-row .vx-bar i{display:block;height:100%;border-radius:6px;background:#2F9BE0}
 .vx-row.vx-top .vx-bar i{background:linear-gradient(90deg,var(--mf-gold-mid,#AD8F59),var(--mf-gold-hi,#F5E2A8))}
 .vx-row b{font-weight:700;color:var(--mf-tx,#fff)}
-.vx-row small{color:var(--mf-tx3,#8C93A8);text-align:end}`;
+.vx-row small{color:var(--mf-tx3,#8C93A8);text-align:end}
+.vx-rd{margin-top:18px}.vx-rd h3{margin:0;font-size:1rem;font-weight:700;color:var(--mf-tx,#fff)}.vx-rd .vx-seg{align-items:center}
+.vx-rl{display:flex;flex-direction:column;gap:10px}
+.vx-rr{border:1px solid var(--mf-ln2,rgba(231,208,147,.2));border-radius:14px;padding:12px 14px;background:var(--mf-c1,#07112B);min-width:0}
+.vx-rh{display:flex;justify-content:space-between;align-items:center;gap:10px}.vx-rh b{color:var(--mf-tx,#fff);font-size:.95rem;overflow-wrap:anywhere}
+.vx-rh span{flex:none;font-size:.74rem;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid currentColor}.vx-rh .no{color:#FF8A8A}.vx-rh .ok{color:var(--mf-tx2,#C5CAD8)}
+.vx-rm{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 6px;font-size:.8rem;line-height:1.7;color:var(--mf-tx2,#C5CAD8)}
+.vx-ru{font-size:.74rem;line-height:1.6;color:var(--mf-tx3,#8C93A8);text-align:left;overflow-wrap:anywhere}`;
 (D.head || D.documentElement).appendChild(css);
 
 function boot(){

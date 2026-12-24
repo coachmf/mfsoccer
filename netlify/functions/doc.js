@@ -70,7 +70,7 @@ async function fantasyBonus(season){
   return { rows };
 }
 
-exports.handler = async (event) => {
+exports.handler = require('./lib/guard').guard(async (event) => {
   const id = String((event.path || '').split('/').pop() || (event.queryStringParameters||{}).id || '');
   const json = { 'Content-Type':'application/json; charset=utf-8', 'Access-Control-Allow-Origin':'*' };
   if(!ALLOWED.test(id)) return { statusCode:400, headers:{...json, 'Cache-Control':'no-store'}, body:'{"err":"bad id"}' };
@@ -115,4 +115,4 @@ exports.handler = async (event) => {
   }catch(e){
     return { statusCode:502, headers:{...json, 'Cache-Control':'no-store'}, body: JSON.stringify({err:String(e.message||e)}) };
   }
-};
+});

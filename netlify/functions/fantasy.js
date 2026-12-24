@@ -38,7 +38,7 @@ async function get(url){
   return r;
 }
 
-exports.handler = async (event) => {
+exports.handler = require('./lib/guard').guard(async (event) => {
   const id = String((event.path || '').split('/').pop() || '');
   const json = { 'Content-Type':'application/json; charset=utf-8', 'Access-Control-Allow-Origin':'*' };
   const fail = (code, body) => ({ statusCode:code, headers:{...json, 'Cache-Control':'no-store'}, body: JSON.stringify(body) });
@@ -69,4 +69,4 @@ exports.handler = async (event) => {
       body: JSON.stringify({ at: new Date().toISOString(), game, players: { list: pv.list || [], priceVer: +pv.priceVer || 0 }, rounds, own }),
     };
   }catch(e){ return fail(502, {err:String(e.message||e)}); }
-};
+});

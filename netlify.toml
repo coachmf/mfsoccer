@@ -134,6 +134,13 @@
   status = 200
   force = true
 
+# ——— من يقرأ بياناتنا من خارج الموقع: للمالك فقط (netlify/functions/readers.js + lib/guard.js) ———
+[[redirects]]
+  from = "/api/readers"
+  to = "/.netlify/functions/readers"
+  status = 200
+  force = true
+
 # ——— صفحة الروابط (للبايو) ———
 [[redirects]]
   from = "/links"

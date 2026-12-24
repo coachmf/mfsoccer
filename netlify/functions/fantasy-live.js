@@ -7,7 +7,7 @@ const { makeIO } = require('./lib/fsrest');
 
 const ALLOWED = /^\d{4}-\d{4}$/;
 
-exports.handler = async (event) => {
+exports.handler = require('./lib/guard').guard(async (event) => {
   const id = String((event.path || '').split('/').pop() || '');
   const json = { 'Content-Type':'application/json; charset=utf-8', 'Access-Control-Allow-Origin':'*' };
   const fail = (c, b) => ({ statusCode:c, headers:{ ...json, 'Cache-Control':'no-store' }, body:JSON.stringify(b) });
@@ -24,4 +24,4 @@ exports.handler = async (event) => {
         'Netlify-CDN-Cache-Control':'public, durable, s-maxage=60, stale-while-revalidate=86400' },
       body: JSON.stringify({ gw:+v.gw, at:v.at, n:+v.n || rows.length, avg:+v.avg || 0, high:+v.high || 0, played:+v.played || 0, rows }) };
   }catch(e){ return fail(502, { err:String(e.message || e).slice(0, 200) }); }
-};
+});

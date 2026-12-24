@@ -25,7 +25,7 @@ function val(v){
 }
 function fields(f){ const o = {}; for(const k in (f || {})) o[k] = val(f[k]); return o; }
 
-exports.handler = async (event) => {
+exports.handler = require('./lib/guard').guard(async (event) => {
   const id = String((event.path || '').split('/').pop() || '');
   const json = { 'Content-Type':'application/json; charset=utf-8', 'Access-Control-Allow-Origin':'*' };
   const fail = (c, b) => ({ statusCode:c, headers:{...json, 'Cache-Control':'no-store'}, body:JSON.stringify(b) });
@@ -61,4 +61,4 @@ exports.handler = async (event) => {
         'Netlify-CDN-Cache-Control':'public, durable, s-maxage=120, stale-while-revalidate=86400' },
       body: JSON.stringify({ at:new Date().toISOString(), gw:cur, count:rows.length, rows }) };
   }catch(e){ return fail(502, {err:String(e.message||e)}); }
-};
+});
