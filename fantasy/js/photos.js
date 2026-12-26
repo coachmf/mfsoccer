@@ -311,6 +311,7 @@ const PLAYER_PHOTOS = {
   'JAH|عبدالعزيز المسافر': '/assets/players/jah/musafer',
   'JAH|محمد الرشيدي': '/assets/players/jah/rashidi_gk',
   'ARB|يوسف صباح': '/assets/players/arb/70',
+  'ARB|يوسف اللنقاوي': '/assets/players/arb/80',
   'ARB|حمد الحربي': '/assets/players/arb/12',
   'NSR|مسفر العدواني': '/assets/players/nsr/mesfer',   // بطاقة ترحيب النادي، مهاجم بلا رقم بعد   // بطاقة المركز الإعلامي للنادي، بلا رقم بعد
   // كاظمة (6) — بورتريهات النادي الرسمية من حساب X
