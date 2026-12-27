@@ -277,6 +277,7 @@ const PLAYER_PHOTOS = {
   'ARB|عبدالوهاب العوضي': '/assets/players/arb/2',
   'FAH|محمد خالد': '/assets/players/fah/mkhaled',
   'FAH|عبدالرحمن الشرهان': '/assets/players/fah/sharhan',
+  'TDM|طلال القيسي': '/assets/players/tdm/qaisi',
   'ARB|جمعة عبود': '/assets/players/arb/5',
   'ARB|عبدالله عمار': '/assets/players/arb/3',
   'ARB|عزيز نصاري': '/assets/players/arb/21',
