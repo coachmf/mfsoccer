@@ -2330,8 +2330,8 @@ html[dir="ltr"] .tl-ev.a .tl-card{text-align:right;align-items:flex-end}
 <script src="fantasy/js/i18n-more.js?v=20" defer></script>
 <script src="site-i18n.js?v=42" defer></script>
 <script>/* أداء 2026-11-14: i18n-data.js (913KB) لغير العربية فقط — العربي لا يقرأه. التبديل من العربية يحمّله عند الطلب (I18N.loadData في i18n-langs.js) */
-(function(){ try{ var q=new URLSearchParams(location.search).get('lang'), l=String(q||localStorage.getItem('mf_lang')||'ar').toLowerCase(); if(l!=='ar') document.write('<script src="i18n-data.js?v=59" defer><\/script>'); }catch(e){} })();</script>   <!-- إضافات الإنجليزية + البرتغالية (البرازيل/البرتغال) + الإسبانية + الصربية/الكرواتية -->
-<script src="i18n-langs.js?v=30" defer></script>   <!-- قائمة اللغات بالأعلام + البرتغالية والإسبانية والصربية/الكرواتية فوق محرك الإنجليزية -->
+(function(){ try{ var q=new URLSearchParams(location.search).get('lang'), l=String(q||localStorage.getItem('mf_lang')||'ar').toLowerCase(); if(l!=='ar') document.write('<script src="i18n-data.js?v=60" defer><\/script>'); }catch(e){} })();</script>   <!-- إضافات الإنجليزية + البرتغالية (البرازيل/البرتغال) + الإسبانية + الصربية/الكرواتية -->
+<script src="i18n-langs.js?v=31" defer></script>   <!-- قائمة اللغات بالأعلام + البرتغالية والإسبانية والصربية/الكرواتية فوق محرك الإنجليزية -->
 <!-- غرفة التحكم (live.js / live-admin.js / live.css) مخفية منذ 2026-10-10 بطلب منصور — الملفات باقية؛ للإرجاع أعد السطرين:
      <link rel="stylesheet" href="live.css?v=9"> و <script src="live.js?v=21" defer></script> -->
 <!-- تبويبات لوحة الإدارة: إعادة تنظيم للأقسام الموجودة فقط -->
@@ -13014,6 +13014,7 @@ const CLUB_COACH = {
   "الشباب":    {n:"ماركوس دانتاس",     nat:"البرازيل", img:"assets/coaches/shabab-dantas", from:9, since:"2026-11-29", prev:[{n:"واغنر أندرادي", nat:"البرازيل", img:"assets/coaches/shabab"}]},   /* خلف واغنر أندرادي 29/11/2026 (حساب النادي/المدرب) — منصور: «مدرب الشباب صار هذا» */
   "الصليبخات": {n:"أنطونيو ميراندا",   nat:"البرتغال", img:"assets/coaches/sulaibikhat"},
   "خيطان":     {n:"كينك أوزكان",       nat:"تركيا", img:"assets/coaches/khaitan-ozcan", since:"2026-12-24"},   /* الدرجة الأولى — يظهر في مباريات الكأس وصفحة النادي (منصور 24/12/2026)؛ تاريخ توليه غير معلن فلا يُنسب له ما قبله */
+  "اليرموك":   {n:"حسن فاضل", img:"assets/coaches/yarmouk-fadel", since:"2026-12-27"},   /* الدرجة الأولى — أعلن عودته حساب النادي 27/12/2026 (منصور)؛ الجنسية غير مؤكدة فلا علم */
 };
 /* مدرب النادي في مباراة بعينها — منصور 2026-12-18 (مدرب الساحل ظهر علي عبدالرضا في المؤجلة من الجولة 5): كل مدرب تغيّر له since = تاريخ توليه، فالحكم بالتاريخ في كل البطولات؛ وإلا: مباريات الدوري قبل جولة from تعرض المدرب السابق (prev)، وغيرها حسب التاريخ لا يُعرف فيُعرض الحالي */
 function coachAt(club, m){ const k=CLUB_COACH[club]; if(!k) return null;
