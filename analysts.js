@@ -178,7 +178,8 @@ try{ if(typeof I18N!=="undefined" && I18N.DICT){ const T = {
 const LSK = "mf_analysts_v1";
 let REMOTE = (()=>{ try{ return JSON.parse(localStorage.getItem(LSK)||"[]") || []; }catch(e){ return []; } })();
 let LOADED = false, LOADING = false;
-const rerender = () => { if(/^#videos/.test(location.hash) && V() && V().render) safe(()=>V().render()); };
+const fillChips = () => document.querySelectorAll("[data-an-chips]").forEach(el=>{ el.outerHTML = chipHTML({analysts: el.dataset.anChips.split(" ")}); });
+const rerender = () => { safe(fillChips); if(/^#videos/.test(location.hash) && V() && V().render) safe(()=>V().render()); };
 async function load(force){
   if(LOADING || (LOADED && !force)) return; LOADING = true;
   try{
@@ -320,8 +321,11 @@ function recHTML(a, preview){
 /* ───────────── الربط مع المشغّل ───────────── */
 /* رابط المحلل/المحللين داخل مشغّل الفيديو → ملفه */
 function chipHTML(v){
-  const L = of(v).map(byId).filter(Boolean); if(!L.length) return "";
-  return `<div class="an-chips">${L.map(a=>`<button type="button" class="an-chip" data-va-an="${H(a.id)}">
+  const ids = of(v), L = ids.map(byId).filter(Boolean);
+  /* محلل معتمد من نموذج التسجيل ولم تصل بياناته بعد: مكان مخفي يمتلئ عند وصولها (2026-12-29: اسم حسين التميمي ما كان يطلع للزوار) */
+  const wait = !LOADED && L.length < ids.length; if(wait) load();
+  if(!L.length) return wait ? `<div class="an-chips" data-an-chips="${H(ids.join(" "))}" hidden></div>` : "";
+  return `<div class="an-chips"${wait ? ` data-an-chips="${H(ids.join(" "))}"` : ""}>${L.map(a=>`<button type="button" class="an-chip" data-va-an="${H(a.id)}">
     <span class="an-chip-av">${photo(a, "an-img")}</span><span class="an-chip-tx"><small>المحلل</small><b>${H(a.name)}</b></span>${flag(a, 18)}<span class="go" aria-hidden="true">‹</span></button>`).join("")}</div>`;
 }
 /* خيارات المحلل في نموذج إدارة الفيديو */
