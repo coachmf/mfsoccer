@@ -38,6 +38,7 @@ const PLAYER_PHOTOS = {
   'SLB|فهد الهولي': '/assets/players/slb/6',
   'SLB|برونو دومنيغيس': '/assets/players/slb/55',
   'SLB|عبدالعزيز القطان': '/assets/players/slb/77',
+  'SLB|علي عبدالرسول': '/assets/players/slb/abdulrasool',
   'SLB|عبدالله العوضي': '/assets/players/slb/17',
   'SLB|علي علاء الدين': '/assets/players/slb/93',
   'SLB|خالد عيد': '/assets/players/slb/7',
