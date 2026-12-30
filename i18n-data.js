@@ -106,6 +106,7 @@ Object.assign(I18N_EN_ADD, {"خطأ التمركز الذي سبق هدف الت
 Object.assign(I18N_EN_ADD, {"كينك أوزكان": "Cenk Özcan"});
 Object.assign(I18N_EN_ADD, {"حسن فاضل": "Hassan Fadel"});
 Object.assign(I18N_EN_ADD, {"عبدالرحمن الشرهان": "Abdulrahman Al-Sharhan"});
+Object.assign(I18N_EN_ADD, {"إيغور سالاتييل": "Igor Salatiel", "تيمور تشوغادزه": "Temur Chogadze"});
 /* 2026-12-23: مدرب القادسية الجديد */
 Object.assign(I18N_EN_ADD, {"ناصر الشطي": "Nasser Al-Shatti"});
 Object.assign(I18N_EN_ADD, {"لم يخض ⟨x⟩ أي مباراة في الدوري بقيادته بعد.": "⟨x⟩ have not played a league match under him yet."});

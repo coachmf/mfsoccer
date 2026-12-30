@@ -368,5 +368,7 @@ const PLAYER_PHOTOS = {
   'TDM|تركي اليوسف': '/assets/players/tdm/55',
   'TDM|عبدالرحمن الرشيدي': '/assets/players/tdm/99',
   'TDM|محمد القبندي': '/assets/players/tdm/14',
+  'ARB|إيغور سالاتييل': '/assets/players/arb/igor',
+  'ARB|تيمور تشوغادزه': '/assets/players/arb/temur',
   'TDM|زكريا سليماني': '/assets/players/tdm/69',   // Gemini بطقم التضامن (منصور 2026-10-10)
 };
